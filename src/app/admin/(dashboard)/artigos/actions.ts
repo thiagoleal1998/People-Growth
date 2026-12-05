@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import slugify from "slugify";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { uploadPublicImage } from "@/lib/supabase/storage";
+import { uploadPublicImage, uploadPublicImageFromUrl } from "@/lib/supabase/storage";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { logActivity, diffFields, ARTICLE_TRACKED_FIELDS } from "@/lib/activity-log";
 import { calculateReadTime } from "@/lib/markdown-lite";
@@ -75,6 +75,25 @@ async function upsertArticleInner(id: string | null, formData: FormData) {
 
   const { url: coverImageUrl, error: imageError } = await uploadPublicImage(formData.get("cover_image_file"), "articles");
 
+  // A pasted "...ou URL da imagem" link stays pointed at its original host
+  // otherwise — fragile (the host can go down, hotlink-block, or in the
+  // AI-image case above, expire within the hour) and, worse, it skips
+  // /api/og-image's resize entirely, so openGraph.images keeps *claiming*
+  // 1200x630 for whatever aspect ratio the real file actually is. WhatsApp
+  // in particular is known to silently drop the preview image once the
+  // declared size doesn't match — exactly what happened to a real published
+  // article. Mirroring it into our own Storage here means every article's
+  // cover goes through the same resize pipeline, file upload or pasted URL
+  // alike. Best-effort: on any failure (dead link, blocked, not an image)
+  // this just falls through to the raw URL as before, same as today.
+  let mirroredCoverUrl: string | null = null;
+  const pastedCoverUrl = String(formData.get("cover_image_url") ?? "").trim();
+  const ownStoragePrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+  if (!coverImageUrl && pastedCoverUrl && !pastedCoverUrl.startsWith(ownStoragePrefix)) {
+    const mirrored = await uploadPublicImageFromUrl(pastedCoverUrl, "articles");
+    mirroredCoverUrl = mirrored.url;
+  }
+
   const title_pt = String(formData.get("title_pt") ?? "");
   const slugInput = String(formData.get("slug") ?? "").trim();
   const intent = String(formData.get("intent") ?? "");
@@ -104,7 +123,7 @@ async function upsertArticleInner(id: string | null, formData: FormData) {
     excerpt_en: String(formData.get("excerpt_en") ?? "") || null,
     summary_pt: String(formData.get("summary_pt") ?? "") || null,
     summary_en: String(formData.get("summary_en") ?? "") || null,
-    cover_image: coverImageUrl || String(formData.get("cover_image_url") ?? "").trim() || String(formData.get("current_cover_image") ?? "") || null,
+    cover_image: coverImageUrl || mirroredCoverUrl || pastedCoverUrl || String(formData.get("current_cover_image") ?? "") || null,
     cover_image_caption: String(formData.get("cover_image_caption") ?? "") || null,
     cover_image_credit: String(formData.get("cover_image_credit") ?? "") || null,
     video_url: String(formData.get("video_url") ?? "").trim() || null,

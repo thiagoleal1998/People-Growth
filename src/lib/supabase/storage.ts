@@ -69,6 +69,58 @@ export async function uploadPublicImage(
   return { url: data.publicUrl, error: null };
 }
 
+// Mirrors someone's URL-paste cover image into our own Storage, instead of
+// leaving it pointed at the original host. Two reasons an article's og:image
+// silently fails to show up in WhatsApp/Slack/etc. link previews otherwise:
+// the external host can rate-limit or hotlink-block a crawler's fetch, and —
+// the one that actually bit a real published article — /api/og-image only
+// ever resizes Storage-hosted images (see its own SSRF-reasoning comment),
+// so an external cover skips that resize and openGraph.images still *claims*
+// 1200x630 for whatever aspect ratio the original really is, which several
+// crawlers (WhatsApp especially) are known to silently drop a card image for
+// once the declared size doesn't match the real file.
+// Only ever called from an authenticated article-save Server Action (admin/
+// colunista/equipe), never from a public route — same trust boundary as the
+// existing file-upload path above, so this doesn't add a new open-SSRF
+// surface the way accepting an arbitrary `src` on a public API route would.
+export async function uploadPublicImageFromUrl(url: string, folder: string): Promise<{ url: string | null; error: string | null }> {
+  let response: Response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  } catch {
+    return { url: null, error: null }; // unreachable/timed out — caller falls back to the original URL
+  }
+  if (!response.ok) return { url: null, error: null };
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.startsWith("image/")) return { url: null, error: null };
+
+  const inputBuffer = Buffer.from(await response.arrayBuffer());
+  const admin = await createAdminClient();
+  let quality = 82;
+  let converted = await sharp(inputBuffer).webp({ quality }).toBuffer();
+  while (converted.length > MAX_BYTES && quality > 35) {
+    quality -= 15;
+    converted = await sharp(inputBuffer).webp({ quality }).toBuffer();
+  }
+  if (converted.length > MAX_BYTES) {
+    converted = await sharp(inputBuffer).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 60 }).toBuffer();
+  }
+
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+  const { error } = await admin.storage.from(BUCKET).upload(path, converted, {
+    cacheControl: "31536000",
+    upsert: false,
+    contentType: "image/webp",
+  });
+  if (error) {
+    console.error("Cover image mirroring failed:", error.message);
+    return { url: null, error: null };
+  }
+
+  const { data } = admin.storage.from(BUCKET).getPublicUrl(path);
+  return { url: data.publicUrl, error: null };
+}
+
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // a few minutes of voice at typical webm/opus bitrates
 
 // Identifies the container from its actual bytes rather than trusting the

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import slugify from "slugify";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentProfile, resolveActorName, panelBasePath } from "@/lib/auth/profile";
-import { uploadPublicImage } from "@/lib/supabase/storage";
+import { uploadPublicImage, uploadPublicImageFromUrl } from "@/lib/supabase/storage";
 import { logActivity, diffFields, ARTICLE_TRACKED_FIELDS } from "@/lib/activity-log";
 import { calculateReadTime } from "@/lib/markdown-lite";
 import { insertNotification, type NotificationTemplateKey } from "@/lib/notify";
@@ -79,6 +79,18 @@ async function upsertOwnArticleInner(id: string | null, formData: FormData) {
 
   const { url: coverImageUrl, error: imageError } = await uploadPublicImage(formData.get("cover_image_file"), "articles");
 
+  // See the admin article actions' identical block for the full why: a
+  // pasted cover URL otherwise stays pointed at its original host (fragile,
+  // and skips /api/og-image's resize) — mirroring it into our own Storage
+  // here is what actually makes a share-link preview's image reliable.
+  let mirroredCoverUrl: string | null = null;
+  const pastedCoverUrl = String(formData.get("cover_image_url") ?? "").trim();
+  const ownStoragePrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+  if (!coverImageUrl && pastedCoverUrl && !pastedCoverUrl.startsWith(ownStoragePrefix)) {
+    const mirrored = await uploadPublicImageFromUrl(pastedCoverUrl, "articles");
+    mirroredCoverUrl = mirrored.url;
+  }
+
   const title_pt = String(formData.get("title_pt") ?? "");
   const slugInput = String(formData.get("slug") ?? "").trim();
   const intent = String(formData.get("intent") ?? "draft");
@@ -128,7 +140,7 @@ async function upsertOwnArticleInner(id: string | null, formData: FormData) {
     excerpt_en: String(formData.get("excerpt_en") ?? "") || null,
     summary_pt: String(formData.get("summary_pt") ?? "") || null,
     summary_en: String(formData.get("summary_en") ?? "") || null,
-    cover_image: coverImageUrl || String(formData.get("cover_image_url") ?? "").trim() || String(formData.get("current_cover_image") ?? "") || null,
+    cover_image: coverImageUrl || mirroredCoverUrl || pastedCoverUrl || String(formData.get("current_cover_image") ?? "") || null,
     cover_image_caption: String(formData.get("cover_image_caption") ?? "") || null,
     cover_image_credit: String(formData.get("cover_image_credit") ?? "") || null,
     video_url: String(formData.get("video_url") ?? "").trim() || null,
