@@ -74,15 +74,15 @@ export function ShareButtons({ title, authorName, compact }: { title: string; au
   // pense CNN"). *asterisks* are WhatsApp's own bold markdown, not ours.
   // When there's a byline (an institutional post with zero signers still
   // reads as the company's own voice, not an author, so it gets no prefix
-  // either), the line leads with "👤 Por {name} →" — same emoji/arrow style
-  // already used for other outlets' own WhatsApp channel posts. The emoji
-  // sits *outside* the bold markup on purpose: putting it as the very first
-  // character right after the opening "*" made WhatsApp's own bold-markdown
-  // parser corrupt it into a replacement character in testing, even though
-  // the same emoji renders fine anywhere else — everything from "Por"
-  // onward (still inside the asterisks) was unaffected.
+  // either), the line leads with "Por {name} →". No emoji here — "👤"
+  // (outside the Basic Multilingual Plane, a surrogate pair in JS) came back
+  // corrupted into a replacement glyph through wa.me's share link in real
+  // device testing, both inside and outside the bold markup, while every
+  // plain-BMP character around it (including the "→" arrow) rendered fine —
+  // isolating it to the emoji itself rather than position or markdown
+  // boundaries, so it's left out rather than guessed at a third time.
   const boldTitle = `${title} | Grupo Festina`;
-  const authorPrefix = authorName ? `👤 Por ${authorName} → ` : "";
+  const authorPrefix = authorName ? `Por ${authorName} → ` : "";
   // \r\n, not just \n: WhatsApp's own share-link compose preview (the
   // confirmation screen shown before you actually send) is known to collapse
   // bare \n line breaks into a single run-on line — \r\n survives there, and
