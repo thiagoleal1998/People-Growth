@@ -24,7 +24,7 @@ function XIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export function ShareButtons({ title, compact }: { title: string; compact?: boolean }) {
+export function ShareButtons({ title, authorName, compact }: { title: string; authorName?: string; compact?: boolean }) {
   const [url, setUrl] = useState("");
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
@@ -72,7 +72,16 @@ export function ShareButtons({ title, compact }: { title: string; compact?: bool
   // brand sign-off — the structure the user pointed at with CNN Brasil's
   // own WhatsApp channel messages ("Título | CNN Brasil" ... "Pense bem,
   // pense CNN"). *asterisks* are WhatsApp's own bold markdown, not ours.
-  const whatsappText = `*${title} | Grupo Festina*\n\nLeia mais: ${shareUrl || url}\n\n*Grupo Festina — apressa-te devagar*`;
+  // When there's a byline (an institutional post with zero signers still
+  // reads as the company's own voice, not an author, so it gets no prefix
+  // either), the bold line leads with "👤 Por {name} →" — same emoji/arrow
+  // style already used for other outlets' own WhatsApp channel posts.
+  const boldTitle = authorName ? `👤 Por ${authorName} → ${title} | Grupo Festina` : `${title} | Grupo Festina`;
+  // \r\n, not just \n: WhatsApp's own share-link compose preview (the
+  // confirmation screen shown before you actually send) is known to collapse
+  // bare \n line breaks into a single run-on line — \r\n survives there, and
+  // the text still arrives with the same blank-line spacing once sent either way.
+  const whatsappText = `*${boldTitle}*\r\n\r\nLeia mais: ${shareUrl || url}\r\n\r\n*Grupo Festina — apressa-te devagar*`;
 
   const links = [
     {

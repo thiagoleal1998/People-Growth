@@ -270,15 +270,15 @@ export function TextToSpeechButton({
 
   return (
     <>
-    {/* Floating play/pause, fixed to the viewport — the auto-scroll above
-        keeps the page roughly in sync with the reading, but the reader
-        still shouldn't *have* to scroll back up to the original button
-        (which may now be off-screen) just to pause. Bottom-left, so it
-        doesn't collide with the WhatsApp channel button fixed bottom-right. */}
-    <button
-      type="button"
-      onClick={togglePlay}
-      title={playing ? "Pausar leitura" : "Retomar leitura"}
+    {/* Floating transport controls, fixed to the viewport — the auto-scroll
+        above keeps the page roughly in sync with the reading, but the
+        reader still shouldn't *have* to scroll back up to the original
+        inline control bar (which may now be off-screen) just to pause, skip,
+        or change speed. Bottom-left, so it doesn't collide with the
+        WhatsApp channel button fixed bottom-right. Same transport buttons as
+        the inline bar below, just without its progress slider/time label —
+        keeping this one compact is the point of it floating at all. */}
+    <div
       style={{
         position: "fixed",
         left: "1.25rem",
@@ -286,19 +286,48 @@ export function TextToSpeechButton({
         zIndex: 45,
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
-        width: "3.25rem",
-        height: "3.25rem",
-        borderRadius: "50%",
-        border: "none",
+        gap: "0.125rem",
+        padding: "0.375rem",
+        borderRadius: "9999px",
         backgroundColor: "#315E9C",
         color: "white",
         boxShadow: "0 6px 20px -4px rgba(49,94,156,0.55)",
-        cursor: "pointer",
       }}
     >
-      {buffering ? <Loader2 size={24} className="tts-spin" /> : playing ? <CirclePause size={26} /> : <CirclePlay size={26} />}
-    </button>
+      <button type="button" onClick={() => skip(-SKIP_SECONDS)} title="Voltar 10s" style={{ ...iconButtonStyle, color: "white" }}>
+        <RotateCcw size={16} />
+      </button>
+      <button
+        type="button"
+        onClick={togglePlay}
+        title={playing ? "Pausar leitura" : "Retomar leitura"}
+        style={{ ...iconButtonStyle, width: "2.75rem", height: "2.75rem", color: "white" }}
+      >
+        {buffering ? <Loader2 size={24} className="tts-spin" /> : playing ? <CirclePause size={26} /> : <CirclePlay size={26} />}
+      </button>
+      <button type="button" onClick={() => skip(SKIP_SECONDS)} title="Avançar 10s" style={{ ...iconButtonStyle, color: "white" }}>
+        <RotateCw size={16} />
+      </button>
+      <button
+        type="button"
+        onClick={cycleSpeed}
+        title="Velocidade da leitura"
+        style={{
+          flexShrink: 0,
+          fontSize: "0.75rem",
+          fontWeight: 700,
+          color: "rgba(255,255,255,0.9)",
+          backgroundColor: "rgba(255,255,255,0.15)",
+          border: "none",
+          padding: "0.25rem 0.5rem",
+          borderRadius: "9999px",
+          cursor: "pointer",
+          marginRight: "0.125rem",
+        }}
+      >
+        {SPEEDS[speedIndex]}x
+      </button>
+    </div>
     <div
       style={{
         display: "flex",

@@ -26,6 +26,11 @@ export function InstitutionalPostView({
   const title = pickLocale(locale, post.title_pt, post.title_en);
   const body = pickLocale(locale, post.body_pt, post.body_en);
   const byline = columnists.length > 0 ? joinColumnistNames(columnists.map((c) => c.name), locale) : "Grupo Festina";
+  // Zero signers reads as the company's own voice (see module doc above) —
+  // the WhatsApp share text's "👤 Por {name}" prefix only makes sense for a
+  // real person, so it's left off entirely in that case, same rule the
+  // article page follows.
+  const authorName = columnists.length > 0 ? columnists[0].name : undefined;
   const role =
     columnists.length === 1 ? pickLocale(locale, columnists[0].role_pt, columnists[0].role_en) || columnists[0].org_chart_role : null;
   const dateLabel = post.published_at
@@ -122,7 +127,7 @@ export function InstitutionalPostView({
           </div>
         )}
 
-        <ShareButtons title={title || ""} compact />
+        <ShareButtons title={title || ""} authorName={authorName} compact />
 
         <ArticleBody
           title={title || ""}
@@ -138,7 +143,7 @@ export function InstitutionalPostView({
           locale={locale}
         />
 
-        <ShareButtons title={title || ""} />
+        <ShareButtons title={title || ""} authorName={authorName} />
       </div>
     </div>
   );

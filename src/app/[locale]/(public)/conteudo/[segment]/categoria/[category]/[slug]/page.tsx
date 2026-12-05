@@ -414,7 +414,7 @@ export default async function ArticlePage({
               </div>
             )}
 
-            <ShareButtons title={pickLocale(locale, article.title_pt, article.title_en)} compact />
+            <ShareButtons title={pickLocale(locale, article.title_pt, article.title_en)} authorName={allColumnists[0]?.name} compact />
 
             <ArticleBody
               title={pickLocale(locale, article.title_pt, article.title_en)}
@@ -430,7 +430,7 @@ export default async function ArticlePage({
               locale={locale}
             />
 
-            <ShareButtons title={pickLocale(locale, article.title_pt, article.title_en)} />
+            <ShareButtons title={pickLocale(locale, article.title_pt, article.title_en)} authorName={allColumnists[0]?.name} />
 
             {/* Comments — right after the content/AI disclosure/share row,
                 ahead of the WhatsApp CTA, ad, columnist bio and related
