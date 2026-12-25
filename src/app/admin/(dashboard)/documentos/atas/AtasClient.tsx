@@ -1,0 +1,155 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { Save } from "lucide-react";
+import { ConfirmDeleteButton } from "@/components/admin/ui";
+import { createAta, updateAta, deleteAta } from "./actions";
+import type { InternalDocument } from "@/types/database.types";
+
+const inputStyle = { width: "100%", padding: "0.5rem 0.75rem", borderRadius: "0.5rem", border: "1px solid var(--admin-border-strong)", fontSize: "0.875rem", backgroundColor: "var(--admin-surface)", color: "var(--admin-text)" };
+const textareaStyle = { ...inputStyle, minHeight: 220, fontFamily: "inherit", lineHeight: 1.6, resize: "vertical" as const };
+
+function formatDate(iso: string | null) {
+  if (!iso) return null;
+  // timeZone pinned — see ArticlesTabs.tsx for why.
+  return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function AtaRow({ item, onSaved, onDeleted }: { item: InternalDocument; onSaved: (a: InternalDocument) => void; onDeleted: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(item.title);
+  const [documentDate, setDocumentDate] = useState(item.document_date ?? "");
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  if (!editing) {
+    const label = formatDate(item.document_date);
+    return (
+      <div style={{ padding: "1.125rem 1.25rem", borderTop: "1px solid var(--admin-border)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: "0.9375rem", color: "var(--admin-text)" }}>{item.title}</div>
+            {label && <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginTop: "0.125rem" }}>{label}</div>}
+          </div>
+          <div style={{ display: "flex", gap: "0.5rem", flexShrink: 0 }}>
+            <button type="button" onClick={() => setEditing(true)} style={{ padding: "0.375rem 0.75rem", borderRadius: "0.375rem", border: "1px solid var(--admin-border-strong)", backgroundColor: "var(--admin-surface-alt)", color: "var(--admin-text)", fontSize: "0.8125rem", fontWeight: 700, cursor: "pointer" }}>
+              Editar
+            </button>
+            <ConfirmDeleteButton confirmText={`Excluir a ata "${item.title}"?`} onDelete={async () => { await deleteAta(item.id, item.title); onDeleted(); }} />
+          </div>
+        </div>
+        <pre style={{ fontSize: "0.875rem", color: "var(--admin-text-secondary)", marginTop: "0.625rem", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit", margin: "0.625rem 0 0" }}>
+          {item.content}
+        </pre>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: "1.125rem 1.25rem", borderTop: "1px solid var(--admin-border)" }}>
+      <div style={{ display: "flex", gap: "0.625rem", marginBottom: "0.625rem", flexWrap: "wrap" }}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} style={{ ...inputStyle, flex: "1 1 220px", fontWeight: 700 }} />
+        <input type="date" value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} style={{ ...inputStyle, flex: "0 0 160px" }} />
+      </div>
+      <textarea ref={contentRef} defaultValue={item.content} style={textareaStyle} />
+      {error && <div style={{ color: "#dc2626", fontSize: "0.8125rem", marginTop: "0.5rem" }}>{error}</div>}
+      <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.625rem" }}>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            setError(null);
+            const content = contentRef.current?.value ?? "";
+            startTransition(async () => {
+              try {
+                await updateAta(item.id, title, content, documentDate || null);
+                onSaved({ ...item, title: title.trim(), content: content.trim(), document_date: documentDate || null });
+                setEditing(false);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Erro ao salvar.");
+              }
+            });
+          }}
+          style={{ backgroundColor: "#315E9C", color: "white", padding: "0.4rem 0.875rem", borderRadius: "0.375rem", fontWeight: 700, fontSize: "0.8125rem", border: "none", cursor: pending ? "default" : "pointer", opacity: pending ? 0.6 : 1 }}
+        >
+          {pending ? "Salvando..." : "Salvar"}
+        </button>
+        <button type="button" onClick={() => { setEditing(false); setTitle(item.title); setDocumentDate(item.document_date ?? ""); setError(null); }} style={{ backgroundColor: "var(--admin-surface-alt)", color: "var(--admin-text)", padding: "0.4rem 0.875rem", borderRadius: "0.375rem", fontWeight: 700, fontSize: "0.8125rem", border: "1px solid var(--admin-border-strong)", cursor: "pointer" }}>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AtasClient({ atas }: { atas: InternalDocument[] }) {
+  const [items, setItems] = useState(atas);
+  const [title, setTitle] = useState("");
+  const [documentDate, setDocumentDate] = useState("");
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    setError(null);
+    const content = contentRef.current?.value ?? "";
+    startTransition(async () => {
+      try {
+        const created = await createAta(title, content, documentDate || null);
+        setItems((prev) => [created, ...prev]);
+        setTitle("");
+        setDocumentDate("");
+        if (contentRef.current) contentRef.current.value = "";
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Erro ao salvar.");
+      }
+    });
+  }
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 380px) 1fr", gap: "1.5rem", alignItems: "start" }} className="atas-grid">
+      <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}>
+        <h2 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--admin-text)", marginBottom: "1.25rem" }}>Nova ata</h2>
+        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Título</label>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Ata - Reunião de planejamento" style={{ ...inputStyle, marginBottom: "1rem" }} />
+        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Data da reunião</label>
+        <input type="date" value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} style={{ ...inputStyle, marginBottom: "1rem" }} />
+        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Conteúdo</label>
+        <div style={{ marginBottom: "1rem" }}>
+          <textarea ref={contentRef} style={textareaStyle} placeholder="Cole o texto da ata aqui..." />
+        </div>
+        {error && <div style={{ color: "#dc2626", fontSize: "0.8125rem", marginBottom: "0.75rem" }}>{error}</div>}
+        <button
+          type="button"
+          disabled={pending || !title.trim()}
+          onClick={save}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", backgroundColor: "#315E9C", color: "white", padding: "0.625rem 1.25rem", borderRadius: "0.625rem", fontWeight: 700, fontSize: "0.875rem", border: "none", cursor: pending || !title.trim() ? "default" : "pointer", opacity: pending || !title.trim() ? 0.6 : 1 }}
+        >
+          <Save size={15} /> {pending ? "Salvando..." : "Salvar ata"}
+        </button>
+      </div>
+
+      <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", overflow: "hidden", minWidth: 0 }}>
+        {items.length === 0 ? (
+          <div style={{ padding: "3rem", textAlign: "center", color: "var(--admin-faint)", fontSize: "0.9rem" }}>Nenhuma ata cadastrada ainda.</div>
+        ) : (
+          items.map((item) => (
+            <AtaRow
+              key={item.id}
+              item={item}
+              onSaved={(updated) => setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))}
+              onDeleted={() => setItems((prev) => prev.filter((a) => a.id !== item.id))}
+            />
+          ))
+        )}
+      </div>
+
+      <style>{`
+        @media (max-width: 860px) {
+          .atas-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+    </div>
+  );
+}

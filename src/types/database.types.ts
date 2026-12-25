@@ -639,6 +639,16 @@ type AnnouncementRow = {
   updated_at: string;
 };
 
+type InternalDocumentRow = {
+  id: string;
+  category: "ata";
+  title: string;
+  content: string;
+  document_date: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 type InstructionItemRow = {
   id: string;
   kind: "faq" | "step";
@@ -815,6 +825,7 @@ export type Database = {
       institutional_posts: { Row: InstitutionalPostRow; Insert: Omit<InstitutionalPostRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<InstitutionalPostRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       institutional_post_authors: { Row: InstitutionalPostAuthorRow; Insert: InstitutionalPostAuthorRow; Update: Partial<InstitutionalPostAuthorRow>; Relationships: [] };
       announcements: { Row: AnnouncementRow; Insert: Omit<AnnouncementRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AnnouncementRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
+      documents: { Row: InternalDocumentRow; Insert: Omit<InternalDocumentRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<InternalDocumentRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       announcement_reads: { Row: AnnouncementReadRow; Insert: Omit<AnnouncementReadRow, "read_at">; Update: Partial<AnnouncementReadRow>; Relationships: [] };
       instruction_items: { Row: InstructionItemRow; Insert: Omit<InstructionItemRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<InstructionItemRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       instruction_item_reads: { Row: InstructionItemReadRow; Insert: Omit<InstructionItemReadRow, "read_at">; Update: Partial<InstructionItemReadRow>; Relationships: [] };
@@ -890,6 +901,7 @@ export type ContentCalendarItem = ContentCalendarItemRow;
 export type ColumnistProject = ColumnistProjectRow;
 export type ColumnistInstagramPost = ColumnistInstagramPostRow;
 export type Announcement = AnnouncementRow;
+export type InternalDocument = InternalDocumentRow;
 export type AnnouncementRead = AnnouncementReadRow;
 export type InstructionItem = InstructionItemRow;
 export type InstructionItemRead = InstructionItemReadRow;

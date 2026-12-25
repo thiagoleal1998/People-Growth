@@ -10,9 +10,9 @@ import type { Columnist, ColumnistProject } from "@/types/database.types";
 export default async function MeuPerfilPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string; photoError?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; photoError?: string; tab?: string }>;
 }) {
-  const { saved, error, photoError } = await searchParams;
+  const { saved, error, photoError, tab } = await searchParams;
   const profile = await getCurrentProfile();
 
   if (!profile?.columnist_id) {
@@ -51,7 +51,7 @@ export default async function MeuPerfilPage({
         </div>
       )}
 
-      <MeuPerfilForm columnist={columnist} projects={(projects ?? []) as ColumnistProject[]} instagramPostsText={instagramPostsText} photoError={photoError} />
+      <MeuPerfilForm columnist={columnist} projects={(projects ?? []) as ColumnistProject[]} instagramPostsText={instagramPostsText} photoError={photoError} initialTab={tab} />
     </div>
   );
 }

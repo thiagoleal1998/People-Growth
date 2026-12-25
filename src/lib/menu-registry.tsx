@@ -28,6 +28,8 @@ import {
   SlidersHorizontal,
   Ticket,
   Kanban,
+  FolderLock,
+  NotebookText,
 } from "lucide-react";
 
 export type CountKey = "comentarios" | "leads" | "chamados" | "resetRequests" | "mensagens";
@@ -91,6 +93,17 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
       { id: "financeiro-clientes", href: "/admin/financeiro/clientes", label: "Clientes", icon: <HandCoins size={17} /> },
       { id: "financeiro-projecao", href: "/admin/financeiro/projecao", label: "Projeção", icon: <TrendingUp size={17} /> },
       { id: "financeiro-parametros", href: "/admin/financeiro/parametros", label: "Parâmetros", icon: <SlidersHorizontal size={17} /> },
+    ],
+  },
+  // Only ever shown to C-level (see isCurrentUserFounder/requireFounder) —
+  // filtered out of the menu passed to AdminSidebar for anyone else, in
+  // admin/(dashboard)/layout.tsx, before this list ever reaches the client.
+  {
+    id: "documentos",
+    label: "Documentos",
+    icon: <FolderLock size={17} />,
+    children: [
+      { id: "documentos-atas", href: "/admin/documentos/atas", label: "Atas", icon: <NotebookText size={17} /> },
     ],
   },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuários", icon: <KeyRound size={17} />, countKey: "resetRequests", activeMatch: ["/admin/colunistas"] },

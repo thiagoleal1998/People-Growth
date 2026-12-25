@@ -45,11 +45,11 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     userPhoto = columnist?.photo_url ?? undefined;
     isFounder = Boolean(columnist?.is_founder);
   }
-  // The "Financeiro" group only ever reaches AdminSidebar for C-level —
-  // every /admin/financeiro page also re-checks this server-side via
+  // The "Financeiro" and "Documentos" groups only ever reach AdminSidebar
+  // for C-level — every page under them also re-checks this server-side via
   // requireFounder(), this is just so a non-founder admin never even sees
   // the link.
-  const visibleMenu = isFounder ? menu : menu.filter((item) => item.id !== "financeiro");
+  const visibleMenu = isFounder ? menu : menu.filter((item) => item.id !== "financeiro" && item.id !== "documentos");
 
   return (
     <div className="admin-shell" style={{ display: "flex", height: "100vh", overflow: "hidden" }}>

@@ -23,8 +23,8 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoError }: { columnist: Columnist | null; projects?: ColumnistProject[]; instagramPostsText?: string; photoError?: string }) {
-  const [active, setActive] = useState<TabId>("foto");
+export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoError, initialTab }: { columnist: Columnist | null; projects?: ColumnistProject[]; instagramPostsText?: string; photoError?: string; initialTab?: string }) {
+  const [active, setActive] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "foto");
   const [photoPreview, setPhotoPreview] = useState<string | null>(columnist?.photo_url ?? null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [taglinePt, setTaglinePt] = useState(columnist?.tagline_pt ?? "");
@@ -102,6 +102,7 @@ export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoEr
       </div>
 
       <form action={updateOwnColumnistProfile} style={{ display: active === "seguranca" || active === "portfolio" ? "none" : "block", backgroundColor: "white", borderRadius: "1rem", border: "1px solid #eef1f4", padding: "1.75rem" }}>
+        <input type="hidden" name="active_tab" value={active} />
 
         <div style={{ display: active === "foto" ? "block" : "none" }}>
         <Field label="Foto" hint="PNG, JPG ou WEBP. É a foto usada na tira de colunistas da home e na sua página de perfil. Depois de escolher o arquivo, dá pra ajustar o posicionamento e o zoom antes de salvar.">

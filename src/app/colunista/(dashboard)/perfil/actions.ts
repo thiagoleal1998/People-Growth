@@ -25,8 +25,11 @@ export async function changeOwnPassword(newPassword: string) {
 export async function updateOwnColumnistProfile(formData: FormData) {
   const profile = await getCurrentProfile();
   const basePath = panelBasePath(profile?.role ?? "columnist");
+  // Keeps the user on whichever tab they were editing instead of bouncing
+  // back to the first one after every save.
+  const activeTab = String(formData.get("active_tab") ?? "foto");
   if (!profile?.columnist_id) {
-    redirect(`${basePath}/perfil?error=` + encodeURIComponent("Seu login ainda não está vinculado a um perfil de colunista."));
+    redirect(`${basePath}/perfil?tab=${activeTab}&error=` + encodeURIComponent("Seu login ainda não está vinculado a um perfil de colunista."));
   }
 
   const supabase = await createClient();
@@ -69,7 +72,7 @@ export async function updateOwnColumnistProfile(formData: FormData) {
   revalidatePath("/[locale]/sobre", "page");
   revalidatePath("/[locale]/sobre/[slug]", "page");
   revalidatePath("/[locale]", "page");
-  redirect(`${basePath}/perfil?saved=1${photoError ? `&photoError=${encodeURIComponent(photoError)}` : ""}`);
+  redirect(`${basePath}/perfil?saved=1&tab=${activeTab}${photoError ? `&photoError=${encodeURIComponent(photoError)}` : ""}`);
 }
 
 export async function upsertOwnColumnistProject(id: string | null, columnistId: string, formData: FormData): Promise<ColumnistProject> {
