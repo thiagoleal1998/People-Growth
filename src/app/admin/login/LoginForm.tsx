@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Loader2, Sparkles, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { setRememberMeMarker } from "@/lib/supabase/remember-me";
 import { APP_VERSION } from "@/lib/version";
 import type { Columnist } from "@/types/database.types";
 
@@ -137,6 +138,7 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   // Autofocus on phones scrolls the page past the brand panel on load, so the
   // email field is focused only where there is room for the panel above it.
@@ -185,7 +187,10 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
       return;
     }
     setFactorId(enrollData.id);
-    setQrCode(`data:image/svg+xml;utf-8,${encodeURIComponent(enrollData.totp.qr_code)}`);
+    // enrollData.totp.qr_code is already a ready-to-use data: URI (an SVG,
+    // not a bare SVG string) — wrapping it in another "data:image/svg+xml,"
+    // prefix double-encoded it and broke the <img>.
+    setQrCode(enrollData.totp.qr_code);
     setSecret(enrollData.totp.secret);
     setMfaStep("setup");
   }
@@ -214,6 +219,8 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
     e.preventDefault();
     setError(null);
     setLoading(true);
+
+    setRememberMeMarker(rememberMe);
 
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -385,6 +392,16 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
           {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
         </button>
       </div>
+
+      <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.25rem", cursor: "pointer", userSelect: "none" }}>
+        <input
+          type="checkbox"
+          checked={rememberMe}
+          onChange={(e) => setRememberMe(e.target.checked)}
+          style={{ width: "1rem", height: "1rem", accentColor: "#315E9C", cursor: "pointer" }}
+        />
+        <span style={{ fontSize: "0.8125rem", color: "#334155", fontWeight: 500 }}>Manter-me conectado por 14 dias</span>
+      </label>
 
       {error && <div style={{ color: "#dc2626", fontSize: "0.8rem", marginBottom: "1rem" }}>{error}</div>}
 

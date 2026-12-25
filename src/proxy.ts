@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import type { Database } from "@/types/database.types";
+import { REMEMBER_ME_COOKIE, withRememberMePolicy } from "@/lib/supabase/remember-me";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -67,10 +68,11 @@ async function handlePanelAuth(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet: Array<{ name: string; value: string; options?: Record<string, unknown> }>) {
+          const remember = request.cookies.get(REMEMBER_ME_COOKIE)?.value === "1";
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            response.cookies.set(name, value, withRememberMePolicy(options, remember))
           );
         },
       },
