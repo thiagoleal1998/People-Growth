@@ -180,6 +180,19 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
       return;
     }
 
+    // listFactors()'s totp/phone/webauthn arrays only ever include verified
+    // factors (see auth-js's _listFactors) — an abandoned setup attempt
+    // (closed the tab before scanning/confirming) leaves an *unverified* TOTP
+    // factor behind that doesn't show up there, but still blocks a fresh
+    // enroll() call below with an error, since its secret can't be
+    // retrieved again anyway, the only way forward is to clear it first.
+    const staleFactor = factorsData.all?.find(
+      (f) => f.factor_type === "totp" && f.status === "unverified"
+    );
+    if (staleFactor) {
+      await supabase.auth.mfa.unenroll({ factorId: staleFactor.id });
+    }
+
     const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp" });
     if (enrollError || !enrollData) {
       setMfaStep(null);
