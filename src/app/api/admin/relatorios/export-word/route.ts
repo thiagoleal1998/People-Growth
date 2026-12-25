@@ -1,0 +1,174 @@
+import { NextRequest, NextResponse } from "next/server";
+import sharp from "sharp";
+import { AlignmentType, Document, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
+import { getCurrentProfile } from "@/lib/auth/profile";
+import { createClient } from "@/lib/supabase/server";
+import { resolveReportAuthor } from "@/lib/relatorios/report-author";
+import { buildGeneralReportData, type GeneralReportData } from "@/lib/relatorios/build-general-report";
+import { parseReportDateRange } from "@/lib/relatorios/date-range";
+import { buildDailyViewsChartPng } from "@/lib/relatorios/chart-image";
+
+async function fetchLogoImage(logoUrl: string | null): Promise<{ data: Buffer; width: number; height: number } | null> {
+  if (!logoUrl) return null;
+  try {
+    const res = await fetch(logoUrl);
+    if (!res.ok) return null;
+    const raw = Buffer.from(await res.arrayBuffer());
+    const png = await sharp(raw).png().toBuffer();
+    const metadata = await sharp(png).metadata();
+    const width = metadata.width ?? 160;
+    const height = metadata.height ?? 48;
+    const targetWidth = 140;
+    const targetHeight = Math.round((height / width) * targetWidth);
+    return { data: png, width: targetWidth, height: targetHeight };
+  } catch {
+    return null;
+  }
+}
+
+function sectionTable(headers: string[], rows: (string | number)[][]): Table {
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({
+        children: headers.map(
+          (h) =>
+            new TableCell({
+              children: [new Paragraph({ children: [new TextRun({ text: h, bold: true })] })],
+              shading: { fill: "E8EEF6" },
+            })
+        ),
+      }),
+      ...rows.map(
+        (row) =>
+          new TableRow({
+            children: row.map((cell) => new TableCell({ children: [new Paragraph(String(cell))] })),
+          })
+      ),
+    ],
+  });
+}
+
+function buildDocChildren(data: GeneralReportData, chartPng: Buffer | null) {
+  const children: (Paragraph | Table)[] = [
+    new Paragraph({ text: "Resumo geral", heading: HeadingLevel.HEADING_2, spacing: { before: 200, after: 120 } }),
+    sectionTable(
+      ["Métrica", "Valor"],
+      [
+        ["Visualizações de página", data.totalViews],
+        ["Visitantes únicos", data.uniqueVisitors],
+        ["Cliques em anúncios", data.totalClicks],
+        ["CTR de anúncios (%)", data.ctr],
+        ["Leitura média da página (%)", data.avgScrollDepth ?? "—"],
+      ]
+    ),
+  ];
+
+  if (chartPng) {
+    children.push(
+      new Paragraph({ text: "Visualizações ao longo do tempo", heading: HeadingLevel.HEADING_2, spacing: { before: 280, after: 120 } }),
+      new Paragraph({
+        children: [new ImageRun({ type: "png", data: chartPng, transformation: { width: 500, height: Math.round((220 / 640) * 500) } })],
+      })
+    );
+  }
+
+  if (data.topPages.length > 0) {
+    children.push(
+      new Paragraph({ text: "Páginas mais acessadas", heading: HeadingLevel.HEADING_2, spacing: { before: 280, after: 120 } }),
+      sectionTable(
+        ["Página", "Visualizações", "Visitantes únicos"],
+        data.topPages.map((p) => [p.label, p.views, p.uniques])
+      )
+    );
+  }
+
+  if (data.topSources.length > 0) {
+    children.push(
+      new Paragraph({ text: "Origem do tráfego", heading: HeadingLevel.HEADING_2, spacing: { before: 280, after: 120 } }),
+      sectionTable(
+        ["Origem", "Visualizações", "Visitantes únicos"],
+        data.topSources.map((s) => [s.label, s.views, s.uniques])
+      )
+    );
+  }
+
+  if (data.topLocations.length > 0) {
+    children.push(
+      new Paragraph({ text: "Localização dos visitantes", heading: HeadingLevel.HEADING_2, spacing: { before: 280, after: 120 } }),
+      sectionTable(
+        ["Local", "Visualizações", "Visitantes únicos"],
+        data.topLocations.map((l) => [l.label, l.views, l.uniques])
+      )
+    );
+  }
+
+  if (data.topAds.length > 0) {
+    children.push(
+      new Paragraph({ text: "Desempenho dos anúncios", heading: HeadingLevel.HEADING_2, spacing: { before: 280, after: 120 } }),
+      sectionTable(
+        ["Anúncio", "Impressões", "Cliques", "CTR (%)"],
+        data.topAds.map((a) => [a.title, a.impressions, a.clicks, a.ctr])
+      )
+    );
+  }
+
+  return children;
+}
+
+export async function GET(req: NextRequest) {
+  const profile = await getCurrentProfile();
+  if (!profile || profile.role !== "admin") {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const { since, until } = parseReportDateRange(searchParams);
+
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: logoConfig } = await (supabase as any).from("site_config").select("value").eq("key", "logo_url").maybeSingle();
+
+  const [author, data, logo] = await Promise.all([
+    resolveReportAuthor(profile),
+    buildGeneralReportData(since, until),
+    fetchLogoImage(logoConfig?.value ?? null),
+  ]);
+  const chartPng = await buildDailyViewsChartPng(data.dailyViews);
+
+  const generatedAt = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+
+  const headerChildren: Paragraph[] = [];
+  if (logo) {
+    headerChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new ImageRun({ type: "png", data: logo.data, transformation: { width: logo.width, height: logo.height } })],
+      })
+    );
+  }
+  headerChildren.push(
+    new Paragraph({ text: "Relatório Grupo Festina", heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { before: 200, after: 80 } }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: `Gerado por ${author.name} — ${author.role} — ${generatedAt}`, italics: true, color: "64748B" })],
+    })
+  );
+
+  const doc = new Document({
+    sections: [
+      {
+        children: [...headerChildren, ...buildDocChildren(data, chartPng)],
+      },
+    ],
+  });
+
+  const buffer = await Packer.toBuffer(doc);
+
+  return new NextResponse(new Uint8Array(buffer), {
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "Content-Disposition": 'attachment; filename="relatorio.docx"',
+    },
+  });
+}

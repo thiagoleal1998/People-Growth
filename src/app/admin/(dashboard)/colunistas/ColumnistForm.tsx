@@ -6,8 +6,9 @@ import { Field, Input, Textarea, Select, SubmitButton, FieldGrid } from "@/compo
 import { ErrorBanner } from "@/components/admin/ErrorBanner";
 import { ImageCropper } from "@/components/admin/ImageCropper";
 import { alertDialog } from "@/components/admin/dialog-store";
-import { upsertColumnist } from "./actions";
-import type { Columnist } from "@/types/database.types";
+import { ColumnistProjectsEditor } from "@/components/admin/ColumnistProjectsEditor";
+import { upsertColumnist, upsertColumnistProject, deleteColumnistProject } from "./actions";
+import type { Columnist, ColumnistProject } from "@/types/database.types";
 
 const TAGLINE_MAX = 80;
 
@@ -56,12 +57,13 @@ const tabs = [
   { id: "perfil", label: "Perfil" },
   { id: "bio", label: "Bio & Trajetória" },
   { id: "contato", label: "Contato & redes" },
+  { id: "portfolio", label: "Portfólio" },
   { id: "config", label: "Configurações" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
 
-export function ColumnistForm({ item, allColumnists, imageError }: { item?: Columnist; allColumnists?: Columnist[]; imageError?: string }) {
+export function ColumnistForm({ item, allColumnists, projects, instagramPostsText, imageError }: { item?: Columnist; allColumnists?: Columnist[]; projects?: ColumnistProject[]; instagramPostsText?: string; imageError?: string }) {
   const action = upsertColumnist.bind(null, item?.id ?? null);
   const [active, setActive] = useState<TabId>("perfil");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -116,8 +118,7 @@ export function ColumnistForm({ item, allColumnists, imageError }: { item?: Colu
         </h1>
       </div>
 
-      <form action={action}>
-        <div style={{ display: "flex", gap: "0.25rem", borderBottom: "1px solid var(--admin-border)", marginBottom: "1.75rem", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "0.25rem", borderBottom: "1px solid var(--admin-border)", marginBottom: "1.75rem", flexWrap: "wrap" }}>
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -139,8 +140,28 @@ export function ColumnistForm({ item, allColumnists, imageError }: { item?: Colu
               {tab.label}
             </button>
           ))}
-        </div>
+      </div>
 
+      {/* Portfólio lives outside this <form> on purpose — it's a separate
+          table (columnist_projects) saved through its own server actions
+          via ColumnistProjectsEditor, same reasoning as ChangePasswordCard
+          living outside the profile form in MeuPerfilForm.tsx. */}
+      <div style={{ display: active === "portfolio" ? "block" : "none" }}>
+        {item ? (
+          <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}>
+            <ColumnistProjectsEditor
+              columnistId={item.id}
+              projects={projects ?? []}
+              upsertAction={upsertColumnistProject}
+              deleteAction={deleteColumnistProject}
+            />
+          </div>
+        ) : (
+          <div style={{ color: "var(--admin-muted)", fontSize: "0.875rem" }}>Salve o colunista primeiro para poder adicionar projetos.</div>
+        )}
+      </div>
+
+      <form action={action} style={{ display: active === "portfolio" ? "none" : "block" }}>
         <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}>
           <div style={{ display: active === "perfil" ? "block" : "none" }}>
             <FieldGrid>
@@ -264,7 +285,13 @@ export function ColumnistForm({ item, allColumnists, imageError }: { item?: Colu
               <Field label="Site (URL)">
                 <Input name="website_url" defaultValue={item?.website_url ?? ""} />
               </Field>
+              <Field label="Vídeo de apresentação (URL)" hint="Link do YouTube, Vimeo ou de um Reel do Instagram.">
+                <Input name="video_url" defaultValue={item?.video_url ?? ""} />
+              </Field>
             </FieldGrid>
+            <Field label="Publicações do Instagram" hint="Um link de post/reel público por linha, até 6. Aparecem incorporados na página pública do colunista.">
+              <Textarea name="instagram_posts" rows={4} defaultValue={instagramPostsText ?? ""} placeholder={"https://www.instagram.com/p/...\nhttps://www.instagram.com/reel/..."} />
+            </Field>
           </div>
 
           <div style={{ display: active === "config" ? "block" : "none" }}>

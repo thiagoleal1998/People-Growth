@@ -1,0 +1,150 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Plus, Loader2 } from "lucide-react";
+import { Field, Input, Textarea, ConfirmDeleteButton } from "./ui";
+import type { ColumnistProject } from "@/types/database.types";
+
+// Shared by the admin colunista editor and the colunista's own "Meu perfil"
+// — each side wires it to its own server actions (two separate files per
+// CLAUDE.md's "admin/colunista forms kept in sync by hand" rule), but the
+// list UI itself is identical either way.
+export function ColumnistProjectsEditor({
+  columnistId,
+  projects,
+  upsertAction,
+  deleteAction,
+}: {
+  columnistId: string;
+  projects: ColumnistProject[];
+  upsertAction: (id: string | null, columnistId: string, formData: FormData) => Promise<ColumnistProject>;
+  deleteAction: (id: string) => Promise<void>;
+}) {
+  const [items, setItems] = useState(projects);
+  const [adding, setAdding] = useState(false);
+
+  return (
+    <div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "1.25rem" }}>
+        {items.map((project) => (
+          <ProjectRow
+            key={project.id}
+            project={project}
+            columnistId={columnistId}
+            upsertAction={upsertAction}
+            deleteAction={deleteAction}
+            onSaved={(updated) => setItems((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))}
+            onDeleted={() => setItems((prev) => prev.filter((p) => p.id !== project.id))}
+          />
+        ))}
+        {items.length === 0 && !adding && (
+          <div style={{ color: "var(--admin-faint)", fontSize: "0.875rem" }}>Nenhum projeto adicionado ainda.</div>
+        )}
+      </div>
+
+      {adding ? (
+        <ProjectRow
+          columnistId={columnistId}
+          upsertAction={upsertAction}
+          deleteAction={deleteAction}
+          onSaved={(created) => {
+            setItems((prev) => [...prev, created]);
+            setAdding(false);
+          }}
+          onDeleted={() => setAdding(false)}
+          onCancelNew={() => setAdding(false)}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 1rem", borderRadius: "0.5rem", border: "1px dashed var(--admin-border-strong)", backgroundColor: "transparent", color: "var(--admin-muted)", fontSize: "0.8125rem", fontWeight: 700, cursor: "pointer" }}
+        >
+          <Plus size={15} /> Adicionar projeto
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ProjectRow({
+  project,
+  columnistId,
+  upsertAction,
+  deleteAction,
+  onSaved,
+  onDeleted,
+  onCancelNew,
+}: {
+  project?: ColumnistProject;
+  columnistId: string;
+  upsertAction: (id: string | null, columnistId: string, formData: FormData) => Promise<ColumnistProject>;
+  deleteAction: (id: string) => Promise<void>;
+  onSaved: (project: ColumnistProject) => void;
+  onDeleted: () => void;
+  onCancelNew?: () => void;
+}) {
+  const [title, setTitle] = useState(project?.title ?? "");
+  const [description, setDescription] = useState(project?.description ?? "");
+  const [linkUrl, setLinkUrl] = useState(project?.link_url ?? "");
+  const [coverImage, setCoverImage] = useState(project?.cover_image ?? "");
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save() {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const formData = new FormData();
+        formData.set("title", title);
+        formData.set("description", description);
+        formData.set("link_url", linkUrl);
+        formData.set("cover_image", coverImage);
+        const saved = await upsertAction(project?.id ?? null, columnistId, formData);
+        onSaved(saved);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Erro ao salvar o projeto.");
+      }
+    });
+  }
+
+  return (
+    <div style={{ padding: "1.125rem", borderRadius: "0.75rem", border: "1px solid var(--admin-border)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.875rem", marginBottom: "0.875rem" }}>
+        <Field label="Título">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nome do projeto" />
+        </Field>
+        <Field label="Link (opcional)">
+          <Input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://..." />
+        </Field>
+      </div>
+      <Field label="Descrição curta" hint="Aparece abaixo do título na página pública.">
+        <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </Field>
+      <Field label="Imagem de capa (URL)" hint="Cole o link de uma imagem já publicada.">
+        <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
+      </Field>
+      {error && <div style={{ color: "#dc2626", fontSize: "0.8125rem", marginTop: "0.5rem" }}>{error}</div>}
+      <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.875rem" }}>
+        <button
+          type="button"
+          disabled={pending || !title.trim()}
+          onClick={save}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", backgroundColor: "#315E9C", color: "white", padding: "0.4rem 0.875rem", borderRadius: "0.375rem", fontWeight: 700, fontSize: "0.8125rem", border: "none", cursor: pending || !title.trim() ? "default" : "pointer", opacity: pending || !title.trim() ? 0.6 : 1 }}
+        >
+          {pending && <Loader2 size={14} className="admin-spin" />}
+          {pending ? "Salvando..." : "Salvar"}
+        </button>
+        {project ? (
+          <ConfirmDeleteButton confirmText={`Excluir o projeto "${project.title}"?`} onDelete={async () => { await deleteAction(project.id); onDeleted(); }} />
+        ) : (
+          onCancelNew && (
+            <button type="button" onClick={onCancelNew} style={{ backgroundColor: "var(--admin-surface-alt)", color: "var(--admin-text)", padding: "0.4rem 0.875rem", borderRadius: "0.375rem", fontWeight: 700, fontSize: "0.8125rem", border: "1px solid var(--admin-border-strong)", cursor: "pointer" }}>
+              Cancelar
+            </button>
+          )
+        )}
+      </div>
+    </div>
+  );
+}

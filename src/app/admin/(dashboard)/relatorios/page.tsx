@@ -5,6 +5,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PageHeader, Card, EmptyState } from "@/components/admin/ui";
 import { AD_SLOT_DEFS } from "../publicidade/ad-slots";
 import { ExportReportButton } from "./ExportReportButton";
+import { ViewsTrendChart } from "@/components/admin/ViewsTrendChart";
 import { PlanosClient, type GoalWithProgress, type AccountWithHistory } from "./PlanosClient";
 import { computeGoalProgress } from "@/lib/goal-metrics";
 import { getSearchConsoleSummary } from "@/lib/search-console";
@@ -190,7 +191,7 @@ export default async function RelatoriosPage({
   // Postgres aggregation function instead of fetching raw rows at all.
   let viewsQuery = client
     .from("page_views")
-    .select("path, page_type, article_id, visitor_id, referrer, utm_source, utm_campaign, scroll_depth, visitor_city, visitor_country", { count: "exact" })
+    .select("path, page_type, article_id, visitor_id, referrer, utm_source, utm_campaign, scroll_depth, visitor_city, visitor_country, created_at", { count: "exact" })
     .range(0, 19999);
   if (since) viewsQuery = viewsQuery.gte("created_at", since);
   if (until) viewsQuery = viewsQuery.lte("created_at", until);
@@ -224,6 +225,7 @@ export default async function RelatoriosPage({
     scroll_depth: number | null;
     visitor_city: string | null;
     visitor_country: string | null;
+    created_at: string;
   }[];
   const adEvents = (adEventsData ?? []) as { ad_slot_key: string; ad_id: string | null; event_type: string }[];
   const articleTitles = new Map(((articlesData ?? []) as Pick<Article, "id" | "title_pt">[]).map((a) => [a.id, a.title_pt]));
@@ -239,6 +241,21 @@ export default async function RelatoriosPage({
   const ctr = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(1) : "0";
   const scrollSamples = views.map((v) => v.scroll_depth).filter((d): d is number => d != null);
   const avgScrollDepth = scrollSamples.length > 0 ? Math.round(scrollSamples.reduce((sum, d) => sum + d, 0) / scrollSamples.length) : null;
+
+  // Same day-bucketing as adDetail's chart below (slice(0,10) on the ISO
+  // timestamp) — one series, visitors are a Set so a repeat visit on the
+  // same day only counts once per day, same as uniqueVisitors above.
+  const dailyViewsMap = new Map<string, { views: number; visitors: Set<string> }>();
+  for (const v of views) {
+    const day = v.created_at.slice(0, 10);
+    const entry = dailyViewsMap.get(day) ?? { views: 0, visitors: new Set<string>() };
+    entry.views++;
+    entry.visitors.add(v.visitor_id);
+    dailyViewsMap.set(day, entry);
+  }
+  const dailyViews = Array.from(dailyViewsMap.entries())
+    .map(([date, v]) => ({ date, views: v.views, visitors: v.visitors.size }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   // Gated to this one tab, unlike the page_views/ad_events queries above —
   // those are cheap local Postgres reads regardless of which tab ends up
@@ -1091,7 +1108,14 @@ export default async function RelatoriosPage({
         <StatCard icon={MoveDown} label="Quanto da página é vista, em média" value={avgScrollDepth != null ? `${avgScrollDepth}%` : "—"} color="#C89A4A" />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: "1.25rem", marginBottom: "1.25rem" }}>
+      <Card>
+        <div style={{ padding: "1.5rem" }}>
+          <h2 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--admin-text)", marginBottom: "1.25rem" }}>Visualizações ao longo do tempo</h2>
+          <ViewsTrendChart data={dailyViews} />
+        </div>
+      </Card>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: "1.25rem", marginTop: "1.25rem", marginBottom: "1.25rem" }}>
         <Card>
           <div style={{ padding: "1.5rem" }}>
             <h2 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--admin-text)", marginBottom: "1.25rem" }}>Páginas mais acessadas</h2>

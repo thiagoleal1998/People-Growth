@@ -6,21 +6,24 @@ import { Field, Input, Textarea, Select, SubmitButton } from "@/components/admin
 import { ErrorBanner } from "@/components/admin/ErrorBanner";
 import { ImageCropper } from "@/components/admin/ImageCropper";
 import { parseMilestones } from "@/lib/founder-data";
-import { updateOwnColumnistProfile } from "./actions";
+import { updateOwnColumnistProfile, upsertOwnColumnistProject, deleteOwnColumnistProject } from "./actions";
 import { ChangePasswordCard } from "./ChangePasswordCard";
-import type { Columnist } from "@/types/database.types";
+import { MfaSettingsCard } from "@/components/admin/MfaSettingsCard";
+import { ColumnistProjectsEditor } from "@/components/admin/ColumnistProjectsEditor";
+import type { Columnist, ColumnistProject } from "@/types/database.types";
 
 const tabs = [
   { id: "foto", label: "Foto e identidade" },
   { id: "destaque", label: "Destaque" },
   { id: "bio", label: "Bio e trajetória" },
   { id: "redes", label: "Redes sociais" },
+  { id: "portfolio", label: "Portfólio" },
   { id: "seguranca", label: "Segurança" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
 
-export function MeuPerfilForm({ columnist, photoError }: { columnist: Columnist | null; photoError?: string }) {
+export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoError }: { columnist: Columnist | null; projects?: ColumnistProject[]; instagramPostsText?: string; photoError?: string }) {
   const [active, setActive] = useState<TabId>("foto");
   const [photoPreview, setPhotoPreview] = useState<string | null>(columnist?.photo_url ?? null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -80,8 +83,25 @@ export function MeuPerfilForm({ columnist, photoError }: { columnist: Columnist 
           trip through the other tabs instead of silently being lost. */}
       <div style={{ display: active === "seguranca" ? "block" : "none" }}>
         <ChangePasswordCard />
+        <MfaSettingsCard />
       </div>
-      <form action={updateOwnColumnistProfile} style={{ display: active === "seguranca" ? "none" : "block", backgroundColor: "white", borderRadius: "1rem", border: "1px solid #eef1f4", padding: "1.75rem" }}>
+
+      <div style={{ display: active === "portfolio" ? "block" : "none" }}>
+        {columnist ? (
+          <div style={{ backgroundColor: "white", borderRadius: "1rem", border: "1px solid #eef1f4", padding: "1.75rem" }}>
+            <ColumnistProjectsEditor
+              columnistId={columnist.id}
+              projects={projects ?? []}
+              upsertAction={upsertOwnColumnistProject}
+              deleteAction={deleteOwnColumnistProject}
+            />
+          </div>
+        ) : (
+          <div style={{ color: "#64748b", fontSize: "0.875rem" }}>Seu login ainda não está vinculado a um perfil de colunista.</div>
+        )}
+      </div>
+
+      <form action={updateOwnColumnistProfile} style={{ display: active === "seguranca" || active === "portfolio" ? "none" : "block", backgroundColor: "white", borderRadius: "1rem", border: "1px solid #eef1f4", padding: "1.75rem" }}>
 
         <div style={{ display: active === "foto" ? "block" : "none" }}>
         <Field label="Foto" hint="PNG, JPG ou WEBP. É a foto usada na tira de colunistas da home e na sua página de perfil. Depois de escolher o arquivo, dá pra ajustar o posicionamento e o zoom antes de salvar.">
@@ -174,6 +194,12 @@ export function MeuPerfilForm({ columnist, photoError }: { columnist: Columnist 
         </Field>
         <Field label="Site (URL)" hint="Seu site pessoal ou portfólio, se tiver um.">
           <Input name="website_url" defaultValue={columnist?.website_url ?? ""} placeholder="https://seusite.com" />
+        </Field>
+        <Field label="Vídeo de apresentação (URL)" hint="Link do YouTube, Vimeo ou de um Reel do Instagram.">
+          <Input name="video_url" defaultValue={columnist?.video_url ?? ""} placeholder="https://youtube.com/watch?v=..." />
+        </Field>
+        <Field label="Publicações do Instagram" hint="Um link de post/reel público por linha, até 6. Aparecem incorporados na sua página pública.">
+          <Textarea name="instagram_posts" rows={4} defaultValue={instagramPostsText ?? ""} placeholder={"https://www.instagram.com/p/...\nhttps://www.instagram.com/reel/..."} />
         </Field>
         </div>
 

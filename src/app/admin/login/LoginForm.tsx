@@ -146,6 +146,70 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // After a correct password, every account must pass through a TOTP step
+  // (2FA is mandatory, not opt-in) before the hard-navigation to the panel —
+  // "challenge" for an account with an already-enrolled authenticator,
+  // "setup" the very first time, with no way to skip either. "checking" is
+  // the brief instant on mount while we find out if there's already a valid
+  // (aal1) session — proxy.ts sends an authenticated-but-not-aal2 user back
+  // to this same /admin/login page, so this form must be able to resume
+  // straight at the MFA step without asking for the password again.
+  const [mfaStep, setMfaStep] = useState<"checking" | "challenge" | "setup" | null>("checking");
+  const [factorId, setFactorId] = useState<string | null>(null);
+  const [qrCode, setQrCode] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaError, setMfaError] = useState<string | null>(null);
+  const [mfaLoading, setMfaLoading] = useState(false);
+
+  // Shared by the post-password-submit path and the "already has a session"
+  // path on mount — both land the user on the same challenge/setup step.
+  async function resolveMfaStep(supabase: ReturnType<typeof createClient>) {
+    const { data: factorsData, error: factorsError } = await supabase.auth.mfa.listFactors();
+    if (factorsError) {
+      setMfaStep(null);
+      setError("Não foi possível verificar a autenticação de dois fatores. Tente novamente.");
+      return;
+    }
+
+    if ((factorsData.totp?.length ?? 0) > 0) {
+      setFactorId(factorsData.totp[0].id);
+      setMfaStep("challenge");
+      return;
+    }
+
+    const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp" });
+    if (enrollError || !enrollData) {
+      setMfaStep(null);
+      setError("Não foi possível iniciar a configuração da autenticação de dois fatores. Tente novamente.");
+      return;
+    }
+    setFactorId(enrollData.id);
+    setQrCode(`data:image/svg+xml;utf-8,${encodeURIComponent(enrollData.totp.qr_code)}`);
+    setSecret(enrollData.totp.secret);
+    setMfaStep("setup");
+  }
+
+  useEffect(() => {
+    (async () => {
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setMfaStep(null);
+        return;
+      }
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData?.currentLevel === "aal2") {
+        // Satisfied already (shouldn't normally reach the login page in this
+        // state — proxy.ts would have redirected away — but if it does,
+        // just finish the job rather than show a form for no reason).
+        window.location.href = "/admin";
+        return;
+      }
+      await resolveMfaStep(supabase);
+    })();
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -166,11 +230,104 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
       body: JSON.stringify({ action: "login" }),
     }).catch(() => {});
 
-    // Hard navigation, and loading stays true: a client-side router.push
-    // here can visually flip the button back to "Entrar" for a moment
-    // before the redirect lands, making it look stuck (same root cause
-    // fixed for the admin/columnist logout buttons).
+    await resolveMfaStep(supabase);
+    setLoading(false);
+  }
+
+  async function handleMfaConfirm(e: React.FormEvent) {
+    e.preventDefault();
+    if (!factorId) return;
+    setMfaError(null);
+    setMfaLoading(true);
+
+    const supabase = createClient();
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: mfaCode.trim() });
+    if (error) {
+      setMfaLoading(false);
+      setMfaError("Código inválido. Confira o app autenticador e tente de novo.");
+      return;
+    }
+
+    // Loading stays true through the hard navigation — see the comment on
+    // the credentials step's own submit for why.
     window.location.href = "/admin";
+  }
+
+  if (mfaStep === "checking") {
+    return (
+      <div style={{ backgroundColor: "white", borderRadius: "1rem", padding: "2rem", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", border: "1px solid #e2e8f0", display: "flex", justifyContent: "center" }}>
+        <Loader2 size={20} className="admin-spin" color="#315E9C" />
+      </div>
+    );
+  }
+
+  if (mfaStep === "challenge") {
+    return (
+      <form onSubmit={handleMfaConfirm} style={{ backgroundColor: "white", borderRadius: "1rem", padding: "2rem", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", border: "1px solid #e2e8f0" }}>
+        <h2 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0f172a", marginBottom: "0.25rem" }}>Autenticação de dois fatores</h2>
+        <div style={{ color: "#64748b", fontSize: "0.875rem", marginBottom: "1.5rem" }}>Informe o código de 6 dígitos do seu app autenticador.</div>
+        <input
+          type="text"
+          inputMode="numeric"
+          autoFocus
+          maxLength={6}
+          required
+          value={mfaCode}
+          onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+          placeholder="000000"
+          style={{ width: "100%", padding: "0.625rem 0.75rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", marginBottom: "1rem", fontSize: "1.25rem", letterSpacing: "0.3em", textAlign: "center", boxSizing: "border-box" }}
+        />
+        {mfaError && <div style={{ color: "#dc2626", fontSize: "0.8rem", marginBottom: "1rem" }}>{mfaError}</div>}
+        <button
+          type="submit"
+          disabled={mfaLoading || mfaCode.length !== 6}
+          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", padding: "0.75rem", borderRadius: "0.5rem", border: "none", backgroundColor: "#315E9C", color: "white", fontWeight: 600, fontSize: "0.9rem", cursor: mfaLoading || mfaCode.length !== 6 ? "default" : "pointer", opacity: mfaLoading || mfaCode.length !== 6 ? 0.7 : 1 }}
+        >
+          {mfaLoading && <Loader2 size={16} className="admin-spin" />}
+          {mfaLoading ? "Verificando..." : "Confirmar"}
+        </button>
+      </form>
+    );
+  }
+
+  if (mfaStep === "setup") {
+    return (
+      <form onSubmit={handleMfaConfirm} style={{ backgroundColor: "white", borderRadius: "1rem", padding: "2rem", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", border: "1px solid #e2e8f0" }}>
+        <h2 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0f172a", marginBottom: "0.25rem" }}>Configure a autenticação de dois fatores</h2>
+        <div style={{ color: "#64748b", fontSize: "0.875rem", marginBottom: "1.25rem" }}>
+          É obrigatório em todas as contas. Escaneie o QR code com um app autenticador (Google Authenticator, Authy, 1Password etc.) e informe o código gerado.
+        </div>
+        {qrCode && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={qrCode} alt="QR code da autenticação de dois fatores" style={{ display: "block", width: "10rem", height: "10rem", margin: "0 auto 1rem" }} />
+        )}
+        {secret && (
+          <div style={{ fontSize: "0.75rem", color: "#64748b", textAlign: "center", marginBottom: "1.25rem" }}>
+            Não consegue escanear? Informe esta chave manualmente: <br />
+            <code style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#0f172a", letterSpacing: "0.05em" }}>{secret}</code>
+          </div>
+        )}
+        <input
+          type="text"
+          inputMode="numeric"
+          maxLength={6}
+          required
+          value={mfaCode}
+          onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+          placeholder="000000"
+          style={{ width: "100%", padding: "0.625rem 0.75rem", borderRadius: "0.5rem", border: "1px solid #cbd5e1", marginBottom: "1rem", fontSize: "1.25rem", letterSpacing: "0.3em", textAlign: "center", boxSizing: "border-box" }}
+        />
+        {mfaError && <div style={{ color: "#dc2626", fontSize: "0.8rem", marginBottom: "1rem" }}>{mfaError}</div>}
+        <button
+          type="submit"
+          disabled={mfaLoading || mfaCode.length !== 6}
+          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", padding: "0.75rem", borderRadius: "0.5rem", border: "none", backgroundColor: "#315E9C", color: "white", fontWeight: 600, fontSize: "0.9rem", cursor: mfaLoading || mfaCode.length !== 6 ? "default" : "pointer", opacity: mfaLoading || mfaCode.length !== 6 ? 0.7 : 1 }}
+        >
+          {mfaLoading && <Loader2 size={16} className="admin-spin" />}
+          {mfaLoading ? "Verificando..." : "Ativar e entrar"}
+        </button>
+      </form>
+    );
   }
 
   return (

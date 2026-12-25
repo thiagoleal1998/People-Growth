@@ -2,9 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { PageHeader } from "@/components/admin/ui";
 import { SavedToast } from "@/components/admin/SavedToast";
+import { MfaSettingsCard } from "@/components/admin/MfaSettingsCard";
 import { MeuPerfilForm } from "./MeuPerfilForm";
 import { ChangePasswordCard } from "./ChangePasswordCard";
-import type { Columnist } from "@/types/database.types";
+import type { Columnist, ColumnistProject } from "@/types/database.types";
 
 export default async function MeuPerfilPage({
   searchParams,
@@ -23,14 +24,21 @@ export default async function MeuPerfilPage({
         </div>
         {/* Changing your own password needs only a session, not a columnist link. */}
         <ChangePasswordCard />
+        <MfaSettingsCard />
       </div>
     );
   }
 
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data } = await (supabase as any).from("columnists").select("*").eq("id", profile.columnist_id).single();
+  const client = supabase as any;
+  const [{ data }, { data: projects }, { data: instagramPosts }] = await Promise.all([
+    client.from("columnists").select("*").eq("id", profile.columnist_id).single(),
+    client.from("columnist_projects").select("*").eq("columnist_id", profile.columnist_id).order("order"),
+    client.from("columnist_instagram_posts").select("post_url").eq("columnist_id", profile.columnist_id).order("order"),
+  ]);
   const columnist = data as Columnist | null;
+  const instagramPostsText = ((instagramPosts ?? []) as { post_url: string }[]).map((p) => p.post_url).join("\n");
 
   return (
     <div>
@@ -43,7 +51,7 @@ export default async function MeuPerfilPage({
         </div>
       )}
 
-      <MeuPerfilForm columnist={columnist} photoError={photoError} />
+      <MeuPerfilForm columnist={columnist} projects={(projects ?? []) as ColumnistProject[]} instagramPostsText={instagramPostsText} photoError={photoError} />
     </div>
   );
 }

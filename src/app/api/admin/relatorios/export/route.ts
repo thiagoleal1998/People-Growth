@@ -4,17 +4,12 @@ import { getCurrentProfile } from "@/lib/auth/profile";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { AD_SLOT_DEFS } from "@/app/admin/(dashboard)/publicidade/ad-slots";
 import type { Article, Ad, Columnist, Comment, InternalTicket, ErrorReport } from "@/types/database.types";
+import { parseReportDateRange } from "@/lib/relatorios/date-range";
 
 export const SECTION_KEYS = ["resumo", "paginas", "origens", "localizacoes", "anuncios", "artigos", "chamados", "erros", "atividade"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
 const HEADER = { fontWeight: "bold" } as const;
-
-function parseDateParam(value: string | null, timeSuffix: string): string | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}T${timeSuffix}`);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
 
 export async function GET(req: NextRequest) {
   const profile = await getCurrentProfile();
@@ -28,24 +23,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Selecione ao menos um dado para baixar." }, { status: 400 });
   }
 
-  const period = searchParams.get("period") ?? "30";
-  const from = searchParams.get("from");
-  const to = searchParams.get("to");
   const userFilter = searchParams.get("user");
-
-  const validFrom = parseDateParam(from, "00:00:00");
-  const validTo = parseDateParam(to, "23:59:59");
-  const usingCustomRange = Boolean(validFrom || validTo);
-
-  let since: string | null;
-  let until: string | null = null;
-  if (usingCustomRange) {
-    since = validFrom;
-    until = validTo;
-  } else {
-    const days = period === "all" ? null : Number(period) || 30;
-    since = days ? new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString() : null;
-  }
+  const { since, until } = parseReportDateRange(searchParams);
 
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

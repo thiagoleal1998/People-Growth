@@ -4,11 +4,13 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ArrowRight, Award, Linkedin, Instagram, Mail, Globe } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { ZoomableAvatar } from "@/components/ZoomableAvatar";
+import { InstagramEmbedGrid } from "@/components/InstagramEmbedGrid";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
-import type { Columnist } from "@/types/database.types";
+import type { Columnist, ColumnistProject } from "@/types/database.types";
 import { parseMilestones, bioParagraphs, isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
+import { toVideoEmbedUrl, isInstagramUrl } from "@/lib/columnist-video";
 
 export const revalidate = 300;
 
@@ -20,13 +22,22 @@ async function getFounder(slug: string) {
   const { data: columnist } = await client.from("columnists").select("*").eq("slug", slug).eq("status", "active").single();
   if (!columnist || !isColumnistPubliclyVisible(columnist)) return null;
 
-  const { count } = await client
-    .from("articles")
-    .select("id", { count: "exact", head: true })
-    .eq("columnist_id", columnist.id)
-    .eq("status", "published");
+  const [{ count }, { data: projects }, { data: instagramPosts }] = await Promise.all([
+    client
+      .from("articles")
+      .select("id", { count: "exact", head: true })
+      .eq("columnist_id", columnist.id)
+      .eq("status", "published"),
+    client.from("columnist_projects").select("*").eq("columnist_id", columnist.id).order("order"),
+    client.from("columnist_instagram_posts").select("post_url").eq("columnist_id", columnist.id).order("order"),
+  ]);
 
-  return { columnist: columnist as Columnist, articleCount: count ?? 0 };
+  return {
+    columnist: columnist as Columnist,
+    articleCount: count ?? 0,
+    projects: (projects ?? []) as ColumnistProject[],
+    instagramPostUrls: ((instagramPosts ?? []) as { post_url: string }[]).map((p) => p.post_url),
+  };
 }
 
 export async function generateMetadata({
@@ -92,7 +103,9 @@ export default async function FounderPage({
   const result = await getFounder(slug);
   if (!result) notFound();
 
-  const { columnist, articleCount } = result;
+  const { columnist, articleCount, projects, instagramPostUrls } = result;
+  const videoEmbedUrl = columnist.video_url ? toVideoEmbedUrl(columnist.video_url) : null;
+  const videoIsInstagram = !videoEmbedUrl && columnist.video_url ? isInstagramUrl(columnist.video_url) : false;
   const milestones = parseMilestones(pickLocale(locale, columnist.milestones_pt, columnist.milestones_en));
   const paragraphs = bioParagraphs(pickLocale(locale, columnist.bio_pt, columnist.bio_en));
   // Reached from the founders grid on /sobre, the columnist cards on
@@ -295,6 +308,74 @@ export default async function FounderPage({
           }
         `}</style>
       </section>
+
+      {(videoEmbedUrl || videoIsInstagram) && (
+        <section className="section-padding" style={{ backgroundColor: "var(--site-bg)" }}>
+          <div className="container-xl" style={{ maxWidth: "720px" }}>
+            <h2 style={{ fontSize: "1.125rem", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>
+              {locale === "en" ? "Presentation video" : "Vídeo de apresentação"}
+            </h2>
+            {videoEmbedUrl ? (
+              <div style={{ position: "relative", width: "100%", aspectRatio: "16/9", borderRadius: "1rem", overflow: "hidden" }}>
+                <iframe
+                  src={videoEmbedUrl}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
+                />
+              </div>
+            ) : (
+              <InstagramEmbedGrid postUrls={[columnist.video_url as string]} />
+            )}
+          </div>
+        </section>
+      )}
+
+      {instagramPostUrls.length > 0 && (
+        <section className="section-padding" style={{ backgroundColor: "var(--site-surface-alt)" }}>
+          <div className="container-xl" style={{ maxWidth: "920px" }}>
+            <h2 style={{ fontSize: "1.125rem", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>
+              Instagram
+            </h2>
+            <InstagramEmbedGrid postUrls={instagramPostUrls} />
+          </div>
+        </section>
+      )}
+
+      {projects.length > 0 && (
+        <section className="section-padding" style={{ backgroundColor: "var(--site-surface-alt)" }}>
+          <div className="container-xl" style={{ maxWidth: "920px" }}>
+            <h2 style={{ fontSize: "1.125rem", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>
+              {locale === "en" ? "Projects" : "Projetos"}
+            </h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1.5rem" }}>
+              {projects.map((project) => {
+                const card = (
+                  <div style={{ backgroundColor: "var(--site-bg)", borderRadius: "1rem", border: "1px solid var(--site-border)", overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}>
+                    {project.cover_image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={project.cover_image} alt={project.title} style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", display: "block" }} />
+                    )}
+                    <div style={{ padding: "1.25rem", flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--site-text)", marginBottom: project.description ? "0.5rem" : 0, overflowWrap: "anywhere" }}>{project.title}</div>
+                      {project.description && (
+                        <p style={{ color: "var(--site-text-secondary)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0, overflowWrap: "anywhere" }}>{project.description}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+                return project.link_url ? (
+                  <a key={project.id} href={project.link_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", minWidth: 0 }}>
+                    {card}
+                  </a>
+                ) : (
+                  <div key={project.id} style={{ minWidth: 0 }}>{card}</div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

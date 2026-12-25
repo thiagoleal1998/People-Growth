@@ -91,6 +91,25 @@ async function handlePanelAuth(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // 2FA is mandatory on every account: a session only counts as "really"
+  // authenticated once it's aal2. A user with no enrolled factor yet never
+  // reaches aal2 either (there's nothing to escalate to), so this also
+  // covers first-ever login after the rollout, not just the day-to-day
+  // TOTP challenge. Checked before the role lookup below, and before the
+  // isLoginPage redirect-home further down, so a signed-in-but-not-aal2
+  // session can still reach /admin/login — that's exactly where LoginForm's
+  // own "checking" step picks it up and resumes at the challenge/setup
+  // screen instead of asking for the password again.
+  const { data: factorsData } = await supabase.auth.mfa.listFactors();
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const mfaSatisfied = (factorsData?.totp?.length ?? 0) > 0 && aalData?.currentLevel === "aal2";
+  if (!mfaSatisfied) {
+    if (isLoginPage) return response;
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/login";
+    return NextResponse.redirect(url);
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: profile } = await (supabase as any)
     .from("user_profiles")

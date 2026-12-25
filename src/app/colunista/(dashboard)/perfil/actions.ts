@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, panelBasePath } from "@/lib/auth/profile";
 import { uploadPublicImage } from "@/lib/supabase/storage";
 import { logActivity } from "@/lib/activity-log";
+import { parseInstagramPostUrls } from "@/lib/instagram-posts";
+import type { ColumnistProject } from "@/types/database.types";
 
 // Thrown rather than redirected — called directly from a small standalone form
 // (ChangePasswordCard), not the big profile form, so a mistake here never
@@ -50,9 +52,16 @@ export async function updateOwnColumnistProfile(formData: FormData) {
     instagram_url: String(formData.get("instagram_url") ?? "") || null,
     whatsapp_url: String(formData.get("whatsapp_url") ?? "") || null,
     website_url: String(formData.get("website_url") ?? "") || null,
+    video_url: String(formData.get("video_url") ?? "").trim() || null,
   };
 
   await client.from("columnists").update(payload).eq("id", profile.columnist_id);
+
+  const instagramUrls = parseInstagramPostUrls(String(formData.get("instagram_posts") ?? ""));
+  await client.from("columnist_instagram_posts").delete().eq("columnist_id", profile.columnist_id);
+  if (instagramUrls.length > 0) {
+    await client.from("columnist_instagram_posts").insert(instagramUrls.map((post_url, order) => ({ columnist_id: profile.columnist_id, post_url, order })));
+  }
 
   revalidatePath("/colunista/perfil");
   revalidatePath("/equipe/perfil");
@@ -61,6 +70,48 @@ export async function updateOwnColumnistProfile(formData: FormData) {
   revalidatePath("/[locale]/sobre/[slug]", "page");
   revalidatePath("/[locale]", "page");
   redirect(`${basePath}/perfil?saved=1${photoError ? `&photoError=${encodeURIComponent(photoError)}` : ""}`);
+}
+
+export async function upsertOwnColumnistProject(id: string | null, columnistId: string, formData: FormData): Promise<ColumnistProject> {
+  const profile = await getCurrentProfile();
+  // columnistId comes from the client, but RLS ("Columnist manages own
+  // projects" in migration 107) would reject a mismatched id anyway — this
+  // check just turns that into a clear error instead of a silent no-op.
+  if (!profile?.columnist_id || profile.columnist_id !== columnistId) {
+    throw new Error("Seu login não está vinculado a este perfil de colunista.");
+  }
+
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) throw new Error("Preencha o título do projeto.");
+
+  const payload = {
+    columnist_id: columnistId,
+    title,
+    description: String(formData.get("description") ?? "").trim() || null,
+    link_url: String(formData.get("link_url") ?? "").trim() || null,
+    cover_image: String(formData.get("cover_image") ?? "").trim() || null,
+  };
+
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client = supabase as any;
+  const { data, error } = id
+    ? await client.from("columnist_projects").update(payload).eq("id", id).select("*").single()
+    : await client.from("columnist_projects").insert(payload).select("*").single();
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/colunista/perfil");
+  revalidatePath("/equipe/perfil");
+  revalidatePath("/[locale]/sobre/[slug]", "page");
+  return data as ColumnistProject;
+}
+
+export async function deleteOwnColumnistProject(id: string): Promise<void> {
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any).from("columnist_projects").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/[locale]/sobre/[slug]", "page");
 }
 
 // Common revalidation after terms_accepted_at/terms_declined_at changes: the

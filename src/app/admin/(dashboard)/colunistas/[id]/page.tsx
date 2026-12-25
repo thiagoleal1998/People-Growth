@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ColumnistForm } from "../ColumnistForm";
-import type { Columnist } from "@/types/database.types";
+import type { Columnist, ColumnistProject } from "@/types/database.types";
 
 export default async function EditarColunistaPage({
   params,
@@ -15,12 +15,22 @@ export default async function EditarColunistaPage({
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
-  const [{ data: item }, { data: allColumnists }] = await Promise.all([
+  const [{ data: item }, { data: allColumnists }, { data: projects }, { data: instagramPosts }] = await Promise.all([
     client.from("columnists").select("*").eq("id", id).single(),
     client.from("columnists").select("*").order("name"),
+    client.from("columnist_projects").select("*").eq("columnist_id", id).order("order"),
+    client.from("columnist_instagram_posts").select("post_url").eq("columnist_id", id).order("order"),
   ]);
 
   if (!item) notFound();
 
-  return <ColumnistForm item={item as Columnist} allColumnists={(allColumnists ?? []) as Columnist[]} imageError={imageError} />;
+  return (
+    <ColumnistForm
+      item={item as Columnist}
+      allColumnists={(allColumnists ?? []) as Columnist[]}
+      projects={(projects ?? []) as ColumnistProject[]}
+      instagramPostsText={((instagramPosts ?? []) as { post_url: string }[]).map((p) => p.post_url).join("\n")}
+      imageError={imageError}
+    />
+  );
 }

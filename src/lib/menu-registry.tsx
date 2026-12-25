@@ -99,6 +99,7 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   { id: "institucional", href: "/admin/institucional", label: "Institucional", icon: <Landmark size={17} /> },
   { id: "paginas", href: "/admin/paginas", label: "Páginas Legais", icon: <ScrollText size={17} /> },
   { id: "configuracoes", href: "/admin/configuracoes", label: "Configurações", icon: <Settings size={17} />, activeMatch: ["/admin/seo"] },
+  { id: "perfil", href: "/admin/perfil", label: "Meu perfil", icon: <UserCircle size={17} /> },
 ];
 
 export const COLUMNIST_MENU_DEFAULTS: MenuLink[] = [

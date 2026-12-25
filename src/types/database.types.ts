@@ -340,6 +340,7 @@ type ColumnistRow = {
   instagram_url: string | null;
   whatsapp_url: string | null;
   website_url: string | null;
+  video_url: string | null;
   status: "active" | "inactive";
   order: number;
   is_founder: boolean;
@@ -608,10 +609,31 @@ type InstitutionalPostAuthorRow = {
   columnist_id: string;
 };
 
+type ColumnistInstagramPostRow = {
+  id: string;
+  columnist_id: string;
+  post_url: string;
+  order: number;
+  created_at: string;
+};
+
+type ColumnistProjectRow = {
+  id: string;
+  columnist_id: string;
+  title: string;
+  description: string | null;
+  link_url: string | null;
+  cover_image: string | null;
+  order: number;
+  created_at: string;
+  updated_at: string;
+};
+
 type AnnouncementRow = {
   id: string;
   title: string;
   body: string;
+  audience: "all" | "c_level" | "equipe" | "colunista";
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -865,6 +887,8 @@ export type LeadershipAssessment = LeadershipAssessmentRow;
 export type AdEvent = AdEventRow;
 export type InstitutionalPage = InstitutionalPageRow;
 export type ContentCalendarItem = ContentCalendarItemRow;
+export type ColumnistProject = ColumnistProjectRow;
+export type ColumnistInstagramPost = ColumnistInstagramPostRow;
 export type Announcement = AnnouncementRow;
 export type AnnouncementRead = AnnouncementReadRow;
 export type InstructionItem = InstructionItemRow;

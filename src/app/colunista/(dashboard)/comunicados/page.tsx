@@ -2,7 +2,15 @@ import { Megaphone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { PageHeader, Card, EmptyState } from "@/components/admin/ui";
+import { renderMarkdownLite } from "@/lib/markdown-lite";
 import type { Announcement } from "@/types/database.types";
+
+const AUDIENCE_LABELS: Record<Announcement["audience"], string> = {
+  all: "Todos",
+  c_level: "C-level",
+  equipe: "Colaboradores",
+  colunista: "Autores",
+};
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -45,10 +53,15 @@ export default async function ComunicadosAutorPage() {
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 800, fontSize: "0.9375rem", color: "var(--admin-text)" }}>{item.title}</div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginTop: "0.125rem" }}>{formatDate(item.created_at)}</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginTop: "0.125rem" }}>
+                    {formatDate(item.created_at)} · {AUDIENCE_LABELS[item.audience]}
+                  </div>
                 </div>
               </div>
-              <p style={{ fontSize: "0.875rem", color: "var(--admin-text-secondary)", marginTop: "0.75rem", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{item.body}</p>
+              <div
+                style={{ fontSize: "0.875rem", color: "var(--admin-text-secondary)", marginTop: "0.75rem", lineHeight: 1.6 }}
+                dangerouslySetInnerHTML={{ __html: renderMarkdownLite(item.body) }}
+              />
             </div>
           ))}
         </div>

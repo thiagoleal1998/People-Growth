@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Download, X, Loader2 } from "lucide-react";
+import { Download, X, Loader2, FileText } from "lucide-react";
 import { alertDialog } from "@/components/admin/dialog-store";
+import { WordReportPreview } from "./WordReportPreview";
 
 type SectionKey = "resumo" | "paginas" | "origens" | "localizacoes" | "anuncios" | "artigos" | "chamados" | "erros" | "atividade";
 
@@ -34,6 +35,7 @@ export function ExportReportButton({
   userFilter?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [wordPreviewOpen, setWordPreviewOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [selected, setSelected] = useState<Set<SectionKey>>(
     () =>
@@ -98,25 +100,50 @@ export function ExportReportButton({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "0.5rem",
-          backgroundColor: "var(--admin-surface)",
-          color: "var(--admin-text)",
-          border: "1px solid var(--admin-border-strong)",
-          borderRadius: "0.625rem",
-          padding: "0.5rem 1rem",
-          fontSize: "0.8125rem",
-          fontWeight: 700,
-          cursor: "pointer",
-        }}
-      >
-        <Download size={15} /> Baixar relatório (Excel)
-      </button>
+      <div style={{ display: "inline-flex", gap: "0.75rem", flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            backgroundColor: "var(--admin-surface)",
+            color: "var(--admin-text)",
+            border: "1px solid var(--admin-border-strong)",
+            borderRadius: "0.625rem",
+            padding: "0.5rem 1rem",
+            fontSize: "0.8125rem",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          <Download size={15} /> Baixar relatório (Excel)
+        </button>
+        {tab === "geral" && (
+          <button
+            type="button"
+            onClick={() => setWordPreviewOpen(true)}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              backgroundColor: "var(--admin-surface)",
+              color: "var(--admin-text)",
+              border: "1px solid var(--admin-border-strong)",
+              borderRadius: "0.625rem",
+              padding: "0.5rem 1rem",
+              fontSize: "0.8125rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            <FileText size={15} /> Pré-visualizar e baixar (Word)
+          </button>
+        )}
+      </div>
+
+      {wordPreviewOpen && <WordReportPreview period={period} from={from} to={to} onClose={() => setWordPreviewOpen(false)} />}
 
       {open && (
         <div
