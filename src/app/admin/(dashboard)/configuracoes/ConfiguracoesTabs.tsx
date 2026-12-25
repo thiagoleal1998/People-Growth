@@ -72,6 +72,7 @@ export function ConfiguracoesTabs({
   notificationTemplates,
   logoError,
   faviconError,
+  logoDocumentError,
   initialTab,
   updateSeoConfigAction,
   siteUrl,
@@ -85,6 +86,7 @@ export function ConfiguracoesTabs({
   notificationTemplates: NotificationTemplate[];
   logoError?: string;
   faviconError?: string;
+  logoDocumentError?: string;
   initialTab?: string;
   updateSeoConfigAction: (formData: FormData) => void;
   siteUrl: string;
@@ -155,6 +157,17 @@ export function ConfiguracoesTabs({
                 )}
                 <input className="admin-file-input" type="file" name="favicon_file" accept="image/png,image/x-icon,image/svg+xml" />
                 <ErrorBanner message={faviconError} />
+              </Field>
+
+              <Field label="Logo para documentos (fundo claro)" hint="Versão colorida/escura da logo, para usar em documentos de fundo branco (ex: relatório em Word) — a logo do cabeçalho acima é branca, feita só para fundos escuros.">
+                {values.logo_document_url && (
+                  <div style={{ backgroundColor: "#f1f5f9", padding: "0.75rem", borderRadius: "0.5rem", marginBottom: "0.625rem", display: "inline-block" }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={values.logo_document_url} alt="Logo para documentos atual" style={{ height: "2.5rem", display: "block" }} />
+                  </div>
+                )}
+                <input className="admin-file-input" type="file" name="logo_document_file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" />
+                <ErrorBanner message={logoDocumentError} />
               </Field>
             </FieldGrid>
           </div>

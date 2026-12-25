@@ -24,6 +24,14 @@ export async function updateSiteConfig(formData: FormData) {
     await client.from("site_config").upsert({ key: "favicon_url", value: faviconUrl });
   }
 
+  // Separate from logo_url: that one is a white wordmark, made only for the
+  // dark login panel / sidebars — invisible on a white document page (the
+  // Word export), hence this colored variant for light backgrounds.
+  const { url: logoDocumentUrl, error: logoDocumentError } = await uploadPublicImage(formData.get("logo_document_file"), "logos");
+  if (logoDocumentUrl) {
+    await client.from("site_config").upsert({ key: "logo_document_url", value: logoDocumentUrl });
+  }
+
   const entries = Array.from(formData.entries()).filter(
     ([key]) =>
       key !== "" &&
@@ -36,7 +44,8 @@ export async function updateSiteConfig(formData: FormData) {
       key !== "courses_enabled" &&
       key !== "institucional_enabled" &&
       key !== "logo_file" &&
-      key !== "favicon_file"
+      key !== "favicon_file" &&
+      key !== "logo_document_file"
   );
 
   await client.from("site_config").upsert({ key: "is_live", value: formData.get("is_live") === "on" ? "true" : "false" });
@@ -61,6 +70,7 @@ export async function updateSiteConfig(formData: FormData) {
   const errorParams = [
     logoError ? `logoError=${encodeURIComponent(logoError)}` : "",
     faviconError ? `faviconError=${encodeURIComponent(faviconError)}` : "",
+    logoDocumentError ? `logoDocumentError=${encodeURIComponent(logoDocumentError)}` : "",
   ].filter(Boolean).join("&");
   redirect(`/admin/configuracoes?saved=1${errorParams ? `&${errorParams}` : ""}`);
 }

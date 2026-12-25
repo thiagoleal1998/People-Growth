@@ -20,6 +20,7 @@ type GeneralReportData = {
 
 type PreviewResponse = {
   logoUrl: string | null;
+  decorationUrl: string | null;
   authorName: string;
   authorRole: string;
   generatedAt: string;
@@ -152,10 +153,11 @@ export function WordReportPreview({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview.logoUrl} alt="Grupo Festina" style={{ display: "block", margin: "0 auto 1rem", maxHeight: 48 }} />
               )}
-              <h1 style={{ textAlign: "center", fontSize: "1.375rem", fontWeight: 800, margin: "0 0 0.375rem" }}>Relatório Grupo Festina</h1>
-              <p style={{ textAlign: "center", fontSize: "0.8125rem", color: "#64748B", fontStyle: "italic", marginTop: 0, marginBottom: "2rem", overflowWrap: "anywhere" }}>
-                Gerado por {preview.authorName} — {preview.authorRole} — {generatedAtLabel}
-              </p>
+              <h1 style={{ textAlign: "center", fontSize: "1.375rem", fontWeight: 800, margin: preview.decorationUrl ? "0 0 0.75rem" : "0 0 2rem" }}>Relatório Grupo Festina</h1>
+              {preview.decorationUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={preview.decorationUrl} alt="" style={{ display: "block", margin: "0 auto 2rem", maxWidth: 220, width: "100%", height: "auto" }} />
+              )}
 
               <h2 style={{ fontSize: "1.0625rem", fontWeight: 800, marginBottom: "0.75rem" }}>Resumo geral</h2>
               <MiniTable
@@ -201,6 +203,21 @@ export function WordReportPreview({
 
               <p style={{ fontSize: "0.75rem", color: "#94A3B8", marginTop: "1.5rem" }}>
                 O documento .docx também inclui localização dos visitantes, quando houver dados.
+              </p>
+
+              <p
+                style={{
+                  textAlign: "right",
+                  fontSize: "0.8125rem",
+                  color: "#64748B",
+                  fontStyle: "italic",
+                  marginTop: "2rem",
+                  paddingTop: "0.75rem",
+                  borderTop: "1px solid #CBD5E1",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                Gerado por {preview.authorName} — {preview.authorRole} — {generatedAtLabel}
               </p>
             </div>
           )}

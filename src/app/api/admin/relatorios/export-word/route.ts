@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
-import { AlignmentType, Document, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
+import { AlignmentType, BorderStyle, Document, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { createClient } from "@/lib/supabase/server";
 import { resolveReportAuthor } from "@/lib/relatorios/report-author";
@@ -8,17 +8,16 @@ import { buildGeneralReportData, type GeneralReportData } from "@/lib/relatorios
 import { parseReportDateRange } from "@/lib/relatorios/date-range";
 import { buildDailyViewsChartPng } from "@/lib/relatorios/chart-image";
 
-async function fetchLogoImage(logoUrl: string | null): Promise<{ data: Buffer; width: number; height: number } | null> {
-  if (!logoUrl) return null;
+async function fetchImageSizedTo(url: string | null, targetWidth: number): Promise<{ data: Buffer; width: number; height: number } | null> {
+  if (!url) return null;
   try {
-    const res = await fetch(logoUrl);
+    const res = await fetch(url);
     if (!res.ok) return null;
     const raw = Buffer.from(await res.arrayBuffer());
     const png = await sharp(raw).png().toBuffer();
     const metadata = await sharp(png).metadata();
-    const width = metadata.width ?? 160;
-    const height = metadata.height ?? 48;
-    const targetWidth = 140;
+    const width = metadata.width ?? targetWidth;
+    const height = metadata.height ?? targetWidth;
     const targetHeight = Math.round((height / width) * targetWidth);
     return { data: png, width: targetWidth, height: targetHeight };
   } catch {
@@ -126,13 +125,21 @@ export async function GET(req: NextRequest) {
   const { since, until } = parseReportDateRange(searchParams);
 
   const supabase = await createClient();
+  // logo_url is a white wordmark made only for dark backgrounds (the login
+  // panel, sidebars) — invisible on this document's white page, hence the
+  // separate logo_document_url variant for light backgrounds.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: logoConfig } = await (supabase as any).from("site_config").select("value").eq("key", "logo_url").maybeSingle();
+  const { data: configRows } = await (supabase as any)
+    .from("site_config")
+    .select("key,value")
+    .in("key", ["logo_document_url", "report_decoration_url"]);
+  const configMap = Object.fromEntries((configRows ?? []).map((r: { key: string; value: string }) => [r.key, r.value]));
 
-  const [author, data, logo] = await Promise.all([
+  const [author, data, logo, decoration] = await Promise.all([
     resolveReportAuthor(profile),
     buildGeneralReportData(since, until),
-    fetchLogoImage(logoConfig?.value ?? null),
+    fetchImageSizedTo(configMap.logo_document_url ?? null, 140),
+    fetchImageSizedTo(configMap.report_decoration_url ?? null, 220),
   ]);
   const chartPng = await buildDailyViewsChartPng(data.dailyViews);
 
@@ -148,17 +155,31 @@ export async function GET(req: NextRequest) {
     );
   }
   headerChildren.push(
-    new Paragraph({ text: "Relatório Grupo Festina", heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { before: 200, after: 80 } }),
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: `Gerado por ${author.name} — ${author.role} — ${generatedAt}`, italics: true, color: "64748B" })],
-    })
+    new Paragraph({ text: "Relatório Grupo Festina", heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { before: 200, after: decoration ? 120 : 280 } })
   );
+  if (decoration) {
+    headerChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 280 },
+        children: [new ImageRun({ type: "png", data: decoration.data, transformation: { width: decoration.width, height: decoration.height } })],
+      })
+    );
+  }
+
+  // Signature line — who generated the document and when — sits at the very
+  // end, like a signature, not under the title.
+  const signature = new Paragraph({
+    alignment: AlignmentType.RIGHT,
+    spacing: { before: 480 },
+    border: { top: { style: BorderStyle.SINGLE, size: 6, color: "CBD5E1" } },
+    children: [new TextRun({ text: `Gerado por ${author.name} — ${author.role} — ${generatedAt}`, italics: true, color: "64748B" })],
+  });
 
   const doc = new Document({
     sections: [
       {
-        children: [...headerChildren, ...buildDocChildren(data, chartPng)],
+        children: [...headerChildren, ...buildDocChildren(data, chartPng), signature],
       },
     ],
   });

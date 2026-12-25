@@ -28,8 +28,8 @@ function electionRow(label: string, race: TseRace | null): ElectionStatusRow | n
   return { label, round: race.round, statusText, sectionsPct: race.sectionsPct };
 }
 
-export default async function ConfiguracoesPage({ searchParams }: { searchParams: Promise<{ saved?: string; logoError?: string; faviconError?: string; tab?: string }> }) {
-  const { saved, logoError, faviconError, tab } = await searchParams;
+export default async function ConfiguracoesPage({ searchParams }: { searchParams: Promise<{ saved?: string; logoError?: string; faviconError?: string; logoDocumentError?: string; tab?: string }> }) {
+  const { saved, logoError, faviconError, logoDocumentError, tab } = await searchParams;
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -93,6 +93,7 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         notificationTemplates={notificationTemplates}
         logoError={logoError}
         faviconError={faviconError}
+        logoDocumentError={logoDocumentError}
         initialTab={tab}
         updateSeoConfigAction={updateSeoConfig}
         siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br"}
