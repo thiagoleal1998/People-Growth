@@ -193,7 +193,13 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
       await supabase.auth.mfa.unenroll({ factorId: staleFactor.id });
     }
 
-    const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp" });
+    // Without an explicit issuer, Supabase falls back to the project's own
+    // SITE_URL (e.g. "localhost:3000" in dev) as the name shown inside the
+    // user's authenticator app instead of the product name.
+    const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      issuer: "Grupo Festina",
+    });
     if (enrollError || !enrollData) {
       setMfaStep(null);
       setError("Não foi possível iniciar a configuração da autenticação de dois fatores. Tente novamente.");
