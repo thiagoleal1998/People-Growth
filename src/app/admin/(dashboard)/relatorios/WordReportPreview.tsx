@@ -148,16 +148,19 @@ export function WordReportPreview({
               <Loader2 size={28} className="admin-spin" color="var(--admin-faint)" />
             </div>
           ) : (
-            <div style={{ backgroundColor: "white", color: "#0D1B2A", borderRadius: "0.375rem", padding: "2.5rem 2.5rem", boxShadow: "0 2px 12px rgba(0,0,0,0.12)", maxWidth: "650px", margin: "0 auto", minWidth: 0 }}>
+            <div style={{ position: "relative", backgroundColor: "white", color: "#0D1B2A", borderRadius: "0.375rem", padding: "2.5rem 2.5rem", boxShadow: "0 2px 12px rgba(0,0,0,0.12)", maxWidth: "650px", margin: "0 auto", minWidth: 0 }}>
+              {preview.decorationUrl && (
+                // Small, in the top corner, like a page-number mark — appears
+                // on every real page of the .docx, shown once here since this
+                // preview doesn't paginate.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={preview.decorationUrl} alt="" style={{ position: "absolute", top: "0.75rem", right: "1rem", width: 40, height: "auto" }} />
+              )}
               {preview.logoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview.logoUrl} alt="Grupo Festina" style={{ display: "block", margin: "0 auto 1rem", maxHeight: 48 }} />
               )}
-              <h1 style={{ textAlign: "center", fontSize: "1.375rem", fontWeight: 800, margin: preview.decorationUrl ? "0 0 0.75rem" : "0 0 2rem" }}>Relatório Grupo Festina</h1>
-              {preview.decorationUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview.decorationUrl} alt="" style={{ display: "block", margin: "0 auto 2rem", maxWidth: 220, width: "100%", height: "auto" }} />
-              )}
+              <h1 style={{ textAlign: "center", fontSize: "1.375rem", fontWeight: 800, margin: "0 0 2rem" }}>Relatório Grupo Festina</h1>
 
               <h2 style={{ fontSize: "1.0625rem", fontWeight: 800, marginBottom: "0.75rem" }}>Resumo geral</h2>
               <MiniTable
@@ -205,20 +208,11 @@ export function WordReportPreview({
                 O documento .docx também inclui localização dos visitantes, quando houver dados.
               </p>
 
-              <p
-                style={{
-                  textAlign: "right",
-                  fontSize: "0.8125rem",
-                  color: "#64748B",
-                  fontStyle: "italic",
-                  marginTop: "2rem",
-                  paddingTop: "0.75rem",
-                  borderTop: "1px solid #CBD5E1",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                Gerado por {preview.authorName} — {preview.authorRole} — {generatedAtLabel}
-              </p>
+              <div style={{ textAlign: "right", marginTop: "2rem", paddingTop: "0.75rem", borderTop: "1px solid #CBD5E1", overflowWrap: "anywhere" }}>
+                <div style={{ fontSize: "0.875rem", fontWeight: 700, color: "#0F172A" }}>{preview.authorName}</div>
+                <div style={{ fontSize: "0.8125rem", color: "#64748B" }}>{preview.authorRole}</div>
+                <div style={{ fontSize: "0.75rem", color: "#94A3B8", fontStyle: "italic" }}>{generatedAtLabel}</div>
+              </div>
             </div>
           )}
         </div>

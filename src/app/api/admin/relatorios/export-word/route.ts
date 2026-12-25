@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
-import { AlignmentType, BorderStyle, Document, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
+import { AlignmentType, BorderStyle, Document, Header, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { createClient } from "@/lib/supabase/server";
 import { resolveReportAuthor } from "@/lib/relatorios/report-author";
@@ -139,7 +139,9 @@ export async function GET(req: NextRequest) {
     resolveReportAuthor(profile),
     buildGeneralReportData(since, until),
     fetchImageSizedTo(configMap.logo_document_url ?? null, 140),
-    fetchImageSizedTo(configMap.report_decoration_url ?? null, 220),
+    // Small, like a page number — sits in the header's top corner on every
+    // page, not as a big graphic in the body.
+    fetchImageSizedTo(configMap.report_decoration_url ?? null, 55),
   ]);
   const chartPng = await buildDailyViewsChartPng(data.dailyViews);
 
@@ -155,31 +157,44 @@ export async function GET(req: NextRequest) {
     );
   }
   headerChildren.push(
-    new Paragraph({ text: "Relatório Grupo Festina", heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { before: 200, after: decoration ? 120 : 280 } })
+    new Paragraph({ text: "Relatório Grupo Festina", heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { before: 200, after: 280 } })
   );
-  if (decoration) {
-    headerChildren.push(
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 280 },
-        children: [new ImageRun({ type: "png", data: decoration.data, transformation: { width: decoration.width, height: decoration.height } })],
-      })
-    );
-  }
 
-  // Signature line — who generated the document and when — sits at the very
-  // end, like a signature, not under the title.
-  const signature = new Paragraph({
-    alignment: AlignmentType.RIGHT,
-    spacing: { before: 480 },
-    border: { top: { style: BorderStyle.SINGLE, size: 6, color: "CBD5E1" } },
-    children: [new TextRun({ text: `Gerado por ${author.name} — ${author.role} — ${generatedAt}`, italics: true, color: "64748B" })],
-  });
+  // Signature block — who generated the document — sits at the very end,
+  // like a real signature: name, then role, each its own line.
+  const signature = [
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 480 },
+      border: { top: { style: BorderStyle.SINGLE, size: 6, color: "CBD5E1" } },
+      children: [new TextRun({ text: author.name, bold: true, color: "0F172A" })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      children: [new TextRun({ text: author.role, color: "64748B" })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      children: [new TextRun({ text: generatedAt, italics: true, color: "94A3B8", size: 18 })],
+    }),
+  ];
 
   const doc = new Document({
     sections: [
       {
-        children: [...headerChildren, ...buildDocChildren(data, chartPng), signature],
+        headers: decoration
+          ? {
+              default: new Header({
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.RIGHT,
+                    children: [new ImageRun({ type: "png", data: decoration.data, transformation: { width: decoration.width, height: decoration.height } })],
+                  }),
+                ],
+              }),
+            }
+          : undefined,
+        children: [...headerChildren, ...buildDocChildren(data, chartPng), ...signature],
       },
     ],
   });
