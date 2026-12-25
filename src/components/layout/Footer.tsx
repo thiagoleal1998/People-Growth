@@ -248,7 +248,7 @@ export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, y
           }}
         >
           <p style={{ fontSize: "0.8125rem" }}>
-            © {year} Festina. {t("rights")}
+            © {year} Festina. {t("rights")} {t("cnpj")}: 70.614.911/0001-94
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap" }}>
             <Link href="/normas-de-seguranca-e-privacidade" style={{ fontSize: "0.8125rem" }}>
