@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Save } from "lucide-react";
+import { Save, Plus } from "lucide-react";
 import { ConfirmDeleteButton } from "@/components/admin/ui";
 import { createAta, updateAta, deleteAta } from "./actions";
 import type { InternalDocument, DocumentTask } from "@/types/database.types";
@@ -86,7 +86,7 @@ function AtaRow({ item, onSaved, onDeleted }: { item: InternalDocument; onSaved:
   if (!editing) {
     const label = formatDate(item.document_date);
     return (
-      <div style={{ padding: "1.125rem 1.25rem", borderTop: "1px solid var(--admin-border)" }}>
+      <div style={{ padding: "1.5rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: "0.9375rem", color: "var(--admin-text)" }}>{item.title}</div>
@@ -111,7 +111,7 @@ function AtaRow({ item, onSaved, onDeleted }: { item: InternalDocument; onSaved:
   }
 
   return (
-    <div style={{ padding: "1.125rem 1.25rem", borderTop: "1px solid var(--admin-border)" }}>
+    <div style={{ padding: "1.5rem" }}>
       <div style={{ display: "flex", gap: "0.625rem", marginBottom: "0.625rem", flexWrap: "wrap" }}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} style={{ ...inputStyle, flex: "1 1 220px", fontWeight: 700 }} />
         <input type="date" value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} style={{ ...inputStyle, flex: "0 0 160px" }} />
@@ -149,11 +149,15 @@ function AtaRow({ item, onSaved, onDeleted }: { item: InternalDocument; onSaved:
 
 export function AtasClient({ atas }: { atas: InternalDocument[] }) {
   const [items, setItems] = useState(atas);
+  const [activeId, setActiveId] = useState<string | null>(atas[0]?.id ?? null);
+  const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [documentDate, setDocumentDate] = useState("");
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  const active = items.find((i) => i.id === activeId) ?? items[0] ?? null;
 
   function save() {
     setError(null);
@@ -162,6 +166,8 @@ export function AtasClient({ atas }: { atas: InternalDocument[] }) {
       try {
         const created = await createAta(title, content, documentDate || null);
         setItems((prev) => [created, ...prev]);
+        setActiveId(created.id);
+        setCreating(false);
         setTitle("");
         setDocumentDate("");
         if (contentRef.current) contentRef.current.value = "";
@@ -172,48 +178,98 @@ export function AtasClient({ atas }: { atas: InternalDocument[] }) {
   }
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 380px) 1fr", gap: "1.5rem", alignItems: "start" }} className="atas-grid">
-      <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}>
-        <h2 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--admin-text)", marginBottom: "1.25rem" }}>Nova ata</h2>
-        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Título</label>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Ata - Reunião de planejamento" style={{ ...inputStyle, marginBottom: "1rem" }} />
-        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Data da reunião</label>
-        <input type="date" value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} style={{ ...inputStyle, marginBottom: "1rem" }} />
-        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Conteúdo</label>
-        <div style={{ marginBottom: "1rem" }}>
-          <textarea ref={contentRef} style={textareaStyle} placeholder="Cole o texto da ata aqui..." />
-        </div>
-        {error && <div style={{ color: "#dc2626", fontSize: "0.8125rem", marginBottom: "0.75rem" }}>{error}</div>}
+    <div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem", marginBottom: "1.25rem" }}>
+        {items.map((item) => {
+          const label = formatDate(item.document_date) ?? item.title;
+          const isActive = item.id === active?.id && !creating;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => { setActiveId(item.id); setCreating(false); }}
+              style={{
+                padding: "0.5rem 1rem",
+                borderRadius: "0.5rem",
+                border: `1px solid ${isActive ? "#315E9C" : "var(--admin-border-strong)"}`,
+                backgroundColor: isActive ? "rgba(49, 94, 156,0.1)" : "var(--admin-surface)",
+                color: isActive ? "#315E9C" : "var(--admin-text-secondary)",
+                fontWeight: 700,
+                fontSize: "0.8125rem",
+                cursor: "pointer",
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
         <button
           type="button"
-          disabled={pending || !title.trim()}
-          onClick={save}
-          style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", backgroundColor: "#315E9C", color: "white", padding: "0.625rem 1.25rem", borderRadius: "0.625rem", fontWeight: 700, fontSize: "0.875rem", border: "none", cursor: pending || !title.trim() ? "default" : "pointer", opacity: pending || !title.trim() ? 0.6 : 1 }}
+          onClick={() => setCreating(true)}
+          style={{
+            padding: "0.5rem 1rem",
+            borderRadius: "0.5rem",
+            border: `1px solid ${creating ? "#315E9C" : "var(--admin-border-strong)"}`,
+            backgroundColor: creating ? "rgba(49, 94, 156,0.1)" : "var(--admin-surface)",
+            color: creating ? "#315E9C" : "var(--admin-text-secondary)",
+            fontWeight: 700,
+            fontSize: "0.8125rem",
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.375rem",
+          }}
         >
-          <Save size={15} /> {pending ? "Salvando..." : "Salvar ata"}
+          <Plus size={14} /> Nova ata
         </button>
       </div>
 
-      <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", overflow: "hidden", minWidth: 0 }}>
-        {items.length === 0 ? (
-          <div style={{ padding: "3rem", textAlign: "center", color: "var(--admin-faint)", fontSize: "0.9rem" }}>Nenhuma ata cadastrada ainda.</div>
-        ) : (
-          items.map((item) => (
-            <AtaRow
-              key={item.id}
-              item={item}
-              onSaved={(updated) => setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))}
-              onDeleted={() => setItems((prev) => prev.filter((a) => a.id !== item.id))}
-            />
-          ))
-        )}
-      </div>
-
-      <style>{`
-        @media (max-width: 860px) {
-          .atas-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
+      {creating ? (
+        <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem", maxWidth: "640px" }}>
+          <h2 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--admin-text)", marginBottom: "1.25rem" }}>Nova ata</h2>
+          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Título</label>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Ata - Reunião de planejamento" style={{ ...inputStyle, marginBottom: "1rem" }} />
+          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Data da reunião</label>
+          <input type="date" value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} style={{ ...inputStyle, marginBottom: "1rem" }} />
+          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text-secondary)", marginBottom: "0.375rem" }}>Conteúdo</label>
+          <div style={{ marginBottom: "1rem" }}>
+            <textarea ref={contentRef} style={textareaStyle} placeholder="Cole o texto da ata aqui..." />
+          </div>
+          {error && <div style={{ color: "#dc2626", fontSize: "0.8125rem", marginBottom: "0.75rem" }}>{error}</div>}
+          <div style={{ display: "flex", gap: "0.5rem" }}>
+            <button
+              type="button"
+              disabled={pending || !title.trim()}
+              onClick={save}
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", backgroundColor: "#315E9C", color: "white", padding: "0.625rem 1.25rem", borderRadius: "0.625rem", fontWeight: 700, fontSize: "0.875rem", border: "none", cursor: pending || !title.trim() ? "default" : "pointer", opacity: pending || !title.trim() ? 0.6 : 1 }}
+            >
+              <Save size={15} /> {pending ? "Salvando..." : "Salvar ata"}
+            </button>
+            <button type="button" onClick={() => { setCreating(false); setError(null); }} style={{ backgroundColor: "var(--admin-surface-alt)", color: "var(--admin-text)", padding: "0.625rem 1.25rem", borderRadius: "0.625rem", fontWeight: 700, fontSize: "0.875rem", border: "1px solid var(--admin-border-strong)", cursor: "pointer" }}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : items.length === 0 ? (
+        <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "3rem", textAlign: "center", color: "var(--admin-faint)", fontSize: "0.9rem" }}>
+          Nenhuma ata cadastrada ainda.
+        </div>
+      ) : active ? (
+        <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", overflow: "hidden", minWidth: 0 }}>
+          <AtaRow
+            key={active.id}
+            item={active}
+            onSaved={(updated) => setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))}
+            onDeleted={() => {
+              setItems((prev) => {
+                const next = prev.filter((a) => a.id !== active.id);
+                setActiveId(next[0]?.id ?? null);
+                return next;
+              });
+            }}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
