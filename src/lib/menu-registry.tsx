@@ -104,6 +104,7 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
     icon: <FolderLock size={17} />,
     children: [
       { id: "documentos-atas", href: "/admin/documentos/atas", label: "Atas", icon: <NotebookText size={17} /> },
+      { id: "documentos-estrategia", href: "/admin/documentos/estrategia", label: "Estratégia", icon: <ScrollText size={17} /> },
     ],
   },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuários", icon: <KeyRound size={17} />, countKey: "resetRequests", activeMatch: ["/admin/colunistas"] },

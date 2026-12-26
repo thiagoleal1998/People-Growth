@@ -4,15 +4,75 @@ import { useRef, useState, useTransition } from "react";
 import { Save } from "lucide-react";
 import { ConfirmDeleteButton } from "@/components/admin/ui";
 import { createAta, updateAta, deleteAta } from "./actions";
-import type { InternalDocument } from "@/types/database.types";
+import type { InternalDocument, DocumentTask } from "@/types/database.types";
 
 const inputStyle = { width: "100%", padding: "0.5rem 0.75rem", borderRadius: "0.5rem", border: "1px solid var(--admin-border-strong)", fontSize: "0.875rem", backgroundColor: "var(--admin-surface)", color: "var(--admin-text)" };
 const textareaStyle = { ...inputStyle, minHeight: 220, fontFamily: "inherit", lineHeight: 1.6, resize: "vertical" as const };
+
+const STATUS_COLORS: Record<string, { bg: string; fg: string }> = {
+  "Finalizado": { bg: "#dcfce7", fg: "#166534" },
+  "Em andamento": { bg: "#fef3c7", fg: "#92400e" },
+  "Não iniciado": { bg: "#f1f5f9", fg: "#475569" },
+};
 
 function formatDate(iso: string | null) {
   if (!iso) return null;
   // timeZone pinned — see ArticlesTabs.tsx for why.
   return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function TaskRow({ task }: { task: DocumentTask }) {
+  const colors = (task.status && STATUS_COLORS[task.status]) || { bg: "#f1f5f9", fg: "#475569" };
+  return (
+    <div style={{ padding: "0.625rem 0", borderTop: "1px solid var(--admin-border)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.75rem" }}>
+        <div style={{ fontWeight: 700, fontSize: "0.875rem", color: "var(--admin-text)", minWidth: 0, overflowWrap: "anywhere" }}>
+          {task.number}. {task.title}
+        </div>
+        {task.status && (
+          <span style={{ flexShrink: 0, fontSize: "0.6875rem", fontWeight: 700, padding: "0.125rem 0.5rem", borderRadius: "999px", backgroundColor: colors.bg, color: colors.fg, whiteSpace: "nowrap" }}>
+            {task.status}
+          </span>
+        )}
+      </div>
+      <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginTop: "0.125rem" }}>
+        {[task.responsavel && `Responsável: ${task.responsavel}`, task.prazo && `Prazo: ${task.prazo}`].filter(Boolean).join(" · ")}
+      </div>
+      {task.anotacoes && <div style={{ fontSize: "0.8125rem", color: "var(--admin-text-secondary)", marginTop: "0.25rem" }}>{task.anotacoes}</div>}
+      {task.acoes.length > 0 && (
+        <ul style={{ fontSize: "0.8125rem", color: "var(--admin-text-secondary)", marginTop: "0.25rem", paddingLeft: "1.125rem" }}>
+          {task.acoes.map((a, i) => (
+            <li key={i}>{a}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function TaskList({ tasks }: { tasks: DocumentTask[] }) {
+  const topicos = tasks.filter((t) => t.section === "topicos");
+  const pauta = tasks.filter((t) => t.section === "pauta");
+  return (
+    <div style={{ marginTop: "0.625rem" }}>
+      {topicos.length > 0 && (
+        <div>
+          <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--admin-faint)", textTransform: "uppercase", letterSpacing: "0.03em" }}>Tópicos</div>
+          {topicos.map((t) => (
+            <TaskRow key={`t-${t.number}`} task={t} />
+          ))}
+        </div>
+      )}
+      {pauta.length > 0 && (
+        <div style={{ marginTop: "1rem" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--admin-faint)", textTransform: "uppercase", letterSpacing: "0.03em" }}>Pauta</div>
+          {pauta.map((t) => (
+            <TaskRow key={`p-${t.number}`} task={t} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function AtaRow({ item, onSaved, onDeleted }: { item: InternalDocument; onSaved: (a: InternalDocument) => void; onDeleted: () => void }) {
@@ -39,9 +99,13 @@ function AtaRow({ item, onSaved, onDeleted }: { item: InternalDocument; onSaved:
             <ConfirmDeleteButton confirmText={`Excluir a ata "${item.title}"?`} onDelete={async () => { await deleteAta(item.id, item.title); onDeleted(); }} />
           </div>
         </div>
-        <pre style={{ fontSize: "0.875rem", color: "var(--admin-text-secondary)", marginTop: "0.625rem", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit", margin: "0.625rem 0 0" }}>
-          {item.content}
-        </pre>
+        {item.tasks && item.tasks.length > 0 ? (
+          <TaskList tasks={item.tasks} />
+        ) : (
+          <pre style={{ fontSize: "0.875rem", color: "var(--admin-text-secondary)", marginTop: "0.625rem", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit", margin: "0.625rem 0 0" }}>
+            {item.content}
+          </pre>
+        )}
       </div>
     );
   }

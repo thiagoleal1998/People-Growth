@@ -639,11 +639,23 @@ type AnnouncementRow = {
   updated_at: string;
 };
 
+type DocumentTask = {
+  section: "topicos" | "pauta";
+  number: number;
+  title: string;
+  responsavel: string | null;
+  anotacoes: string | null;
+  prazo: string | null;
+  acoes: string[];
+  status: string | null;
+};
+
 type InternalDocumentRow = {
   id: string;
-  category: "ata";
+  category: "ata" | "estrategia";
   title: string;
   content: string;
+  tasks: DocumentTask[] | null;
   document_date: string | null;
   created_at: string;
   updated_at: string;
@@ -902,6 +914,7 @@ export type ColumnistProject = ColumnistProjectRow;
 export type ColumnistInstagramPost = ColumnistInstagramPostRow;
 export type Announcement = AnnouncementRow;
 export type InternalDocument = InternalDocumentRow;
+export type { DocumentTask };
 export type AnnouncementRead = AnnouncementReadRow;
 export type InstructionItem = InstructionItemRow;
 export type InstructionItemRead = InstructionItemReadRow;
