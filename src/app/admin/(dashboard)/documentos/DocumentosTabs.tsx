@@ -12,7 +12,15 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-export function DocumentosTabs({ atas, estrategiaDocs }: { atas: InternalDocument[]; estrategiaDocs: InternalDocument[] }) {
+export function DocumentosTabs({
+  atas,
+  estrategiaDocs,
+  people,
+}: {
+  atas: InternalDocument[];
+  estrategiaDocs: InternalDocument[];
+  people: { id: string; name: string }[];
+}) {
   const [active, setActive] = useState<TabId>("atas");
 
   return (
@@ -39,7 +47,7 @@ export function DocumentosTabs({ atas, estrategiaDocs }: { atas: InternalDocumen
         ))}
       </div>
 
-      {active === "atas" ? <AtasClient atas={atas} /> : <EstrategiaClient docs={estrategiaDocs} />}
+      {active === "atas" ? <AtasClient atas={atas} people={people} /> : <EstrategiaClient docs={estrategiaDocs} />}
     </div>
   );
 }

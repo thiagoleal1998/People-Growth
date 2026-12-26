@@ -25,7 +25,7 @@ export async function createEstrategiaDoc(title: string, content: string): Promi
 
   if (actor) await logActivity({ userId: actor.id, userEmail: actor.email, action: "create", entityType: "documento_estrategia", entityLabel: cleanTitle });
 
-  revalidatePath("/admin/documentos/estrategia");
+  revalidatePath("/admin/documentos");
   return data as InternalDocument;
 }
 
@@ -47,7 +47,7 @@ export async function updateEstrategiaDoc(id: string, title: string, content: st
 
   if (actor) await logActivity({ userId: actor.id, userEmail: actor.email, action: "update", entityType: "documento_estrategia", entityLabel: cleanTitle });
 
-  revalidatePath("/admin/documentos/estrategia");
+  revalidatePath("/admin/documentos");
 }
 
 export async function deleteEstrategiaDoc(id: string, title: string): Promise<void> {
@@ -60,5 +60,5 @@ export async function deleteEstrategiaDoc(id: string, title: string): Promise<vo
 
   if (actor) await logActivity({ userId: actor.id, userEmail: actor.email, action: "delete", entityType: "documento_estrategia", entityLabel: title });
 
-  revalidatePath("/admin/documentos/estrategia");
+  revalidatePath("/admin/documentos");
 }
