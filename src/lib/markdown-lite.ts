@@ -18,6 +18,20 @@ function withClickAutoplay(embedUrl: string): string {
   }
 }
 
+function escapeHtmlEntities(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Blocks script-executing link/image targets (`javascript:`, `data:` HTML
+// smuggling, etc.) regardless of caller — no legitimate link or image in
+// this app (always an external http(s) URL, or a Storage upload for
+// images) ever needs one of these schemes, so rejecting them can't break
+// real content.
+const DANGEROUS_URL_SCHEME_RE = /^\s*(javascript|data|vbscript|file):/i;
+function isDangerousUrl(url: string): boolean {
+  return DANGEROUS_URL_SCHEME_RE.test(url);
+}
+
 // The same ids are produced for the section list and for the headings they
 // link to, so both sides must walk "## " headings in document order.
 export function headingSlug(title: string): string {
@@ -84,6 +98,7 @@ function uniqueId(base: string, seen: Map<string, number>): string {
 // `article-img-figure`'s mobile-full-width override doesn't apply here —
 // the whole grid collapses to one column on mobile instead, see globals.css).
 function buildGridFigureHtml(alt: string, url: string, credit: string | undefined, source: string | undefined): string {
+  if (isDangerousUrl(url)) return "";
   const captionLine = alt ? `<span style="display:block">${alt}</span>` : "";
   const creditLine = credit ? `<span style="display:block;margin-top:0.25rem;font-size:0.75rem;color:var(--site-faint)">Créditos: ${credit}</span>` : "";
   const sourceLine = source ? `<span style="display:block;margin-top:0.25rem;font-size:0.75rem;color:var(--site-faint)">Fonte: ${source}</span>` : "";
@@ -91,7 +106,7 @@ function buildGridFigureHtml(alt: string, url: string, credit: string | undefine
   return `<figure style="margin:0"><img src="${url}" alt="${alt}" style="width:100%;border-radius:0.75rem;display:block;cursor:zoom-in" />${figcaption}</figure>`;
 }
 
-export function renderMarkdownLite(text: string, options: { anchorHeadings?: boolean } = {}): string {
+export function renderMarkdownLite(text: string, options: { anchorHeadings?: boolean; escapeHtml?: boolean } = {}): string {
   const headingIds = new Map<string, number>();
   // URLs (in images/links) commonly contain "_" — signed CDN tokens
   // especially (Globo's image URLs, for one, routinely do). If the
@@ -115,7 +130,12 @@ export function renderMarkdownLite(text: string, options: { anchorHeadings?: boo
   // every "\n\n"-based paragraph/list/quote split below, since "\r" sits
   // between the two "\n" characters they're looking for. Normalizing first
   // makes every downstream regex CRLF-agnostic.
-  let html = text
+  // Callers whose content comes from a wider, less-vetted pool of accounts
+  // than article authors (internal support tickets, see markdown-lite's own
+  // module-level callers) pass escapeHtml so any literal HTML the user typed
+  // becomes inert text before any of the regexes below turn markdown-lite
+  // syntax into real tags — same ordering renderChatText already uses.
+  let html = (options.escapeHtml ? escapeHtmlEntities(text) : text)
     .replace(/\r\n?/g, "\n")
     // ":::grid-2" / ":::grid-3" fenced block — N photos side by side (the
     // editor's "Fotos lado a lado" toolbar button inserts this; nothing
@@ -150,6 +170,7 @@ export function renderMarkdownLite(text: string, options: { anchorHeadings?: boo
     // isn't a recognized YouTube link falls back to a plain text link
     // instead of silently vanishing.
     .replace(/!video\[([^\]]*)\]\(((?:[^\s()]|\([^()]*\))+)\)/g, (_match, caption: string, url: string) => {
+      if (isDangerousUrl(url)) return "";
       const videoId = extractYouTubeId(url);
       if (!videoId) {
         return protect("LNK", `<a href="${url}" style="color:#315E9C;font-weight:600;text-decoration:underline">${caption || url}</a>`);
@@ -169,6 +190,7 @@ export function renderMarkdownLite(text: string, options: { anchorHeadings?: boo
     // quoted slots as images. Must run before the image regex since it
     // shares the "[alt](url)" shape.
     .replace(/!gif\[([^\]]*)\]\(((?:[^\s()]|\([^()]*\))+)(?:\s+"([^"]*)")?(?:\s+"([^"]*)")?\)/g, (_match, alt: string, url: string, credit: string | undefined, source: string | undefined) => {
+      if (isDangerousUrl(url)) return "";
       const captionLine = alt ? `<span style="display:block">${alt}</span>` : "";
       const creditLine = credit ? `<span style="display:block;margin-top:0.25rem;font-size:0.75rem;color:var(--site-faint)">Créditos: ${credit}</span>` : "";
       const sourceLine = source ? `<span style="display:block;margin-top:0.25rem;font-size:0.75rem;color:var(--site-faint)">Fonte: ${source}</span>` : "";
@@ -188,6 +210,7 @@ export function renderMarkdownLite(text: string, options: { anchorHeadings?: boo
     // percentage of the text column (set by dragging its handle in the
     // editor); without it the image fills the column as before.
     .replace(/!\[([^\]]*)\]\(((?:[^\s()]|\([^()]*\))+)(?:\s+"([^"]*)")?(?:\s+"([^"]*)")?\)(?:\{w:(\d{1,3})\})?/g, (_match, alt: string, url: string, credit: string | undefined, source: string | undefined, widthPct: string | undefined) => {
+      if (isDangerousUrl(url)) return "";
       const captionLine = alt ? `<span style="display:block">${alt}</span>` : "";
       const creditLine = credit ? `<span style="display:block;margin-top:0.25rem;font-size:0.75rem;color:var(--site-faint)">Créditos: ${credit}</span>` : "";
       const sourceLine = source ? `<span style="display:block;margin-top:0.25rem;font-size:0.75rem;color:var(--site-faint)">Fonte: ${source}</span>` : "";
@@ -199,9 +222,11 @@ export function renderMarkdownLite(text: string, options: { anchorHeadings?: boo
       return protect("FIG", `<figure class="article-img-figure" style="margin:2rem auto;width:${width}%"><img src="${url}" alt="${alt}" style="width:100%;border-radius:0.75rem;display:block;cursor:zoom-in" />${figcaption}</figure>`);
     })
     // Same balanced-parens allowance as the image url above.
-    .replace(/\[([^\]]+)\]\(((?:[^\s()]|\([^()]*\))+)\)/g, (_match, linkText: string, url: string) =>
-      protect("LNK", `<a href="${url}" style="color:#315E9C;font-weight:600;text-decoration:underline">${linkText.replace(/^\+\+|\+\+$/g, "")}</a>`)
-    )
+    .replace(/\[([^\]]+)\]\(((?:[^\s()]|\([^()]*\))+)\)/g, (_match, linkText: string, url: string) => {
+      const label = linkText.replace(/^\+\+|\+\+$/g, "");
+      if (isDangerousUrl(url)) return label;
+      return protect("LNK", `<a href="${url}" style="color:#315E9C;font-weight:600;text-decoration:underline">${label}</a>`);
+    })
     .replace(/\*\*(.+?)\*\*/g, '<strong style="font-weight:700;color:var(--site-text)">$1</strong>')
     // "==texto==" — a brand-tinted highlighter mark, for passages the
     // columnist wants to stand out inside the body.
@@ -374,10 +399,7 @@ export function stripMarkdownLite(text: string): string {
 // HTML first and only then applies the markers, closing off any chance of
 // injecting markup through a chat message.
 export function renderChatText(text: string): string {
-  const escaped = text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  const escaped = escapeHtmlEntities(text);
   return escaped
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/_(.+?)_/g, "<em>$1</em>")
