@@ -36,7 +36,7 @@ export async function GoalsSummaryWidget() {
           <Target size={18} color="#315E9C" />
           <h2 style={{ fontWeight: 800, fontSize: "1.0625rem", color: "var(--admin-text)" }}>Metas</h2>
         </div>
-        <Link href="/admin/relatorios?tab=planos" style={{ color: "#315E9C", fontWeight: 600, fontSize: "0.875rem", textDecoration: "none" }}>Ver planos e projeções →</Link>
+        <Link href="/admin/documentos/relatorios?tab=planos" style={{ color: "#315E9C", fontWeight: 600, fontSize: "0.875rem", textDecoration: "none" }}>Ver planos e projeções →</Link>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: "1rem" }}>

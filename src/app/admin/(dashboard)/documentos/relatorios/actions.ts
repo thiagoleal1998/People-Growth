@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentProfile } from "@/lib/auth/profile";
+import { getCurrentProfile, requireFounder } from "@/lib/auth/profile";
 import { logActivity } from "@/lib/activity-log";
 import { fetchAndRecordAccount, type FollowerFetchResult } from "@/lib/social-followers";
 import type { Goal } from "@/types/database.types";
 
 function revalidatePlanos() {
-  revalidatePath("/admin/relatorios");
+  revalidatePath("/admin/documentos/relatorios");
 }
 
 // ===== Contas monitoradas =====
@@ -21,6 +21,7 @@ export async function createSocialAccount(input: {
   profileUrl?: string;
 }): Promise<void> {
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -43,6 +44,7 @@ export async function updateSocialAccount(
   input: { handle: string; displayName?: string; externalId?: string; profileUrl?: string; isActive: boolean }
 ): Promise<void> {
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -66,6 +68,7 @@ export async function updateSocialAccount(
 
 export async function deleteSocialAccount(id: string, label: string): Promise<void> {
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   const { error } = await (supabase as any).from("social_accounts").delete().eq("id", id); // eslint-disable-line @typescript-eslint/no-explicit-any
   if (error) throw new Error(error.message);
@@ -76,6 +79,7 @@ export async function deleteSocialAccount(id: string, label: string): Promise<vo
 
 export async function fetchAccountNow(accountId: string): Promise<FollowerFetchResult> {
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -94,6 +98,7 @@ export async function setManualFollowerCount(accountId: string, count: number): 
   if (!Number.isFinite(count) || count < 0) throw new Error("Número inválido.");
 
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   if (!actor) throw new Error("Não autenticado.");
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -127,6 +132,7 @@ export async function createGoal(input: {
   if (input.metric === "social_followers" && !input.socialAccountId) throw new Error("Selecione a conta de rede social.");
 
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -155,6 +161,7 @@ export async function updateGoal(
   if (input.metric === "social_followers" && !input.socialAccountId) throw new Error("Selecione a conta de rede social.");
 
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -179,6 +186,7 @@ export async function updateGoal(
 
 export async function updateGoalStatus(id: string, status: Goal["status"], title: string): Promise<void> {
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   const { error } = await (supabase as any) // eslint-disable-line @typescript-eslint/no-explicit-any
     .from("goals")
@@ -192,6 +200,7 @@ export async function updateGoalStatus(id: string, status: Goal["status"], title
 
 export async function deleteGoal(id: string, title: string): Promise<void> {
   const actor = await getCurrentProfile();
+  await requireFounder(actor);
   const supabase = await createClient();
   const { error } = await (supabase as any).from("goals").delete().eq("id", id); // eslint-disable-line @typescript-eslint/no-explicit-any
   if (error) throw new Error(error.message);

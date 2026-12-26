@@ -11,7 +11,6 @@ import {
   KeyRound,
   ScrollText,
   Megaphone,
-  BarChart3,
   LifeBuoy,
   Tag,
   Calendar,
@@ -51,7 +50,6 @@ export function isMenuGroup(item: MenuEntry): item is MenuGroup {
 // itself counts as one) are reorderable/renamable from the admin.
 export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   { id: "dashboard", href: "/admin", label: "Dashboard", icon: <LayoutDashboard size={17} /> },
-  { id: "relatorios", href: "/admin/relatorios", label: "Relatórios", icon: <BarChart3 size={17} /> },
   { id: "artigos", href: "/admin/artigos", label: "Artigos", icon: <FileText size={17} />, countKey: "comentarios", activeMatch: ["/admin/comentarios"] },
   { id: "calendario", href: "/admin/calendario", label: "Calendário de Divulgação", icon: <Calendar size={17} /> },
   {
@@ -98,8 +96,11 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   // filtered out of the menu passed to AdminSidebar for anyone else, in
   // admin/(dashboard)/layout.tsx, before this list ever reaches the client.
   // One link, not a sidebar group — "Atas"/"Estratégia" are an in-page tab
-  // switcher inside this single page (same pattern as Configurações), not
-  // separate sidebar entries/routes.
+  // switcher inside this single page (same pattern as Configurações), and
+  // "Relatórios" (moved here from its own former top-level menu entry,
+  // restricting it to C-level same as everything else under Documentos) is
+  // a third pill that links to its own sub-route, /admin/documentos/relatorios
+  // — not separate sidebar entries/routes either way.
   { id: "documentos", href: "/admin/documentos", label: "Documentos", icon: <FolderLock size={17} /> },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuários", icon: <KeyRound size={17} />, countKey: "resetRequests", activeMatch: ["/admin/colunistas"] },
   { id: "empresa", href: "/admin/empresa", label: "A empresa", icon: <Building2 size={17} /> },

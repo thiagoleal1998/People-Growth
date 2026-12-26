@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import writeExcelFile, { type Row } from "write-excel-file/node";
-import { getCurrentProfile } from "@/lib/auth/profile";
+import { getCurrentProfile, isCurrentUserFounder } from "@/lib/auth/profile";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { AD_SLOT_DEFS } from "@/app/admin/(dashboard)/publicidade/ad-slots";
 import type { Article, Ad, Columnist, Comment, InternalTicket, ErrorReport } from "@/types/database.types";
@@ -13,7 +13,7 @@ const HEADER = { fontWeight: "bold" } as const;
 
 export async function GET(req: NextRequest) {
   const profile = await getCurrentProfile();
-  if (!profile || profile.role !== "admin") {
+  if (!profile || profile.role !== "admin" || !(await isCurrentUserFounder(profile))) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 403 });
   }
 

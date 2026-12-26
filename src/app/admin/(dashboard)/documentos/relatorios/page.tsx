@@ -3,7 +3,7 @@ import { diffWords } from "diff";
 import { Eye, Users, MousePointerClick, Percent, X, ThumbsUp, MessageCircle, Flag, MoveDown, Ticket, Bug, Search, Target } from "lucide-react";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PageHeader, Card, EmptyState } from "@/components/admin/ui";
-import { AD_SLOT_DEFS } from "../publicidade/ad-slots";
+import { AD_SLOT_DEFS } from "../../publicidade/ad-slots";
 import { ExportReportButton } from "./ExportReportButton";
 import { ViewsTrendChart } from "@/components/admin/ViewsTrendChart";
 import { PlanosClient, type GoalWithProgress, type AccountWithHistory } from "./PlanosClient";
@@ -626,6 +626,32 @@ export default async function RelatoriosPage({
 
   return (
     <div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1.25rem", borderBottom: "1px solid var(--admin-border)", paddingBottom: "1rem" }}>
+        {[
+          { label: "Atas", href: "/admin/documentos" },
+          { label: "Estratégia", href: "/admin/documentos?tab=estrategia" },
+          { label: "Relatórios", href: "/admin/documentos/relatorios", active: true },
+        ].map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            style={{
+              padding: "0.5rem 1rem",
+              borderRadius: "0.5rem",
+              fontWeight: 700,
+              fontSize: "0.8125rem",
+              border: `1px solid ${item.active ? "#315E9C" : "var(--admin-border-strong)"}`,
+              backgroundColor: item.active ? "rgba(49, 94, 156,0.1)" : "var(--admin-surface)",
+              color: item.active ? "#315E9C" : "var(--admin-text-secondary)",
+              textDecoration: "none",
+              display: "inline-block",
+            }}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
+
       <PageHeader
         title="Relatórios"
         subtitle="Métricas reais de audiência do site — visitas anônimas, sem cookies de rastreamento."
@@ -636,7 +662,7 @@ export default async function RelatoriosPage({
           {TABS.map((t) => (
             <Link
               key={t.key}
-              href={t.key === "geral" ? `/admin/relatorios?${new URLSearchParams(rangeQuery).toString()}` : `/admin/relatorios?tab=${t.key}`}
+              href={t.key === "geral" ? `/admin/documentos/relatorios?${new URLSearchParams(rangeQuery).toString()}` : `/admin/documentos/relatorios?tab=${t.key}`}
               style={{
                 padding: "0.5rem 1rem",
                 borderRadius: "0.5rem",
@@ -711,7 +737,7 @@ export default async function RelatoriosPage({
               {PERIODS.map((p) => (
                 <Link
                   key={p.key}
-                  href={`/admin/relatorios?tab=chamados&period=${p.key}`}
+                  href={`/admin/documentos/relatorios?tab=chamados&period=${p.key}`}
                   style={{
                     padding: "0.375rem 0.75rem",
                     borderRadius: "0.375rem",
@@ -852,7 +878,7 @@ export default async function RelatoriosPage({
             {[{ key: "log", label: "Atividade" }, { key: "acesso", label: "Último acesso" }].map((v) => (
               <Link
                 key={v.key}
-                href={`/admin/relatorios?tab=atividade&view=${v.key}${!usingCustomRange ? `&period=${period}` : ""}${from ? `&from=${from}` : ""}${to ? `&to=${to}` : ""}${userFilter ? `&user=${encodeURIComponent(userFilter)}` : ""}`}
+                href={`/admin/documentos/relatorios?tab=atividade&view=${v.key}${!usingCustomRange ? `&period=${period}` : ""}${from ? `&from=${from}` : ""}${to ? `&to=${to}` : ""}${userFilter ? `&user=${encodeURIComponent(userFilter)}` : ""}`}
                 style={{
                   padding: "0.5rem 1rem",
                   borderRadius: "0.5rem",
@@ -914,7 +940,7 @@ export default async function RelatoriosPage({
               {PERIODS.map((p) => (
                 <Link
                   key={p.key}
-                  href={`/admin/relatorios?tab=atividade&period=${p.key}${userFilter ? `&user=${encodeURIComponent(userFilter)}` : ""}`}
+                  href={`/admin/documentos/relatorios?tab=atividade&period=${p.key}${userFilter ? `&user=${encodeURIComponent(userFilter)}` : ""}`}
                   style={{
                     padding: "0.375rem 0.75rem",
                     borderRadius: "0.375rem",
@@ -1057,7 +1083,7 @@ export default async function RelatoriosPage({
           {PERIODS.map((p) => (
             <Link
               key={p.key}
-              href={`/admin/relatorios?period=${p.key}`}
+              href={`/admin/documentos/relatorios?period=${p.key}`}
               style={{
                 padding: "0.375rem 0.75rem",
                 borderRadius: "0.375rem",
@@ -1178,7 +1204,7 @@ export default async function RelatoriosPage({
                       <tr key={id} style={{ borderTop: "1px solid var(--admin-border)" }}>
                         <td style={{ padding: "0.625rem 0" }}>
                           <Link
-                            href={`/admin/relatorios?${new URLSearchParams({ ...rangeQuery, ad: id }).toString()}`}
+                            href={`/admin/documentos/relatorios?${new URLSearchParams({ ...rangeQuery, ad: id }).toString()}`}
                             style={{ color: adParam === id ? "#315E9C" : "var(--admin-text)", fontWeight: 700, textDecoration: adParam === id ? "underline" : "none" }}
                           >
                             {info?.title ?? id}
@@ -1279,7 +1305,7 @@ export default async function RelatoriosPage({
                 Desempenho diário — {adDetail.label}
               </h2>
               <Link
-                href={`/admin/relatorios?${new URLSearchParams(rangeQuery).toString()}`}
+                href={`/admin/documentos/relatorios?${new URLSearchParams(rangeQuery).toString()}`}
                 style={{ display: "flex", alignItems: "center", gap: "0.25rem", color: "var(--admin-muted)", fontSize: "0.8125rem", textDecoration: "none" }}
               >
                 <X size={14} /> Fechar

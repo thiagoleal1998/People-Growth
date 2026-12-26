@@ -3,7 +3,13 @@ import { PageHeader } from "@/components/admin/ui";
 import { DocumentosTabs } from "./DocumentosTabs";
 import type { InternalDocument } from "@/types/database.types";
 
-export default async function DocumentosPage() {
+export default async function DocumentosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
+  const initialTab = tab === "estrategia" ? "estrategia" : "atas";
   const supabase = await createClient();
   const admin = await createAdminClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,7 +37,7 @@ export default async function DocumentosPage() {
   return (
     <div>
       <PageHeader title="Documentos" subtitle="Atas de reunião e documentos institucionais/estratégicos, visíveis só para C-level (fundadores)." />
-      <DocumentosTabs atas={atas} estrategiaDocs={estrategiaDocs} people={people} />
+      <DocumentosTabs atas={atas} estrategiaDocs={estrategiaDocs} people={people} initialTab={initialTab} />
     </div>
   );
 }

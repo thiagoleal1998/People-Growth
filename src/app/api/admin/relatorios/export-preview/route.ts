@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentProfile } from "@/lib/auth/profile";
+import { getCurrentProfile, isCurrentUserFounder } from "@/lib/auth/profile";
 import { resolveReportAuthor } from "@/lib/relatorios/report-author";
 import { buildGeneralReportData } from "@/lib/relatorios/build-general-report";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +7,7 @@ import { parseReportDateRange } from "@/lib/relatorios/date-range";
 
 export async function GET(req: NextRequest) {
   const profile = await getCurrentProfile();
-  if (!profile || profile.role !== "admin") {
+  if (!profile || profile.role !== "admin" || !(await isCurrentUserFounder(profile))) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 403 });
   }
 

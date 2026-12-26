@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { AlignmentType, BorderStyle, Document, Header, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
-import { getCurrentProfile } from "@/lib/auth/profile";
+import { getCurrentProfile, isCurrentUserFounder } from "@/lib/auth/profile";
 import { createClient } from "@/lib/supabase/server";
 import { resolveReportAuthor } from "@/lib/relatorios/report-author";
 import { buildGeneralReportData, type GeneralReportData } from "@/lib/relatorios/build-general-report";
@@ -117,7 +117,7 @@ function buildDocChildren(data: GeneralReportData, chartPng: Buffer | null) {
 
 export async function GET(req: NextRequest) {
   const profile = await getCurrentProfile();
-  if (!profile || profile.role !== "admin") {
+  if (!profile || profile.role !== "admin" || !(await isCurrentUserFounder(profile))) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 403 });
   }
 

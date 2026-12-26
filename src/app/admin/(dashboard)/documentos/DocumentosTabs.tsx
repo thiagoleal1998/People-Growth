@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AtasClient } from "./atas/AtasClient";
 import { EstrategiaClient } from "./estrategia/EstrategiaClient";
 import type { InternalDocument } from "@/types/database.types";
@@ -12,16 +13,20 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
+const pillStyle = { padding: "0.5rem 1rem", borderRadius: "0.5rem", fontWeight: 700, fontSize: "0.8125rem" } as const;
+
 export function DocumentosTabs({
   atas,
   estrategiaDocs,
   people,
+  initialTab = "atas",
 }: {
   atas: InternalDocument[];
   estrategiaDocs: InternalDocument[];
   people: { id: string; name: string }[];
+  initialTab?: TabId;
 }) {
-  const [active, setActive] = useState<TabId>("atas");
+  const [active, setActive] = useState<TabId>(initialTab);
 
   return (
     <div>
@@ -32,19 +37,29 @@ export function DocumentosTabs({
             type="button"
             onClick={() => setActive(tab.id)}
             style={{
-              padding: "0.5rem 1rem",
-              borderRadius: "0.5rem",
+              ...pillStyle,
               border: `1px solid ${active === tab.id ? "#315E9C" : "var(--admin-border-strong)"}`,
               backgroundColor: active === tab.id ? "rgba(49, 94, 156,0.1)" : "var(--admin-surface)",
               color: active === tab.id ? "#315E9C" : "var(--admin-text-secondary)",
-              fontWeight: 700,
-              fontSize: "0.8125rem",
               cursor: "pointer",
             }}
           >
             {tab.label}
           </button>
         ))}
+        <Link
+          href="/admin/documentos/relatorios"
+          style={{
+            ...pillStyle,
+            border: "1px solid var(--admin-border-strong)",
+            backgroundColor: "var(--admin-surface)",
+            color: "var(--admin-text-secondary)",
+            textDecoration: "none",
+            display: "inline-block",
+          }}
+        >
+          Relatórios
+        </Link>
       </div>
 
       {active === "atas" ? <AtasClient atas={atas} people={people} /> : <EstrategiaClient docs={estrategiaDocs} />}

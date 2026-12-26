@@ -3,6 +3,7 @@ import { FileText, Users, Mail, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { LiveStatsWidget } from "@/components/admin/LiveStatsWidget";
 import { GoalsSummaryWidget } from "@/components/admin/GoalsSummaryWidget";
+import { getCurrentProfile, isCurrentUserFounder } from "@/lib/auth/profile";
 import type { Lead } from "@/types/database.types";
 
 const statusLabels: Record<Lead["status"], { label: string; color: string; bg: string }> = {
@@ -17,6 +18,7 @@ function formatDate(iso: string) {
 }
 
 export default async function AdminDashboard() {
+  const isFounder = await isCurrentUserFounder(await getCurrentProfile());
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -48,7 +50,7 @@ export default async function AdminDashboard() {
 
       <LiveStatsWidget />
 
-      <GoalsSummaryWidget />
+      {isFounder && <GoalsSummaryWidget />}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: "1.25rem", marginBottom: "2.5rem" }}>
         {stats.map(({ label, value, icon: Icon, color }) => (
