@@ -1,0 +1,45 @@
+"use client";
+
+import { useState } from "react";
+import { AtasClient } from "./atas/AtasClient";
+import { EstrategiaClient } from "./estrategia/EstrategiaClient";
+import type { InternalDocument } from "@/types/database.types";
+
+const tabs = [
+  { id: "atas", label: "Atas" },
+  { id: "estrategia", label: "Estratégia" },
+] as const;
+
+type TabId = (typeof tabs)[number]["id"];
+
+export function DocumentosTabs({ atas, estrategiaDocs }: { atas: InternalDocument[]; estrategiaDocs: InternalDocument[] }) {
+  const [active, setActive] = useState<TabId>("atas");
+
+  return (
+    <div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1.25rem", borderBottom: "1px solid var(--admin-border)", paddingBottom: "1rem" }}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActive(tab.id)}
+            style={{
+              padding: "0.5rem 1rem",
+              borderRadius: "0.5rem",
+              border: `1px solid ${active === tab.id ? "#315E9C" : "var(--admin-border-strong)"}`,
+              backgroundColor: active === tab.id ? "rgba(49, 94, 156,0.1)" : "var(--admin-surface)",
+              color: active === tab.id ? "#315E9C" : "var(--admin-text-secondary)",
+              fontWeight: 700,
+              fontSize: "0.8125rem",
+              cursor: "pointer",
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {active === "atas" ? <AtasClient atas={atas} /> : <EstrategiaClient docs={estrategiaDocs} />}
+    </div>
+  );
+}

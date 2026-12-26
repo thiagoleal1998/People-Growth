@@ -29,7 +29,6 @@ import {
   Ticket,
   Kanban,
   FolderLock,
-  NotebookText,
 } from "lucide-react";
 
 export type CountKey = "comentarios" | "leads" | "chamados" | "resetRequests" | "mensagens";
@@ -98,15 +97,10 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   // Only ever shown to C-level (see isCurrentUserFounder/requireFounder) —
   // filtered out of the menu passed to AdminSidebar for anyone else, in
   // admin/(dashboard)/layout.tsx, before this list ever reaches the client.
-  {
-    id: "documentos",
-    label: "Documentos",
-    icon: <FolderLock size={17} />,
-    children: [
-      { id: "documentos-atas", href: "/admin/documentos/atas", label: "Atas", icon: <NotebookText size={17} /> },
-      { id: "documentos-estrategia", href: "/admin/documentos/estrategia", label: "Estratégia", icon: <ScrollText size={17} /> },
-    ],
-  },
+  // One link, not a sidebar group — "Atas"/"Estratégia" are an in-page tab
+  // switcher inside this single page (same pattern as Configurações), not
+  // separate sidebar entries/routes.
+  { id: "documentos", href: "/admin/documentos", label: "Documentos", icon: <FolderLock size={17} /> },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuários", icon: <KeyRound size={17} />, countKey: "resetRequests", activeMatch: ["/admin/colunistas"] },
   { id: "empresa", href: "/admin/empresa", label: "A empresa", icon: <Building2 size={17} /> },
   { id: "eventos", href: "/admin/eventos", label: "Feiras e Eventos", icon: <Ticket size={17} /> },
