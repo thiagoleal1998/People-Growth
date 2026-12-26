@@ -26,6 +26,6 @@ export async function savePayoutParams(data: { perArticleRate: number; weeklyRan
     await logActivity({ userId: actor.id, userEmail: actor.email, action: "update", entityType: "parâmetros de remuneração" });
   }
 
-  revalidatePath("/admin/financeiro/parametros");
-  revalidatePath("/admin/financeiro");
+  revalidatePath("/admin/documentos/financeiro/parametros");
+  revalidatePath("/admin/documentos/financeiro");
 }

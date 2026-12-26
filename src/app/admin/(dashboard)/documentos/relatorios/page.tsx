@@ -3,6 +3,7 @@ import { diffWords } from "diff";
 import { Eye, Users, MousePointerClick, Percent, X, ThumbsUp, MessageCircle, Flag, MoveDown, Ticket, Bug, Search, Target } from "lucide-react";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PageHeader, Card, EmptyState } from "@/components/admin/ui";
+import { DocumentosNav } from "../DocumentosNav";
 import { AD_SLOT_DEFS } from "../../publicidade/ad-slots";
 import { ExportReportButton } from "./ExportReportButton";
 import { ViewsTrendChart } from "@/components/admin/ViewsTrendChart";
@@ -626,31 +627,7 @@ export default async function RelatoriosPage({
 
   return (
     <div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1.25rem", borderBottom: "1px solid var(--admin-border)", paddingBottom: "1rem" }}>
-        {[
-          { label: "Atas", href: "/admin/documentos" },
-          { label: "Estratégia", href: "/admin/documentos?tab=estrategia" },
-          { label: "Relatórios", href: "/admin/documentos/relatorios", active: true },
-        ].map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            style={{
-              padding: "0.5rem 1rem",
-              borderRadius: "0.5rem",
-              fontWeight: 700,
-              fontSize: "0.8125rem",
-              border: `1px solid ${item.active ? "#315E9C" : "var(--admin-border-strong)"}`,
-              backgroundColor: item.active ? "rgba(49, 94, 156,0.1)" : "var(--admin-surface)",
-              color: item.active ? "#315E9C" : "var(--admin-text-secondary)",
-              textDecoration: "none",
-              display: "inline-block",
-            }}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
+      <DocumentosNav active="relatorios" />
 
       <PageHeader
         title="Relatórios"

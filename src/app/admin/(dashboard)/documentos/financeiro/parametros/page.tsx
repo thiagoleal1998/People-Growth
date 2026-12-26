@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { DocumentosNav } from "../../DocumentosNav";
+import { FinanceiroNav } from "../FinanceiroNav";
 import { ParametrosForm } from "./ParametrosForm";
 import { computeColumnistPayouts, DEFAULT_PAYOUT_PARAMS, type ArticleForPayout, type PageViewForPayout } from "@/lib/columnist-payout";
 import type { Columnist, FinancePayoutParams } from "@/types/database.types";
@@ -46,12 +48,16 @@ export default async function FinanceParametrosPage() {
   const monthLabel = rawMonthLabel.charAt(0).toUpperCase() + rawMonthLabel.slice(1);
 
   return (
-    <ParametrosForm
-      perArticleRate={params.perArticleRate}
-      weeklyRankBonuses={params.weeklyRankBonuses}
-      columnists={columnists}
-      payouts={Object.fromEntries(payouts)}
-      monthLabel={monthLabel}
-    />
+    <div>
+      <DocumentosNav active="financeiro" />
+      <FinanceiroNav active="parametros" />
+      <ParametrosForm
+        perArticleRate={params.perArticleRate}
+        weeklyRankBonuses={params.weeklyRankBonuses}
+        columnists={columnists}
+        payouts={Object.fromEntries(payouts)}
+        monthLabel={monthLabel}
+      />
+    </div>
   );
 }

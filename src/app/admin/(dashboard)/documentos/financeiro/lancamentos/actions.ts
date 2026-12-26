@@ -39,9 +39,9 @@ export async function upsertFinanceEntry(id: string | null, formData: FormData) 
     await logActivity({ userId: actor.id, userEmail: actor.email, action: isNew ? "create" : "update", entityType: "lançamento financeiro", entityLabel: description });
   }
 
-  revalidatePath("/admin/financeiro/lancamentos");
-  revalidatePath("/admin/financeiro");
-  redirect("/admin/financeiro/lancamentos?saved=1");
+  revalidatePath("/admin/documentos/financeiro/lancamentos");
+  revalidatePath("/admin/documentos/financeiro");
+  redirect("/admin/documentos/financeiro/lancamentos?saved=1");
 }
 
 export async function deleteFinanceEntry(id: string) {
@@ -54,6 +54,6 @@ export async function deleteFinanceEntry(id: string) {
   if (actor) {
     await logActivity({ userId: actor.id, userEmail: actor.email, action: "delete", entityType: "lançamento financeiro", entityLabel: item?.description ?? "" });
   }
-  revalidatePath("/admin/financeiro/lancamentos");
-  revalidatePath("/admin/financeiro");
+  revalidatePath("/admin/documentos/financeiro/lancamentos");
+  revalidatePath("/admin/documentos/financeiro");
 }

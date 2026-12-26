@@ -2,7 +2,7 @@
 // R$ rate) + a bonus for every time one of their articles landed in that
 // week's top-5 "mais lidas" ranking, summed across every 7-day block of
 // the month. Both the rate and the 5 bonus amounts are admin-editable (see
-// /admin/financeiro/parametros) — this module is the shared math, used by
+// /admin/documentos/financeiro/parametros) — this module is the shared math, used by
 // that page (to preview the numbers being configured) and by the main
 // Financeiro dashboard (to pull the current month's total into "Despesa
 // do mês" automatically).

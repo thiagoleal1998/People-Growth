@@ -20,11 +20,7 @@ import {
   ListChecks,
   UserCircle,
   Landmark,
-  Wallet,
-  Receipt,
-  HandCoins,
   TrendingUp,
-  SlidersHorizontal,
   Ticket,
   Kanban,
   FolderLock,
@@ -80,27 +76,15 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   // Only ever shown to C-level (see isCurrentUserFounder/requireFounder) —
   // filtered out of the menu passed to AdminSidebar for anyone else, in
   // admin/(dashboard)/layout.tsx, before this list ever reaches the client.
-  {
-    id: "financeiro",
-    label: "Financeiro",
-    icon: <Wallet size={17} />,
-    children: [
-      { id: "financeiro-dashboard", href: "/admin/financeiro", label: "Visão geral", icon: <Wallet size={17} /> },
-      { id: "financeiro-lancamentos", href: "/admin/financeiro/lancamentos", label: "Lançamentos", icon: <Receipt size={17} /> },
-      { id: "financeiro-clientes", href: "/admin/financeiro/clientes", label: "Clientes", icon: <HandCoins size={17} /> },
-      { id: "financeiro-projecao", href: "/admin/financeiro/projecao", label: "Projeção", icon: <TrendingUp size={17} /> },
-      { id: "financeiro-parametros", href: "/admin/financeiro/parametros", label: "Parâmetros", icon: <SlidersHorizontal size={17} /> },
-    ],
-  },
-  // Only ever shown to C-level (see isCurrentUserFounder/requireFounder) —
-  // filtered out of the menu passed to AdminSidebar for anyone else, in
-  // admin/(dashboard)/layout.tsx, before this list ever reaches the client.
   // One link, not a sidebar group — "Atas"/"Estratégia" are an in-page tab
   // switcher inside this single page (same pattern as Configurações), and
-  // "Relatórios" (moved here from its own former top-level menu entry,
-  // restricting it to C-level same as everything else under Documentos) is
-  // a third pill that links to its own sub-route, /admin/documentos/relatorios
-  // — not separate sidebar entries/routes either way.
+  // "Relatórios"/"Financeiro"/"Drive" (Financeiro moved here from its own
+  // former top-level sidebar group, same treatment as Relatórios before it)
+  // are pills that link to their own sub-routes, /admin/documentos/relatorios
+  // and /admin/documentos/financeiro (itself with a second-level pill bar
+  // for Visão geral/Lançamentos/Clientes/Projeção/Parâmetros, replacing the
+  // old sidebar group's children) and /admin/documentos/drive — not separate
+  // sidebar entries/routes either way.
   { id: "documentos", href: "/admin/documentos", label: "Documentos", icon: <FolderLock size={17} /> },
   { id: "usuarios", href: "/admin/usuarios", label: "Usuários", icon: <KeyRound size={17} />, countKey: "resetRequests", activeMatch: ["/admin/colunistas"] },
   { id: "empresa", href: "/admin/empresa", label: "A empresa", icon: <Building2 size={17} /> },

@@ -29,7 +29,7 @@ export function ClientsTable({ clients }: { clients: FinanceClient[] }) {
         <div style={{ fontSize: "0.875rem", color: "var(--admin-muted)" }}>
           MRR dos clientes ativos: <strong style={{ color: "var(--admin-text)" }}>{formatBRL(activeMrr)}</strong>
         </div>
-        <PrimaryLinkButton href="/admin/financeiro/clientes/novo">
+        <PrimaryLinkButton href="/admin/documentos/financeiro/clientes/novo">
           <Plus size={16} /> Novo cliente
         </PrimaryLinkButton>
       </div>
@@ -56,7 +56,7 @@ export function ClientsTable({ clients }: { clients: FinanceClient[] }) {
                     <td style={{ padding: "0.875rem 1.25rem", fontSize: "0.8125rem", color: "var(--admin-muted)" }}>{c.end_date ?? "—"}</td>
                     <td style={{ padding: "0.875rem 1.25rem" }}>
                       <div style={{ display: "flex", gap: "0.25rem" }}>
-                        <Link href={`/admin/financeiro/clientes/${c.id}`} style={{ padding: "0.375rem", color: "#315E9C", borderRadius: "0.375rem" }} title="Editar">
+                        <Link href={`/admin/documentos/financeiro/clientes/${c.id}`} style={{ padding: "0.375rem", color: "#315E9C", borderRadius: "0.375rem" }} title="Editar">
                           <Edit size={15} />
                         </Link>
                         <ConfirmDeleteButton confirmText={`Excluir o cliente "${c.name}"?`} onDelete={deleteFinanceClient.bind(null, c.id)} />

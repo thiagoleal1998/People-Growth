@@ -38,9 +38,9 @@ export async function upsertFinanceClient(id: string | null, formData: FormData)
     await logActivity({ userId: actor.id, userEmail: actor.email, action: isNew ? "create" : "update", entityType: "cliente financeiro", entityLabel: name });
   }
 
-  revalidatePath("/admin/financeiro/clientes");
-  revalidatePath("/admin/financeiro");
-  redirect("/admin/financeiro/clientes?saved=1");
+  revalidatePath("/admin/documentos/financeiro/clientes");
+  revalidatePath("/admin/documentos/financeiro");
+  redirect("/admin/documentos/financeiro/clientes?saved=1");
 }
 
 export async function deleteFinanceClient(id: string) {
@@ -53,6 +53,6 @@ export async function deleteFinanceClient(id: string) {
   if (actor) {
     await logActivity({ userId: actor.id, userEmail: actor.email, action: "delete", entityType: "cliente financeiro", entityLabel: item?.name ?? "" });
   }
-  revalidatePath("/admin/financeiro/clientes");
-  revalidatePath("/admin/financeiro");
+  revalidatePath("/admin/documentos/financeiro/clientes");
+  revalidatePath("/admin/documentos/financeiro");
 }

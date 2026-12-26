@@ -26,9 +26,10 @@ export async function resolveActorName(profile: UserProfile): Promise<string> {
 
 // True only for an admin login linked to a columnist row with is_founder —
 // RLS on finance_clients/finance_entries already enforces this at the data
-// layer (current_user_is_founder()), but every /admin/financeiro page also
-// checks it here first so a non-founder admin gets a 404, not an empty
-// table that reads as "there's just no data yet".
+// layer (current_user_is_founder()), but every C-level-only page (Documentos,
+// including Financeiro/Relatórios under it) also checks it here first so a
+// non-founder admin gets a 404, not an empty table that reads as "there's
+// just no data yet".
 export async function isCurrentUserFounder(profile: UserProfile | null): Promise<boolean> {
   if (!profile || profile.role !== "admin" || !profile.columnist_id) return false;
   const supabase = await createClient();
@@ -37,7 +38,8 @@ export async function isCurrentUserFounder(profile: UserProfile | null): Promise
   return Boolean(data?.is_founder);
 }
 
-// Call at the top of every /admin/financeiro page/layout.
+// Call at the top of every C-level-only page/layout (Documentos and its
+// Financeiro/Relatórios sub-sections).
 export async function requireFounder(profile: UserProfile | null): Promise<void> {
   if (!(await isCurrentUserFounder(profile))) notFound();
 }

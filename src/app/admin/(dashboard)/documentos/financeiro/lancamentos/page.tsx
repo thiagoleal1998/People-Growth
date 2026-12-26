@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/admin/ui";
 import { SavedToast } from "@/components/admin/SavedToast";
+import { DocumentosNav } from "../../DocumentosNav";
+import { FinanceiroNav } from "../FinanceiroNav";
 import { EntriesTable } from "./EntriesTable";
 import type { FinanceClient, FinanceEntry } from "@/types/database.types";
 
@@ -19,6 +21,8 @@ export default async function FinanceEntriesPage({ searchParams }: { searchParam
   return (
     <div>
       <SavedToast show={saved === "1"} />
+      <DocumentosNav active="financeiro" />
+      <FinanceiroNav active="lancamentos" />
       <PageHeader title="Lançamentos" subtitle="Receitas e despesas lançadas manualmente — base do fluxo de caixa." />
       <EntriesTable entries={entries} clientNameById={clientNameById} />
     </div>

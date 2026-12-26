@@ -50,5 +50,5 @@ export async function saveProjection(data: {
     await logActivity({ userId: actor.id, userEmail: actor.email, action: "update", entityType: "projeção financeira" });
   }
 
-  revalidatePath("/admin/financeiro/projecao");
+  revalidatePath("/admin/documentos/financeiro/projecao");
 }

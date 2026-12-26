@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { DocumentosNav } from "../../DocumentosNav";
+import { FinanceiroNav } from "../FinanceiroNav";
 import { ProjectionCalculator } from "./ProjectionCalculator";
 import type { Columnist, FinanceClient, FinanceEntry, FinanceProjection } from "@/types/database.types";
 
@@ -38,5 +40,11 @@ export default async function FinanceProjectionPage() {
     if (e.recurrence === "monthly" || startKey === currentMonthKey) defaultExpense += e.amount;
   }
 
-  return <ProjectionCalculator founders={founders} team={team} defaultRevenue={mrr} defaultExpense={defaultExpense} saved={saved} />;
+  return (
+    <div>
+      <DocumentosNav active="financeiro" />
+      <FinanceiroNav active="projecao" />
+      <ProjectionCalculator founders={founders} team={team} defaultRevenue={mrr} defaultExpense={defaultExpense} saved={saved} />
+    </div>
+  );
 }

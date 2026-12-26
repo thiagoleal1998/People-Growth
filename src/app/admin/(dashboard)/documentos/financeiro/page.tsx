@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { DocumentosNav } from "../DocumentosNav";
+import { FinanceiroNav } from "./FinanceiroNav";
 import { FinanceDashboard } from "./FinanceDashboard";
 import { computeColumnistPayouts, DEFAULT_PAYOUT_PARAMS, type ArticleForPayout, type PageViewForPayout } from "@/lib/columnist-payout";
 import type { FinanceClient, FinanceEntry, FinancePayoutParams } from "@/types/database.types";
@@ -45,7 +47,7 @@ export default async function FinanceiroPage() {
   const clientNameById = new Map(clients.map((c) => [c.id, c.name]));
 
   // Colunistas' pay (per article + weekly "mais lidas" bonuses, see
-  // /admin/financeiro/parametros) is never logged as a finance_entries row
+  // /admin/documentos/financeiro/parametros) is never logged as a finance_entries row
   // — it's computed live from the same rate/bonus table and folded into
   // this month's despesa automatically, so nobody has to re-enter it.
   const payoutParams = (payoutParamsData ?? null) as FinancePayoutParams | null;
@@ -109,14 +111,18 @@ export default async function FinanceiroPage() {
   const current = byMonth.get(currentMonthKey)!;
 
   return (
-    <FinanceDashboard
-      monthIncome={current.income}
-      monthExpense={current.expense}
-      columnistPayoutTotal={columnistPayoutTotal}
-      mrr={mrr}
-      months={months}
-      recentEntries={recentEntries}
-      clientNameById={clientNameById}
-    />
+    <div>
+      <DocumentosNav active="financeiro" />
+      <FinanceiroNav active="dashboard" />
+      <FinanceDashboard
+        monthIncome={current.income}
+        monthExpense={current.expense}
+        columnistPayoutTotal={columnistPayoutTotal}
+        mrr={mrr}
+        months={months}
+        recentEntries={recentEntries}
+        clientNameById={clientNameById}
+      />
+    </div>
   );
 }

@@ -15,6 +15,12 @@ type TabId = (typeof tabs)[number]["id"];
 
 const pillStyle = { padding: "0.5rem 1rem", borderRadius: "0.5rem", fontWeight: 700, fontSize: "0.8125rem" } as const;
 
+const linkPills = [
+  { label: "Relatórios", href: "/admin/documentos/relatorios" },
+  { label: "Financeiro", href: "/admin/documentos/financeiro" },
+  { label: "Drive", href: "/admin/documentos/drive" },
+];
+
 export function DocumentosTabs({
   atas,
   estrategiaDocs,
@@ -47,19 +53,22 @@ export function DocumentosTabs({
             {tab.label}
           </button>
         ))}
-        <Link
-          href="/admin/documentos/relatorios"
-          style={{
-            ...pillStyle,
-            border: "1px solid var(--admin-border-strong)",
-            backgroundColor: "var(--admin-surface)",
-            color: "var(--admin-text-secondary)",
-            textDecoration: "none",
-            display: "inline-block",
-          }}
-        >
-          Relatórios
-        </Link>
+        {linkPills.map((pill) => (
+          <Link
+            key={pill.href}
+            href={pill.href}
+            style={{
+              ...pillStyle,
+              border: "1px solid var(--admin-border-strong)",
+              backgroundColor: "var(--admin-surface)",
+              color: "var(--admin-text-secondary)",
+              textDecoration: "none",
+              display: "inline-block",
+            }}
+          >
+            {pill.label}
+          </Link>
+        ))}
       </div>
 
       {active === "atas" ? <AtasClient atas={atas} people={people} /> : <EstrategiaClient docs={estrategiaDocs} />}

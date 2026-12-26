@@ -15,7 +15,7 @@ export function EntriesTable({ entries, clientNameById }: { entries: FinanceEntr
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
-        <PrimaryLinkButton href="/admin/financeiro/lancamentos/novo">
+        <PrimaryLinkButton href="/admin/documentos/financeiro/lancamentos/novo">
           <Plus size={16} /> Novo lançamento
         </PrimaryLinkButton>
       </div>
@@ -48,7 +48,7 @@ export function EntriesTable({ entries, clientNameById }: { entries: FinanceEntr
                     </td>
                     <td style={{ padding: "0.875rem 1.25rem" }}>
                       <div style={{ display: "flex", gap: "0.25rem" }}>
-                        <Link href={`/admin/financeiro/lancamentos/${e.id}`} style={{ padding: "0.375rem", color: "#315E9C", borderRadius: "0.375rem" }} title="Editar">
+                        <Link href={`/admin/documentos/financeiro/lancamentos/${e.id}`} style={{ padding: "0.375rem", color: "#315E9C", borderRadius: "0.375rem" }} title="Editar">
                           <Edit size={15} />
                         </Link>
                         <ConfirmDeleteButton confirmText={`Excluir o lançamento "${e.description}"?`} onDelete={deleteFinanceEntry.bind(null, e.id)} />

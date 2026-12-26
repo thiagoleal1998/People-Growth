@@ -14,7 +14,7 @@ export function EntryForm({ item, clients, categories }: { item?: FinanceEntry; 
   return (
     <div style={{ maxWidth: "720px" }}>
       <div style={{ marginBottom: "1.5rem" }}>
-        <Link href="/admin/financeiro/lancamentos" style={{ color: "var(--admin-muted)", fontSize: "0.875rem", textDecoration: "none" }}>
+        <Link href="/admin/documentos/financeiro/lancamentos" style={{ color: "var(--admin-muted)", fontSize: "0.875rem", textDecoration: "none" }}>
           &larr; Voltar
         </Link>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--admin-text)", marginTop: "0.5rem" }}>

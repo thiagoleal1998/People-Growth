@@ -91,7 +91,7 @@ export function FinanceDashboard({
       {columnistPayoutTotal > 0 && (
         <div style={{ fontSize: "0.8125rem", color: "var(--admin-muted)", marginTop: "-0.75rem", marginBottom: "1.5rem" }}>
           &quot;Despesa do mês&quot; já inclui {formatBRL(columnistPayoutTotal)} de remuneração de colunistas (calculada automaticamente em{" "}
-          <Link href="/admin/financeiro/parametros" style={{ color: "#315E9C", fontWeight: 700, textDecoration: "none" }}>Parâmetros</Link>).
+          <Link href="/admin/documentos/financeiro/parametros" style={{ color: "#315E9C", fontWeight: 700, textDecoration: "none" }}>Parâmetros</Link>).
         </div>
       )}
 
@@ -104,7 +104,7 @@ export function FinanceDashboard({
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.875rem" }}>
             <h2 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--admin-text)" }}>Lançamentos recentes</h2>
-            <Link href="/admin/financeiro/lancamentos" style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textDecoration: "none" }}>Ver todos →</Link>
+            <Link href="/admin/documentos/financeiro/lancamentos" style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textDecoration: "none" }}>Ver todos →</Link>
           </div>
           <Card>
             {recentEntries.length === 0 ? (
