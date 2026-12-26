@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import slugify from "slugify";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/profile";
 import { uploadPublicImage } from "@/lib/supabase/storage";
 import { logActivity } from "@/lib/activity-log";
@@ -11,7 +11,11 @@ import { parseInstagramPostUrls } from "@/lib/instagram-posts";
 import type { Columnist, ColumnistProject } from "@/types/database.types";
 
 export async function upsertColumnist(id: string | null, formData: FormData) {
-  const supabase = await createClient();
+  // Admin-only write path — uses the service-role client (not createClient())
+  // because this payload sets is_founder/status, which the "authenticated"
+  // Postgres role has no column privilege for (112_columnists_column_grants.sql)
+  // precisely so a columnist's own session can never set those fields directly.
+  const supabase = await createAdminClient();
   const actor = await getCurrentProfile();
 
   const { url: uploadedPhotoUrl, error: photoError } = await uploadPublicImage(formData.get("photo_file"), "columnists");
