@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, X, Check, Calendar } from "lucide-react";
+import { Plus, X, Check, Calendar, Search } from "lucide-react";
 import { KanbanBoard, type KanbanColumn } from "@/components/admin/KanbanBoard";
+import { Input, Select } from "@/components/admin/ui";
 import { promptDialog, confirmDialog, alertDialog } from "@/components/admin/dialog-store";
 import { formatTaskId } from "@/lib/display-id";
 import { TaskModal } from "./TaskModal";
@@ -37,6 +38,17 @@ const PRIORITY_CONFIG: Record<TaskWithDetails["priority"], { label: string; colo
 
 const COLUMN_COLORS = ["#315E9C", "#A07B3B", "#16A34A", "#7c3aed", "#dc2626", "#0EA5E9"];
 
+const PRIORITY_OPTIONS = [
+  { value: "baixa", label: "Baixa" },
+  { value: "media", label: "Média" },
+  { value: "alta", label: "Alta" },
+] as const;
+
+const DUE_FILTER_OPTIONS = [
+  { value: "atrasadas", label: "Atrasadas" },
+  { value: "sem_prazo", label: "Sem prazo" },
+] as const;
+
 function isOverdue(dueDate: string | null) {
   if (!dueDate) return false;
   const today = new Date().toISOString().slice(0, 10);
@@ -60,6 +72,35 @@ export function TarefasBoard({
   const peopleById = new Map(people.map((p) => [p.id, p]));
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const [search, setSearch] = useState("");
+  const [assigneeFilter, setAssigneeFilter] = useState("");
+  const [creatorFilter, setCreatorFilter] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("");
+  const [dueFilter, setDueFilter] = useState("");
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((t) => {
+      if (q && !t.title.toLowerCase().includes(q)) return false;
+      if (assigneeFilter && !t.assignees.some((p) => p.id === assigneeFilter)) return false;
+      if (creatorFilter && t.created_by !== creatorFilter) return false;
+      if (priorityFilter && t.priority !== priorityFilter) return false;
+      if (dueFilter === "atrasadas" && !isOverdue(t.due_date)) return false;
+      if (dueFilter === "sem_prazo" && t.due_date) return false;
+      return true;
+    });
+  }, [items, search, assigneeFilter, creatorFilter, priorityFilter, dueFilter]);
+
+  const hasActiveFilters = Boolean(search || assigneeFilter || creatorFilter || priorityFilter || dueFilter);
+
+  function clearFilters() {
+    setSearch("");
+    setAssigneeFilter("");
+    setCreatorFilter("");
+    setPriorityFilter("");
+    setDueFilter("");
+  }
 
   // Shareable per-card link (/tarefas/[id]) lands here with ?task=ID — open
   // it right away if that task is in the visible set (RLS already decided
@@ -157,14 +198,67 @@ export function TarefasBoard({
         </div>
       )}
 
+      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center", marginBottom: "1.25rem" }}>
+        <div style={{ position: "relative", flex: "1 1 220px", minWidth: "200px" }}>
+          <Search size={15} style={{ position: "absolute", left: "0.75rem", top: "50%", transform: "translateY(-50%)", color: "var(--admin-faint)", pointerEvents: "none" }} />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar por título..." style={{ paddingLeft: "2.25rem" }} />
+        </div>
+
+        <Select value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} style={{ width: "auto", minWidth: "170px" }}>
+          <option value="">Todos os responsáveis</option>
+          {people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={creatorFilter} onChange={(e) => setCreatorFilter(e.target.value)} style={{ width: "auto", minWidth: "170px" }}>
+          <option value="">Todos os solicitantes</option>
+          {people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} style={{ width: "auto", minWidth: "140px" }}>
+          <option value="">Todas as prioridades</option>
+          {PRIORITY_OPTIONS.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={dueFilter} onChange={(e) => setDueFilter(e.target.value)} style={{ width: "auto", minWidth: "140px" }}>
+          <option value="">Qualquer prazo</option>
+          {DUE_FILTER_OPTIONS.map((d) => (
+            <option key={d.value} value={d.value}>
+              {d.label}
+            </option>
+          ))}
+        </Select>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", background: "none", border: "none", cursor: "pointer", color: "var(--admin-muted)", fontSize: "0.8125rem", fontWeight: 700 }}
+          >
+            <X size={14} /> Limpar filtros
+          </button>
+        )}
+      </div>
+
       <KanbanBoard
         columns={kanbanColumns}
-        items={items}
+        items={filteredItems}
         getId={(t) => t.id}
         getStatus={(t) => t.column_id}
         onMove={handleMove}
         onCardClick={handleCardClick}
-        emptyLabel="Nenhuma tarefa aqui."
+        emptyLabel={hasActiveFilters ? "Nenhuma tarefa encontrada com esses filtros." : "Nenhuma tarefa aqui."}
         renderCard={(t) => {
           const doneCount = t.checklist.filter((c) => c.done).length;
           return (
