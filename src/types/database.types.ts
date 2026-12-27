@@ -624,6 +624,7 @@ type ColumnistProjectRow = {
   description: string | null;
   link_url: string | null;
   cover_image: string | null;
+  is_public: boolean;
   order: number;
   created_at: string;
   updated_at: string;

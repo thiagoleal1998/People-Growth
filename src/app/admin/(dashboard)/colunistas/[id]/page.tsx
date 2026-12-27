@@ -8,10 +8,10 @@ export default async function EditarColunistaPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ imageError?: string }>;
+  searchParams: Promise<{ imageError?: string; tab?: string }>;
 }) {
   const { id } = await params;
-  const { imageError } = await searchParams;
+  const { imageError, tab } = await searchParams;
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
@@ -31,6 +31,7 @@ export default async function EditarColunistaPage({
       projects={(projects ?? []) as ColumnistProject[]}
       instagramPostsText={((instagramPosts ?? []) as { post_url: string }[]).map((p) => p.post_url).join("\n")}
       imageError={imageError}
+      initialTab={tab}
     />
   );
 }

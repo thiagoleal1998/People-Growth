@@ -113,6 +113,7 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
     description: String(formData.get("description") ?? "").trim() || null,
     link_url: String(formData.get("link_url") ?? "").trim() || null,
     cover_image: String(formData.get("cover_image") ?? "").trim() || null,
+    is_public: formData.get("is_public") !== "false",
   };
 
   const supabase = await createClient();

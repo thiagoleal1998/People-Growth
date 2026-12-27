@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Plus, Loader2 } from "lucide-react";
 import { Field, Input, Textarea, ConfirmDeleteButton } from "./ui";
+import { ProjectCard } from "@/components/ProjectCard";
 import type { ColumnistProject } from "@/types/database.types";
 
 // Shared by the admin colunista editor and the colunista's own "Meu perfil"
@@ -88,6 +89,7 @@ function ProjectRow({
   const [description, setDescription] = useState(project?.description ?? "");
   const [linkUrl, setLinkUrl] = useState(project?.link_url ?? "");
   const [coverImage, setCoverImage] = useState(project?.cover_image ?? "");
+  const [isPublic, setIsPublic] = useState(project?.is_public ?? true);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -100,6 +102,7 @@ function ProjectRow({
         formData.set("description", description);
         formData.set("link_url", linkUrl);
         formData.set("cover_image", coverImage);
+        formData.set("is_public", String(isPublic));
         const saved = await upsertAction(project?.id ?? null, columnistId, formData);
         onSaved(saved);
       } catch (err) {
@@ -124,6 +127,26 @@ function ProjectRow({
       <Field label="Imagem de capa (URL)" hint="Cole o link de uma imagem já publicada.">
         <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
       </Field>
+
+      <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text)", marginTop: "0.875rem", cursor: "pointer" }}>
+        <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+        Público (aparece na página pública)
+      </label>
+      {!isPublic && (
+        <div style={{ color: "var(--admin-faint)", fontSize: "0.75rem", marginTop: "0.25rem" }}>
+          Projeto privado: fica salvo aqui, mas não aparece em /sobre/{"{slug}"}.
+        </div>
+      )}
+
+      <div style={{ marginTop: "1rem" }}>
+        <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--admin-faint)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "0.5rem" }}>
+          Pré-visualização
+        </div>
+        <div style={{ maxWidth: "320px" }}>
+          <ProjectCard project={{ title, description, cover_image: coverImage, link_url: linkUrl }} />
+        </div>
+      </div>
+
       {error && <div style={{ color: "#dc2626", fontSize: "0.8125rem", marginTop: "0.5rem" }}>{error}</div>}
       <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.875rem" }}>
         <button

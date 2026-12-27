@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Award, Linkedin, Instagram, Mail, Globe } from "
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { ZoomableAvatar } from "@/components/ZoomableAvatar";
 import { InstagramEmbedGrid } from "@/components/InstagramEmbedGrid";
+import { ProjectCard } from "@/components/ProjectCard";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
 import type { Columnist, ColumnistProject } from "@/types/database.types";
@@ -349,29 +350,9 @@ export default async function FounderPage({
               {locale === "en" ? "Projects" : "Projetos"}
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1.5rem" }}>
-              {projects.map((project) => {
-                const card = (
-                  <div style={{ backgroundColor: "var(--site-bg)", borderRadius: "1rem", border: "1px solid var(--site-border)", overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}>
-                    {project.cover_image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={project.cover_image} alt={project.title} style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", display: "block" }} />
-                    )}
-                    <div style={{ padding: "1.25rem", flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--site-text)", marginBottom: project.description ? "0.5rem" : 0, overflowWrap: "anywhere" }}>{project.title}</div>
-                      {project.description && (
-                        <p style={{ color: "var(--site-text-secondary)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0, overflowWrap: "anywhere" }}>{project.description}</p>
-                      )}
-                    </div>
-                  </div>
-                );
-                return project.link_url ? (
-                  <a key={project.id} href={project.link_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", minWidth: 0 }}>
-                    {card}
-                  </a>
-                ) : (
-                  <div key={project.id} style={{ minWidth: 0 }}>{card}</div>
-                );
-              })}
+              {projects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
             </div>
           </div>
         </section>

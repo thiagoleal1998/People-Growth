@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Linkedin, Instagram, Award } from "lucide-react";
 import { Field, Input, Textarea, Select, SubmitButton } from "@/components/admin/ui";
 import { ErrorBanner } from "@/components/admin/ErrorBanner";
@@ -24,7 +25,18 @@ const tabs = [
 type TabId = (typeof tabs)[number]["id"];
 
 export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoError, initialTab }: { columnist: Columnist | null; projects?: ColumnistProject[]; instagramPostsText?: string; photoError?: string; initialTab?: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [active, setActive] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "foto");
+
+  // Portfólio saves through upsertOwnColumnistProject's own revalidatePath
+  // (no redirect), which can remount this client component — keeping the
+  // current tab in the URL means a remount reads it back instead of
+  // bouncing to "Foto e identidade".
+  function selectTab(id: TabId) {
+    setActive(id);
+    router.replace(`${pathname}?tab=${id}`, { scroll: false });
+  }
   const [photoPreview, setPhotoPreview] = useState<string | null>(columnist?.photo_url ?? null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [taglinePt, setTaglinePt] = useState(columnist?.tagline_pt ?? "");
@@ -61,7 +73,7 @@ export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoEr
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActive(tab.id)}
+              onClick={() => selectTab(tab.id)}
               style={{
                 padding: "0.4375rem 0.875rem",
                 borderRadius: "0.5rem",

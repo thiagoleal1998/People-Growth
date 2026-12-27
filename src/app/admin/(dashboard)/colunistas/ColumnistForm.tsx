@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Field, Input, Textarea, Select, SubmitButton, FieldGrid } from "@/components/admin/ui";
 import { ErrorBanner } from "@/components/admin/ErrorBanner";
 import { ImageCropper } from "@/components/admin/ImageCropper";
@@ -63,9 +64,21 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-export function ColumnistForm({ item, allColumnists, projects, instagramPostsText, imageError }: { item?: Columnist; allColumnists?: Columnist[]; projects?: ColumnistProject[]; instagramPostsText?: string; imageError?: string }) {
+export function ColumnistForm({ item, allColumnists, projects, instagramPostsText, imageError, initialTab }: { item?: Columnist; allColumnists?: Columnist[]; projects?: ColumnistProject[]; instagramPostsText?: string; imageError?: string; initialTab?: string }) {
   const action = upsertColumnist.bind(null, item?.id ?? null);
-  const [active, setActive] = useState<TabId>("perfil");
+  const router = useRouter();
+  const pathname = usePathname();
+  const [active, setActive] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "perfil");
+
+  // The portfolio tab saves through its own server action (revalidatePath,
+  // no redirect) instead of this page's own form submit — that refresh can
+  // remount this client component, which would otherwise reset `active` back
+  // to its default. Keeping the current tab in the URL means a remount reads
+  // the right tab back instead of silently bouncing to "Perfil".
+  function selectTab(id: TabId) {
+    setActive(id);
+    router.replace(`${pathname}?tab=${id}`, { scroll: false });
+  }
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [croppedPreview, setCroppedPreview] = useState<string | null>(null);
   const [fetchingCurrentPhoto, setFetchingCurrentPhoto] = useState(false);
@@ -123,7 +136,7 @@ export function ColumnistForm({ item, allColumnists, projects, instagramPostsTex
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActive(tab.id)}
+              onClick={() => selectTab(tab.id)}
               style={{
                 padding: "0.75rem 1.25rem",
                 fontSize: "0.875rem",
