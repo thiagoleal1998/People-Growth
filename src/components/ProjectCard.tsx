@@ -1,3 +1,5 @@
+import { renderChatText } from "@/lib/markdown-lite";
+
 // Shared by the public /sobre/[slug] page and the admin/colunista portfolio
 // editor's live preview, so the preview is always the exact same markup the
 // public site renders — same reasoning as ArticlePreviewFrame for articles.
@@ -17,7 +19,10 @@ export function ProjectCard({
           {project.title || "Título do projeto"}
         </div>
         {project.description && (
-          <p style={{ color: "var(--site-text-secondary)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0, overflowWrap: "anywhere" }}>{project.description}</p>
+          <p
+            style={{ color: "var(--site-text-secondary)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0, overflowWrap: "anywhere" }}
+            dangerouslySetInnerHTML={{ __html: renderChatText(project.description) }}
+          />
         )}
       </div>
     </div>

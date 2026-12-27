@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Plus, Loader2 } from "lucide-react";
-import { Field, Input, Textarea, ConfirmDeleteButton } from "./ui";
+import { useRef, useState, useTransition } from "react";
+import { Plus, Loader2, Bold, Italic } from "lucide-react";
+import { Field, Input, ConfirmDeleteButton, fieldControlStyle } from "./ui";
 import { ProjectCard } from "@/components/ProjectCard";
 import type { ColumnistProject } from "@/types/database.types";
 
@@ -94,6 +94,24 @@ function ProjectRow({
   const [isPublic, setIsPublic] = useState(project?.is_public ?? true);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+
+  // A minimal bold/italic toggle on the raw textarea selection — the full
+  // MarkdownEditor (images, headings, quotes) is for article bodies; this is
+  // a one-line card blurb, rendered with renderChatText's same small,
+  // escaped dialect (see ProjectCard), so only these two markers matter.
+  function wrapSelection(marker: string) {
+    const el = descriptionRef.current;
+    if (!el) return;
+    const { selectionStart: start, selectionEnd: end } = el;
+    const selected = description.slice(start, end) || "texto";
+    const next = description.slice(0, start) + marker + selected + marker + description.slice(end);
+    setDescription(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + marker.length, start + marker.length + selected.length);
+    });
+  }
 
   // A link to a Google Drive/Dropbox "view" page, or any page that isn't the
   // raw image bytes, renders as a broken image here — <img src> needs a
@@ -140,9 +158,17 @@ function ProjectRow({
         </Field>
       </div>
       <Field label="Descrição curta" hint="Aparece abaixo do título na página pública.">
-        <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <div style={{ display: "flex", gap: "0.25rem", marginBottom: "0.375rem" }}>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => wrapSelection("**")} title="Negrito" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "1.75rem", height: "1.75rem", borderRadius: "0.375rem", border: "1px solid var(--admin-border-strong)", backgroundColor: "var(--admin-surface)", color: "var(--admin-text)", cursor: "pointer" }}>
+            <Bold size={13} />
+          </button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => wrapSelection("_")} title="Itálico" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "1.75rem", height: "1.75rem", borderRadius: "0.375rem", border: "1px solid var(--admin-border-strong)", backgroundColor: "var(--admin-surface)", color: "var(--admin-text)", cursor: "pointer" }}>
+            <Italic size={13} />
+          </button>
+        </div>
+        <textarea ref={descriptionRef} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} style={{ ...fieldControlStyle, resize: "vertical" }} />
       </Field>
-      <Field label="Imagem de capa" hint="Envie um arquivo (recomendado) ou cole o link direto de uma imagem já publicada. Links de visualização do Google Drive/Dropbox não funcionam aqui — não são o arquivo em si.">
+      <Field label="Imagem de capa" hint="Envie um arquivo (recomendado) ou cole um link. Um link de visualização do Google Drive também funciona — usamos a prévia que o próprio Drive gera (inclusive para PDF, a primeira página), desde que o compartilhamento esteja como &quot;Qualquer pessoa com o link&quot;.">
         <input className="admin-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleFilePicked} />
         {coverFile && (
           <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginTop: "0.25rem" }}>Selecionado: {coverFile.name}</div>

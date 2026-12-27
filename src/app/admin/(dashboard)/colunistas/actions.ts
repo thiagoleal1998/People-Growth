@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import slugify from "slugify";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/profile";
-import { uploadPublicImage } from "@/lib/supabase/storage";
+import { uploadPublicImage, uploadPublicImageFromUrl } from "@/lib/supabase/storage";
+import { driveThumbnailUrl } from "@/lib/google-drive";
 import { logActivity } from "@/lib/activity-log";
 import { parseInstagramPostUrls } from "@/lib/instagram-posts";
 import type { Columnist, ColumnistProject } from "@/types/database.types";
@@ -108,6 +109,12 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
   if (!title) throw new Error("Preencha o título do projeto.");
 
   let coverImage = String(formData.get("cover_image") ?? "").trim() || null;
+  const driveThumb = coverImage ? driveThumbnailUrl(coverImage) : null;
+  if (driveThumb) {
+    const { url: hostedUrl } = await uploadPublicImageFromUrl(driveThumb, "columnist-projects");
+    if (!hostedUrl) throw new Error("Não consegui buscar a prévia desse arquivo do Google Drive. Confirme que o compartilhamento está como \"Qualquer pessoa com o link\" (não restrito) e tente de novo.");
+    coverImage = hostedUrl;
+  }
   const { url: uploadedCoverUrl, error: coverError } = await uploadPublicImage(formData.get("cover_image_file"), "columnist-projects");
   if (coverError) throw new Error(coverError);
   if (uploadedCoverUrl) coverImage = uploadedCoverUrl;
