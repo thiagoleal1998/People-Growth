@@ -16,10 +16,10 @@ export function ProjectCard({
   featured?: boolean;
 }) {
   const card = (
-    <div style={{ backgroundColor: "var(--site-bg)", borderRadius: "1rem", border: featured ? "1px solid #315E9C" : "1px solid var(--site-border)", overflow: "hidden", height: "100%", display: "flex", flexDirection: featured ? "row" : "column" }}>
+    <div style={{ backgroundColor: "var(--site-bg)", borderRadius: "1rem", border: featured ? "1px solid #315E9C" : "1px solid var(--site-border)", overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}>
       {project.cover_image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={project.cover_image} alt={project.title} style={featured ? { width: "45%", flexShrink: 0, objectFit: "cover", display: "block" } : { width: "100%", aspectRatio: "16/9", objectFit: "cover", display: "block" }} />
+        <img src={project.cover_image} alt={project.title} style={{ width: "100%", aspectRatio: featured ? "21/9" : "16/9", objectFit: "cover", display: "block" }} />
       )}
       <div style={{ padding: "1.25rem", flex: 1, minWidth: 0 }}>
         {featured && (
