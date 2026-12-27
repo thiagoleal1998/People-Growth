@@ -138,6 +138,7 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
 
   revalidatePath(`/admin/colunistas/${columnistId}`);
   revalidatePath("/[locale]/sobre/[slug]", "page");
+  revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
   return data as ColumnistProject;
 }
 
@@ -147,4 +148,5 @@ export async function deleteColumnistProject(id: string): Promise<void> {
   const { error } = await (supabase as any).from("columnist_projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/[locale]/sobre/[slug]", "page");
+  revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
 }

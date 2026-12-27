@@ -9,6 +9,7 @@ import { PeopleGrowthBadge } from "@/components/PeopleGrowthBadge";
 import { PontoDeReplicaBadge } from "@/components/PontoDeReplicaBadge";
 import { ZoomableAvatar } from "@/components/ZoomableAvatar";
 import { ProjectCard } from "@/components/ProjectCard";
+import { HideCategoryNav } from "@/components/layout/CategoryNavVisibility";
 import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
@@ -121,6 +122,7 @@ export default async function ColumnistPage({
 
   return (
     <>
+      <HideCategoryNav />
       <section
         style={{
           background: "linear-gradient(135deg, #0d1b2a 0%, #1a1f3e 100%)",
@@ -235,7 +237,7 @@ export default async function ColumnistPage({
           {activeTab === "projetos" ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))", gap: "1.5rem" }}>
               {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard key={project.id} project={project} locale={locale} />
               ))}
             </div>
           ) : articles.length === 0 ? (

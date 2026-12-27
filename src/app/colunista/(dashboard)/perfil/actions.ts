@@ -119,6 +119,7 @@ export async function upsertOwnColumnistProject(id: string | null, columnistId: 
   revalidatePath("/colunista/perfil");
   revalidatePath("/equipe/perfil");
   revalidatePath("/[locale]/sobre/[slug]", "page");
+  revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
   return data as ColumnistProject;
 }
 
@@ -128,6 +129,7 @@ export async function deleteOwnColumnistProject(id: string): Promise<void> {
   const { error } = await (supabase as any).from("columnist_projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/[locale]/sobre/[slug]", "page");
+  revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
 }
 
 // Common revalidation after terms_accepted_at/terms_declined_at changes: the
