@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Plus, Loader2, Bold, Italic } from "lucide-react";
 import { Field, Input, ConfirmDeleteButton, fieldControlStyle } from "./ui";
 import { ProjectCard } from "@/components/ProjectCard";
+import { driveThumbnailUrl } from "@/lib/google-drive";
 import type { ColumnistProject } from "@/types/database.types";
 
 // Shared by the admin colunista editor and the colunista's own "Meu perfil"
@@ -193,7 +194,7 @@ function ProjectRow({
           Pré-visualização
         </div>
         <div style={{ maxWidth: "320px" }}>
-          <ProjectCard project={{ title, description, cover_image: coverPreview ?? coverImage, link_url: linkUrl }} />
+          <ProjectCard project={{ title, description, cover_image: coverPreview ?? (coverImage ? (driveThumbnailUrl(coverImage) ?? coverImage) : coverImage), link_url: linkUrl }} />
         </div>
       </div>
 
