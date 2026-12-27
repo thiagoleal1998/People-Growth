@@ -257,8 +257,15 @@ export async function deleteOwnArticle(id: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const { data: article } = await client.from("articles").select("title_pt").eq("id", id).single();
-  await client.from("articles").delete().eq("id", id).eq("columnist_id", profile.columnist_id);
-  await logActivity({ userId: profile.id, userEmail: profile.email, action: "delete", entityType: "artigo", entityLabel: article?.title_pt });
+  const { data: deleted } = await client.from("articles").delete().eq("id", id).eq("columnist_id", profile.columnist_id).select("id");
+  // The SELECT above isn't scoped to columnist_id — RLS still lets it read a
+  // published article that belongs to someone else (public articles are
+  // readable by anyone). Only log when the scoped DELETE actually removed a
+  // row, so a no-op call on another columnist's article can't write a
+  // misleading "delete" entry under their own title into the activity log.
+  if (deleted && deleted.length > 0) {
+    await logActivity({ userId: profile.id, userEmail: profile.email, action: "delete", entityType: "artigo", entityLabel: article?.title_pt });
+  }
   revalidatePath("/colunista");
   revalidatePath("/colunista/artigos");
   revalidatePath("/equipe");

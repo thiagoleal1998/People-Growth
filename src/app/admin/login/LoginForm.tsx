@@ -239,6 +239,18 @@ function LoginFields({ onForgotPassword }: { onForgotPassword: () => void }) {
     setError(null);
     setLoading(true);
 
+    const rateLimitRes = await fetch("/api/auth/login-rate-limit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    if (rateLimitRes && rateLimitRes.status === 429) {
+      const data = await rateLimitRes.json().catch(() => null);
+      setLoading(false);
+      setError(data?.error ?? "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.");
+      return;
+    }
+
     setRememberMeMarker(rememberMe);
 
     const supabase = createClient();
