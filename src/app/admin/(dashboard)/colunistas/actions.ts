@@ -107,12 +107,17 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
   const title = String(formData.get("title") ?? "").trim();
   if (!title) throw new Error("Preencha o título do projeto.");
 
+  let coverImage = String(formData.get("cover_image") ?? "").trim() || null;
+  const { url: uploadedCoverUrl, error: coverError } = await uploadPublicImage(formData.get("cover_image_file"), "columnist-projects");
+  if (coverError) throw new Error(coverError);
+  if (uploadedCoverUrl) coverImage = uploadedCoverUrl;
+
   const payload = {
     columnist_id: columnistId,
     title,
     description: String(formData.get("description") ?? "").trim() || null,
     link_url: String(formData.get("link_url") ?? "").trim() || null,
-    cover_image: String(formData.get("cover_image") ?? "").trim() || null,
+    cover_image: coverImage,
     is_public: formData.get("is_public") !== "false",
   };
 

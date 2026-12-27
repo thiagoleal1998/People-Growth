@@ -89,9 +89,26 @@ function ProjectRow({
   const [description, setDescription] = useState(project?.description ?? "");
   const [linkUrl, setLinkUrl] = useState(project?.link_url ?? "");
   const [coverImage, setCoverImage] = useState(project?.cover_image ?? "");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(project?.is_public ?? true);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  // A link to a Google Drive/Dropbox "view" page, or any page that isn't the
+  // raw image bytes, renders as a broken image here — <img src> needs a
+  // direct file URL. Uploading converts/hosts it on our own storage instead,
+  // same as the columnist's own profile photo.
+  function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setCoverFile(file);
+    setCoverPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+  }
 
   function save() {
     setError(null);
@@ -102,6 +119,7 @@ function ProjectRow({
         formData.set("description", description);
         formData.set("link_url", linkUrl);
         formData.set("cover_image", coverImage);
+        if (coverFile) formData.set("cover_image_file", coverFile);
         formData.set("is_public", String(isPublic));
         const saved = await upsertAction(project?.id ?? null, columnistId, formData);
         onSaved(saved);
@@ -124,8 +142,14 @@ function ProjectRow({
       <Field label="Descrição curta" hint="Aparece abaixo do título na página pública.">
         <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
-      <Field label="Imagem de capa (URL)" hint="Cole o link de uma imagem já publicada.">
-        <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
+      <Field label="Imagem de capa" hint="Envie um arquivo (recomendado) ou cole o link direto de uma imagem já publicada. Links de visualização do Google Drive/Dropbox não funcionam aqui — não são o arquivo em si.">
+        <input className="admin-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleFilePicked} />
+        {coverFile && (
+          <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginTop: "0.25rem" }}>Selecionado: {coverFile.name}</div>
+        )}
+        <div style={{ marginTop: "0.5rem" }}>
+          <Input value={coverImage} onChange={(e) => { setCoverImage(e.target.value); setCoverFile(null); setCoverPreview(null); }} placeholder="ou cole um link direto (https://.../imagem.jpg)" />
+        </div>
       </Field>
 
       <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.8125rem", fontWeight: 700, color: "var(--admin-text)", marginTop: "0.875rem", cursor: "pointer" }}>
@@ -143,7 +167,7 @@ function ProjectRow({
           Pré-visualização
         </div>
         <div style={{ maxWidth: "320px" }}>
-          <ProjectCard project={{ title, description, cover_image: coverImage, link_url: linkUrl }} />
+          <ProjectCard project={{ title, description, cover_image: coverPreview ?? coverImage, link_url: linkUrl }} />
         </div>
       </div>
 
