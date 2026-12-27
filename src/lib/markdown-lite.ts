@@ -392,18 +392,82 @@ export function stripMarkdownLite(text: string): string {
 }
 
 // A much smaller dialect for chat messages (Mensagens): just bold/italic,
-// no headings/lists/images/quotes — those would blow up a small chat
-// bubble, and nobody needs them for a one-line reply. Unlike article
-// bodies (written by vetted columnists through the CMS, never escaped),
-// message senders are a wider pool of day-to-day logins, so this escapes
-// HTML first and only then applies the markers, closing off any chance of
-// injecting markup through a chat message.
-export function renderChatText(text: string): string {
-  const escaped = escapeHtmlEntities(text);
-  return escaped
+// no headings/images/quotes — those would blow up a small chat bubble, and
+// nobody needs them for a one-line reply. Unlike article bodies (written by
+// vetted columnists through the CMS, never escaped), message senders are a
+// wider pool of day-to-day logins, so this escapes HTML first and only then
+// applies the markers, closing off any chance of injecting markup through a
+// chat message. `lists` is opt-in (used by the columnist portfolio's project
+// blurb, see ProjectCard) rather than always-on, so chat bubbles keep their
+// original, deliberately plain-text-only behavior.
+export function renderChatText(text: string, options: { lists?: boolean } = {}): string {
+  const escaped = escapeHtmlEntities(text.replace(/\r\n?/g, "\n"));
+  let html = escaped
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/_(.+?)_/g, "<em>$1</em>")
-    .replace(/\n/g, "<br>");
+    .replace(/_(.+?)_/g, "<em>$1</em>");
+
+  if (options.lists) {
+    html = html
+      .replace(/(?:^\d+\.\s+.+$\n?)+/gm, (block) => {
+        const items = block.trim().split("\n").map((line) => line.replace(/^\d+\.\s+/, ""));
+        return `<ol style="padding-left:1.25rem;margin:0.375rem 0;list-style:decimal">${items.map((i) => `<li>${i}</li>`).join("")}</ol>`;
+      })
+      .replace(/(?:^-\s+.+$\n?)+/gm, (block) => {
+        const items = block.trim().split("\n").map((line) => line.replace(/^-\s+/, ""));
+        return `<ul style="padding-left:1.25rem;margin:0.375rem 0;list-style:disc">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+      });
+  }
+
+  return html.replace(/\n/g, "<br>");
+}
+
+// Converts rich text pasted from another app (Word, Google Docs, Notion —
+// anywhere that puts an HTML copy of the selection on the clipboard
+// alongside the plain-text one) into this same small chat/portfolio dialect,
+// so pasting a bold word or a bullet list keeps looking that way instead of
+// arriving as flattened plain text. Deliberately only understands the marks
+// renderChatText's `lists` mode can render back (bold, italic, numbered and
+// bulleted lists) — anything else (headings, images, links, tables) is
+// unwrapped to its plain text content rather than silently dropped.
+// Browser-only (needs DOMParser); never called from a Server Component.
+export function htmlToMarkdownLite(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  const inline = (node: ChildNode): string => {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const el = node as HTMLElement;
+    if (el.tagName === "BR") return "\n";
+    const inner = Array.from(el.childNodes).map(inline).join("");
+    if (!inner.trim()) return inner;
+    if (el.tagName === "STRONG" || el.tagName === "B") return `**${inner}**`;
+    if (el.tagName === "EM" || el.tagName === "I") return `_${inner}_`;
+    return inner;
+  };
+
+  const block = (el: Element): string => {
+    if (el.tagName === "UL" || el.tagName === "OL") {
+      const items = Array.from(el.children).filter((child) => child.tagName === "LI");
+      return items
+        .map((li, i) => `${el.tagName === "OL" ? `${i + 1}. ` : "- "}${Array.from(li.childNodes).map(inline).join("").trim()}`)
+        .join("\n");
+    }
+    if (/^(P|DIV|H[1-6])$/.test(el.tagName)) {
+      return Array.from(el.childNodes).map(inline).join("").trim();
+    }
+    return Array.from(el.children)
+      .map(block)
+      .filter(Boolean)
+      .join("\n\n");
+  };
+
+  const blocks = Array.from(doc.body.children)
+    .map(block)
+    .filter((b) => b.trim());
+  if (blocks.length > 0) return blocks.join("\n\n");
+  // No recognizable block elements (e.g. a plain inline selection) — read
+  // the body's own child nodes directly instead of returning nothing.
+  return Array.from(doc.body.childNodes).map(inline).join("").trim();
 }
 
 // There's no UI field for this — it's always derived from the word count,

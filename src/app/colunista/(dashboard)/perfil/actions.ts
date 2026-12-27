@@ -99,6 +99,7 @@ export async function upsertOwnColumnistProject(id: string | null, columnistId: 
   if (coverError) throw new Error(coverError);
   if (uploadedCoverUrl) coverImage = uploadedCoverUrl;
 
+  const isFeatured = formData.get("is_featured") === "true";
   const payload = {
     columnist_id: columnistId,
     title,
@@ -106,11 +107,15 @@ export async function upsertOwnColumnistProject(id: string | null, columnistId: 
     link_url: String(formData.get("link_url") ?? "").trim() || null,
     cover_image: coverImage,
     is_public: formData.get("is_public") !== "false",
+    is_featured: isFeatured,
   };
 
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
+  if (isFeatured) {
+    await client.from("columnist_projects").update({ is_featured: false }).eq("columnist_id", columnistId).neq("id", id ?? "");
+  }
   const { data, error } = id
     ? await client.from("columnist_projects").update(payload).eq("id", id).select("*").single()
     : await client.from("columnist_projects").insert(payload).select("*").single();
@@ -128,6 +133,21 @@ export async function deleteOwnColumnistProject(id: string): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (supabase as any).from("columnist_projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  revalidatePath("/[locale]/sobre/[slug]", "page");
+  revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
+}
+
+export async function reorderOwnColumnistProjects(columnistId: string, orderedIds: string[]): Promise<void> {
+  const profile = await getCurrentProfile();
+  if (!profile?.columnist_id || profile.columnist_id !== columnistId) {
+    throw new Error("Seu login não está vinculado a este perfil de colunista.");
+  }
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client = supabase as any;
+  await Promise.all(orderedIds.map((id, index) => client.from("columnist_projects").update({ order: index }).eq("id", id)));
+  revalidatePath("/colunista/perfil");
+  revalidatePath("/equipe/perfil");
   revalidatePath("/[locale]/sobre/[slug]", "page");
   revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
 }

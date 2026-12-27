@@ -119,6 +119,7 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
   if (coverError) throw new Error(coverError);
   if (uploadedCoverUrl) coverImage = uploadedCoverUrl;
 
+  const isFeatured = formData.get("is_featured") === "true";
   const payload = {
     columnist_id: columnistId,
     title,
@@ -126,11 +127,18 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
     link_url: String(formData.get("link_url") ?? "").trim() || null,
     cover_image: coverImage,
     is_public: formData.get("is_public") !== "false",
+    is_featured: isFeatured,
   };
 
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
+  // Only one project can be featured per columnist — unset any other one
+  // first so checking this box always "moves" the featured slot instead of
+  // needing the UI to juggle unchecking the previous holder itself.
+  if (isFeatured) {
+    await client.from("columnist_projects").update({ is_featured: false }).eq("columnist_id", columnistId).neq("id", id ?? "");
+  }
   const { data, error } = id
     ? await client.from("columnist_projects").update(payload).eq("id", id).select("*").single()
     : await client.from("columnist_projects").insert(payload).select("*").single();
@@ -147,6 +155,16 @@ export async function deleteColumnistProject(id: string): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (supabase as any).from("columnist_projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  revalidatePath("/[locale]/sobre/[slug]", "page");
+  revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
+}
+
+export async function reorderColumnistProjects(columnistId: string, orderedIds: string[]): Promise<void> {
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client = supabase as any;
+  await Promise.all(orderedIds.map((id, index) => client.from("columnist_projects").update({ order: index }).eq("id", id)));
+  revalidatePath(`/admin/colunistas/${columnistId}`);
   revalidatePath("/[locale]/sobre/[slug]", "page");
   revalidatePath("/[locale]/conteudo/colunista/[slug]", "page");
 }

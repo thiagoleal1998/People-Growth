@@ -7,7 +7,7 @@ import { Field, Input, Textarea, Select, SubmitButton } from "@/components/admin
 import { ErrorBanner } from "@/components/admin/ErrorBanner";
 import { ImageCropper } from "@/components/admin/ImageCropper";
 import { parseMilestones } from "@/lib/founder-data";
-import { updateOwnColumnistProfile, upsertOwnColumnistProject, deleteOwnColumnistProject } from "./actions";
+import { updateOwnColumnistProfile, upsertOwnColumnistProject, deleteOwnColumnistProject, reorderOwnColumnistProjects } from "./actions";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 import { MfaSettingsCard } from "@/components/admin/MfaSettingsCard";
 import { ColumnistProjectsEditor } from "@/components/admin/ColumnistProjectsEditor";
@@ -106,6 +106,7 @@ export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoEr
               projects={projects ?? []}
               upsertAction={upsertOwnColumnistProject}
               deleteAction={deleteOwnColumnistProject}
+              reorderAction={reorderOwnColumnistProjects}
             />
           </div>
         ) : (

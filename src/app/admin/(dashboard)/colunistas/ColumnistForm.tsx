@@ -8,7 +8,7 @@ import { ErrorBanner } from "@/components/admin/ErrorBanner";
 import { ImageCropper } from "@/components/admin/ImageCropper";
 import { alertDialog } from "@/components/admin/dialog-store";
 import { ColumnistProjectsEditor } from "@/components/admin/ColumnistProjectsEditor";
-import { upsertColumnist, upsertColumnistProject, deleteColumnistProject } from "./actions";
+import { upsertColumnist, upsertColumnistProject, deleteColumnistProject, reorderColumnistProjects } from "./actions";
 import type { Columnist, ColumnistProject } from "@/types/database.types";
 
 const TAGLINE_MAX = 80;
@@ -167,6 +167,7 @@ export function ColumnistForm({ item, allColumnists, projects, instagramPostsTex
               projects={projects ?? []}
               upsertAction={upsertColumnistProject}
               deleteAction={deleteColumnistProject}
+              reorderAction={reorderColumnistProjects}
             />
           </div>
         ) : (

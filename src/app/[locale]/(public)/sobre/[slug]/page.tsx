@@ -352,9 +352,11 @@ export default async function FounderPage({
               {locale === "en" ? "Projects" : "Projetos"}
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))", gap: "1.5rem" }}>
-              {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} locale={locale} />
-              ))}
+              {[...projects]
+                .sort((a, b) => Number(b.is_featured) - Number(a.is_featured))
+                .map((project) => (
+                  <ProjectCard key={project.id} project={project} locale={locale} featured={project.is_featured} />
+                ))}
             </div>
           </div>
         </section>
