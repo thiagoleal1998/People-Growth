@@ -341,6 +341,8 @@ type ColumnistRow = {
   whatsapp_url: string | null;
   website_url: string | null;
   video_url: string | null;
+  whatsapp_share_message_pt: string | null;
+  whatsapp_share_message_en: string | null;
   status: "active" | "inactive";
   order: number;
   is_founder: boolean;
@@ -623,6 +625,7 @@ type ColumnistProjectRow = {
   title: string;
   description: string | null;
   link_url: string | null;
+  site_url: string | null;
   cover_image: string | null;
   is_public: boolean;
   is_featured: boolean;

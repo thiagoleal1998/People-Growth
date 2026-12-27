@@ -116,6 +116,7 @@ function ProjectRow({
   const [title, setTitle] = useState(project?.title ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
   const [linkUrl, setLinkUrl] = useState(project?.link_url ?? "");
+  const [siteUrl, setSiteUrl] = useState(project?.site_url ?? "");
   const [coverImage, setCoverImage] = useState(project?.cover_image ?? "");
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
@@ -211,6 +212,7 @@ function ProjectRow({
         formData.set("title", title);
         formData.set("description", description);
         formData.set("link_url", linkUrl);
+        formData.set("site_url", siteUrl);
         formData.set("cover_image", coverImage);
         if (coverFile) formData.set("cover_image_file", coverFile);
         formData.set("is_public", String(isPublic));
@@ -225,12 +227,15 @@ function ProjectRow({
 
   return (
     <div style={{ padding: "1.125rem", borderRadius: "0.75rem", border: "1px solid var(--admin-border)" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.875rem", marginBottom: "0.875rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "0.875rem", marginBottom: "0.875rem" }}>
         <Field label="Título">
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nome do projeto" />
         </Field>
-        <Field label="Link (opcional)">
+        <Field label="Link para ver o projeto (opcional)" hint="Ex: um case, PDF ou vídeo de apresentação.">
           <Input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://..." />
+        </Field>
+        <Field label="Site do projeto (opcional)" hint="O site/produto em si, se existir.">
+          <Input value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} placeholder="https://..." />
         </Field>
       </div>
       <Field label="Descrição curta" hint="Aparece abaixo do título na página pública.">
@@ -283,7 +288,7 @@ function ProjectRow({
           Pré-visualização
         </div>
         <div style={{ maxWidth: isFeatured ? "100%" : "320px" }}>
-          <ProjectCard project={{ title, description, cover_image: coverPreview ?? (coverImage ? (driveThumbnailUrl(coverImage) ?? coverImage) : coverImage), link_url: linkUrl }} featured={isFeatured} />
+          <ProjectCard project={{ title, description, cover_image: coverPreview ?? (coverImage ? (driveThumbnailUrl(coverImage) ?? coverImage) : coverImage), link_url: linkUrl, site_url: siteUrl }} featured={isFeatured} />
         </div>
       </div>
 

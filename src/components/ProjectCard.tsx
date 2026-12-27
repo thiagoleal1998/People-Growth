@@ -9,14 +9,18 @@ export function ProjectCard({
   locale = "pt",
   featured = false,
 }: {
-  project: { title: string; description?: string | null; cover_image?: string | null; link_url?: string | null };
+  project: { title: string; description?: string | null; cover_image?: string | null; link_url?: string | null; site_url?: string | null };
   locale?: string;
   // Spans the full grid row and gets a small badge — callers sort the
   // featured project first so it reads as a hero slot above the rest.
   featured?: boolean;
 }) {
-  const card = (
-    <div style={{ backgroundColor: "var(--site-bg)", borderRadius: "1rem", border: featured ? "1px solid #315E9C" : "1px solid var(--site-border)", overflow: "hidden", height: "100%", display: "flex", flexDirection: "column" }}>
+  // link_url and site_url can point to two different places (a case-study/
+  // demo page vs the project's own live site), so each gets its own CTA
+  // instead of the whole card being one big link — two destinations can't
+  // share a single click target.
+  return (
+    <div style={{ backgroundColor: "var(--site-bg)", borderRadius: "1rem", border: featured ? "1px solid #315E9C" : "1px solid var(--site-border)", overflow: "hidden", height: "100%", display: "flex", flexDirection: "column", minWidth: 0, gridColumn: featured ? "1 / -1" : undefined }}>
       {project.cover_image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={project.cover_image} alt={project.title} style={{ width: "100%", aspectRatio: featured ? "21/9" : "16/9", objectFit: "cover", display: "block" }} />
@@ -36,20 +40,21 @@ export function ProjectCard({
             dangerouslySetInnerHTML={{ __html: renderChatText(project.description, { lists: true }) }}
           />
         )}
-        {project.link_url && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", marginTop: "0.875rem", color: "#315E9C", fontWeight: 700, fontSize: "0.8125rem" }}>
-            {locale === "en" ? "View full project" : "Ver projeto completo"} <ChevronRight size={14} />
-          </span>
+        {(project.link_url || project.site_url) && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem", marginTop: "0.875rem" }}>
+            {project.link_url && (
+              <a href={project.link_url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", color: "#315E9C", fontWeight: 700, fontSize: "0.8125rem", textDecoration: "none" }}>
+                {locale === "en" ? "View full project" : "Ver projeto completo"} <ChevronRight size={14} />
+              </a>
+            )}
+            {project.site_url && (
+              <a href={project.site_url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", color: "#315E9C", fontWeight: 700, fontSize: "0.8125rem", textDecoration: "none" }}>
+                {locale === "en" ? "Visit project site" : "Acessar o site do projeto"} <ChevronRight size={14} />
+              </a>
+            )}
+          </div>
         )}
       </div>
     </div>
-  );
-
-  return project.link_url ? (
-    <a href={project.link_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", minWidth: 0, display: "block", gridColumn: featured ? "1 / -1" : undefined }}>
-      {card}
-    </a>
-  ) : (
-    <div style={{ minWidth: 0, gridColumn: featured ? "1 / -1" : undefined }}>{card}</div>
   );
 }

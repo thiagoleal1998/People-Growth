@@ -8,6 +8,7 @@ export const routing = defineRouting({
     "/sobre": { pt: "/sobre", en: "/about" },
     "/sobre/[slug]": { pt: "/sobre/[slug]", en: "/about/[slug]" },
     "/sobre/o-que-e-o-grupo-festina": { pt: "/sobre/o-que-e-o-grupo-festina", en: "/about/what-is-grupo-festina" },
+    "/cartao/[slug]": { pt: "/cartao/[slug]", en: "/card/[slug]" },
     "/curriculo": { pt: "/curriculo", en: "/resume" },
     "/portfolio": { pt: "/portfolio", en: "/portfolio" },
     "/portfolio/[slug]": { pt: "/portfolio/[slug]", en: "/portfolio/[slug]" },

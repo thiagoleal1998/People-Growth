@@ -57,6 +57,8 @@ export async function updateOwnColumnistProfile(formData: FormData) {
     whatsapp_url: String(formData.get("whatsapp_url") ?? "") || null,
     website_url: String(formData.get("website_url") ?? "") || null,
     video_url: String(formData.get("video_url") ?? "").trim() || null,
+    whatsapp_share_message_pt: String(formData.get("whatsapp_share_message_pt") ?? "").trim() || null,
+    whatsapp_share_message_en: String(formData.get("whatsapp_share_message_en") ?? "").trim() || null,
   };
 
   await client.from("columnists").update(payload).eq("id", profile.columnist_id);
@@ -105,6 +107,7 @@ export async function upsertOwnColumnistProject(id: string | null, columnistId: 
     title,
     description: String(formData.get("description") ?? "").trim() || null,
     link_url: String(formData.get("link_url") ?? "").trim() || null,
+    site_url: String(formData.get("site_url") ?? "").trim() || null,
     cover_image: coverImage,
     is_public: formData.get("is_public") !== "false",
     is_featured: isFeatured,

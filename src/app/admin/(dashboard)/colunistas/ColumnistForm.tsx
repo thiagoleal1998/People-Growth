@@ -306,6 +306,24 @@ export function ColumnistForm({ item, allColumnists, projects, instagramPostsTex
             <Field label="Publicações do Instagram" hint="Um link de post/reel público por linha, até 6. Aparecem incorporados na página pública do colunista.">
               <Textarea name="instagram_posts" rows={4} defaultValue={instagramPostsText ?? ""} placeholder={"https://www.instagram.com/p/...\nhttps://www.instagram.com/reel/..."} />
             </Field>
+            <FieldGrid>
+              <Field label="Mensagem ao compartilhar o cartão (PT)" hint='Usada no botão "Compartilhar no WhatsApp" do cartão de visita digital (/cartao/{slug}). Em branco, usa uma mensagem padrão. O link do cartão é adicionado automaticamente no final.'>
+                <Textarea name="whatsapp_share_message_pt" rows={2} defaultValue={item?.whatsapp_share_message_pt ?? ""} placeholder={`Conheça o trabalho de ${item?.name ?? "..."} no Grupo Festina:`} />
+              </Field>
+              <Field label="Mensagem ao compartilhar o cartão (EN)">
+                <Textarea name="whatsapp_share_message_en" rows={2} defaultValue={item?.whatsapp_share_message_en ?? ""} />
+              </Field>
+            </FieldGrid>
+            {item?.slug && (
+              <a
+                href={`/pt/cartao/${item.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "#315E9C", fontWeight: 700, fontSize: "0.8125rem", textDecoration: "none" }}
+              >
+                Ver cartão de visita digital →
+              </a>
+            )}
           </div>
 
           <div style={{ display: active === "config" ? "block" : "none" }}>

@@ -215,6 +215,12 @@ export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoEr
         <Field label="Publicações do Instagram" hint="Um link de post/reel público por linha, até 6. Aparecem incorporados na sua página pública.">
           <Textarea name="instagram_posts" rows={4} defaultValue={instagramPostsText ?? ""} placeholder={"https://www.instagram.com/p/...\nhttps://www.instagram.com/reel/..."} />
         </Field>
+        <Field label="Mensagem ao compartilhar seu cartão (PT)" hint='Usada no botão "Compartilhar no WhatsApp" do seu cartão de visita digital. Em branco, usa uma mensagem padrão. O link do cartão é adicionado automaticamente no final.'>
+          <Textarea name="whatsapp_share_message_pt" rows={2} defaultValue={columnist?.whatsapp_share_message_pt ?? ""} placeholder="Conheça meu trabalho no Grupo Festina:" />
+        </Field>
+        <Field label="Mensagem ao compartilhar seu cartão (EN)">
+          <Textarea name="whatsapp_share_message_en" rows={2} defaultValue={columnist?.whatsapp_share_message_en ?? ""} />
+        </Field>
         </div>
 
         <SubmitButton>Salvar alterações</SubmitButton>
@@ -222,6 +228,24 @@ export function MeuPerfilForm({ columnist, projects, instagramPostsText, photoEr
       </div>
 
       <div style={{ position: "sticky", top: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
+        {columnist?.slug && (
+          <div style={{ backgroundColor: "#f8fafc", borderRadius: "1rem", border: "1px solid #eef1f4", padding: "1.25rem" }}>
+            <p style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.625rem" }}>
+              Cartão de visita digital
+            </p>
+            <p style={{ color: "#475569", fontSize: "0.75rem", lineHeight: 1.4, marginBottom: "0.75rem" }}>
+              Uma página só com seus contatos e links para artigos/portfólio — ótima para compartilhar.
+            </p>
+            <a
+              href={`/pt/cartao/${columnist.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "#315E9C", fontWeight: 700, fontSize: "0.8125rem", textDecoration: "none" }}
+            >
+              Ver meu cartão →
+            </a>
+          </div>
+        )}
         <div style={{ backgroundColor: "#f8fafc", borderRadius: "1rem", border: "1px solid #eef1f4", padding: "1.25rem" }}>
           <p style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.875rem" }}>
             Prévia — tira de colunistas (home)
