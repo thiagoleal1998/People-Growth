@@ -8,12 +8,13 @@ import { FormatTag } from "@/components/FormatTag";
 import { PeopleGrowthBadge } from "@/components/PeopleGrowthBadge";
 import { PontoDeReplicaBadge } from "@/components/PontoDeReplicaBadge";
 import { ZoomableAvatar } from "@/components/ZoomableAvatar";
+import { ProjectCard } from "@/components/ProjectCard";
 import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
 import { aboutColumnistLabel, isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
-import type { Article, Columnist, Category } from "@/types/database.types";
+import type { Article, Columnist, Category, ColumnistProject } from "@/types/database.types";
 
 export const revalidate = 300;
 
@@ -25,15 +26,17 @@ async function getColumnistData(slug: string) {
   const { data: columnist } = await client.from("columnists").select("*").eq("slug", slug).eq("status", "active").single();
   if (!columnist || !isColumnistPubliclyVisible(columnist)) return null;
 
-  const [{ data: articlesData }, { data: categoriesData }] = await Promise.all([
+  const [{ data: articlesData }, { data: categoriesData }, { data: projectsData }] = await Promise.all([
     client.from("articles").select("*").eq("columnist_id", columnist.id).eq("status", "published").order("published_at", { ascending: false }),
     client.from("categories").select("*"),
+    client.from("columnist_projects").select("*").eq("columnist_id", columnist.id).order("order"),
   ]);
 
   return {
     columnist: columnist as Columnist,
     articles: (articlesData ?? []) as Article[],
     categories: (categoriesData ?? []) as Category[],
+    projects: (projectsData ?? []) as ColumnistProject[],
   };
 }
 
@@ -97,15 +100,16 @@ export default async function ColumnistPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; locale: string }>;
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; tab?: string }>;
 }) {
   const { slug, locale } = await params;
-  const { from } = await searchParams;
+  const { from, tab } = await searchParams;
   const result = await getColumnistData(slug);
 
   if (!result) notFound();
 
-  const { columnist, articles, categories } = result;
+  const { columnist, articles, categories, projects } = result;
+  const activeTab = tab === "projetos" && projects.length > 0 ? "projetos" : "artigos";
   const categoryById = new Map(categories.map((c) => [c.id, c]));
   const tNav = await getTranslations({ locale, namespace: "nav" });
   // Reached both from general content links (byline on an article, the home
@@ -199,7 +203,42 @@ export default async function ColumnistPage({
 
       <section className="section-padding" style={{ backgroundColor: "var(--site-surface-alt)" }}>
         <div className="container-xl" style={{ maxWidth: "1100px" }}>
-          {articles.length === 0 ? (
+          {projects.length > 0 && (
+            <div style={{ display: "flex", gap: "0.5rem", marginBottom: "2rem" }}>
+              {(
+                [
+                  { id: "artigos", label: locale === "en" ? "Articles" : "Artigos" },
+                  { id: "projetos", label: locale === "en" ? "Projects" : "Projetos" },
+                ] as const
+              ).map((t) => (
+                <a
+                  key={t.id}
+                  href={`?tab=${t.id}`}
+                  aria-current={t.id === activeTab ? "page" : undefined}
+                  style={{
+                    padding: "0.5rem 1.125rem",
+                    borderRadius: "9999px",
+                    backgroundColor: t.id === activeTab ? "#315E9C" : "transparent",
+                    color: t.id === activeTab ? "white" : "var(--site-text-secondary)",
+                    border: `1px solid ${t.id === activeTab ? "#315E9C" : "var(--site-border-strong)"}`,
+                    fontWeight: 700,
+                    fontSize: "0.8125rem",
+                    textDecoration: "none",
+                  }}
+                >
+                  {t.label}
+                </a>
+              ))}
+            </div>
+          )}
+
+          {activeTab === "projetos" ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))", gap: "1.5rem" }}>
+              {projects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          ) : articles.length === 0 ? (
             <div style={{ textAlign: "center", padding: "3rem 1rem", color: "var(--site-faint)" }}>
               {locale === "en" ? `${columnist.name} hasn't published any articles yet.` : `${columnist.name} ainda não publicou nenhum artigo.`}
             </div>

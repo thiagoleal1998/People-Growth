@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { CategoryNav } from "@/components/layout/CategoryNav";
+import { CategoryNavVisibilityProvider, CategoryNavSlot } from "@/components/layout/CategoryNavVisibility";
 import { UtilityBar } from "@/components/layout/UtilityBar";
 import { SocialSidebar } from "@/components/layout/SocialSidebar";
 import { WhatsAppChannelFloatingButton } from "@/components/WhatsAppChannelCTA";
@@ -48,8 +49,12 @@ export default async function PublicLayout({
       <UtilityBar cityName={weatherCity} lat={weatherLat} lon={weatherLon} />
       <Navbar logoUrl={logoUrl} mediaEnabled={mediaEnabled} portfolioEnabled={portfolioEnabled} coursesEnabled={coursesEnabled} institucionalEnabled={institucionalEnabled} />
       <main className="public-main" style={{ paddingTop: "6.43rem" }}>
-        <CategoryNav />
-        {children}
+        <CategoryNavVisibilityProvider>
+          <CategoryNavSlot>
+            <CategoryNav />
+          </CategoryNavSlot>
+          {children}
+        </CategoryNavVisibilityProvider>
       </main>
       <Footer
         logoUrl={logoUrl}

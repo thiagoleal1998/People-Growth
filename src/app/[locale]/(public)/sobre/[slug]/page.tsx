@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { ZoomableAvatar } from "@/components/ZoomableAvatar";
 import { InstagramEmbedGrid } from "@/components/InstagramEmbedGrid";
 import { ProjectCard } from "@/components/ProjectCard";
+import { HideCategoryNav } from "@/components/layout/CategoryNavVisibility";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
 import type { Columnist, ColumnistProject } from "@/types/database.types";
@@ -124,6 +125,7 @@ export default async function FounderPage({
 
   return (
     <>
+      <HideCategoryNav />
       <section
         style={{
           background: "linear-gradient(135deg, #0d1b2a 0%, #1a1f3e 100%)",
