@@ -35,6 +35,12 @@ function cardUrl(locale: string, slug: string): string {
   return `${baseUrl}${path}`;
 }
 
+function portfolioUrl(locale: string, slug: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
+  const path = locale === "en" ? `/en/content/columnist/${slug}?tab=projetos` : `/pt/conteudo/colunista/${slug}?tab=projetos`;
+  return `${baseUrl}${path}`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -79,8 +85,16 @@ export default async function BusinessCardPage({ params }: { params: Promise<{ s
   const url = cardUrl(locale, columnist.slug);
   const defaultShareMessage =
     locale === "en" ? `Check out ${columnist.name}'s work at Grupo Festina:` : `Conheça o trabalho de ${columnist.name} no Grupo Festina:`;
-  const shareMessage = pickLocale(locale, columnist.whatsapp_share_message_pt, columnist.whatsapp_share_message_en) || defaultShareMessage;
+  const customShareMessage = pickLocale(locale, columnist.whatsapp_share_message_pt, columnist.whatsapp_share_message_en);
+  const shareMessage = customShareMessage || defaultShareMessage;
   const shareHref = `https://wa.me/?text=${encodeURIComponent(`${shareMessage} ${url}`)}`;
+
+  // Same custom message as the card share (if the columnist set one) — just
+  // pointed at the portfolio tab instead of the card itself, for sharing
+  // only the projects rather than the whole profile.
+  const portfolioDefaultMessage =
+    locale === "en" ? `Check out ${columnist.name}'s portfolio at Grupo Festina:` : `Confira o portfólio de ${columnist.name} no Grupo Festina:`;
+  const portfolioShareHref = `https://wa.me/?text=${encodeURIComponent(`${customShareMessage || portfolioDefaultMessage} ${portfolioUrl(locale, columnist.slug)}`)}`;
 
   const contactLinks: { href: string; label: string; icon: ReactNode }[] = [];
   if (columnist.whatsapp_url) contactLinks.push({ href: columnist.whatsapp_url, label: "WhatsApp", icon: <WhatsAppIcon size={18} /> });
@@ -149,14 +163,26 @@ export default async function BusinessCardPage({ params }: { params: Promise<{ s
             </Link>
           </div>
 
-          <a
-            href={shareHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.625rem", padding: "0.875rem", borderRadius: "0.75rem", backgroundColor: "#25D366", color: "white", textDecoration: "none", fontWeight: 700, fontSize: "0.9375rem" }}
-          >
-            <Share2 size={18} /> {locale === "en" ? "Share on WhatsApp" : "Compartilhar no WhatsApp"}
-          </a>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
+            <a
+              href={shareHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.625rem", padding: "0.875rem", borderRadius: "0.75rem", backgroundColor: "#25D366", color: "white", textDecoration: "none", fontWeight: 700, fontSize: "0.9375rem" }}
+            >
+              <Share2 size={18} /> {locale === "en" ? "Share card on WhatsApp" : "Compartilhar cartão no WhatsApp"}
+            </a>
+            {projectCount > 0 && (
+              <a
+                href={portfolioShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.625rem", padding: "0.875rem", borderRadius: "0.75rem", border: "1px solid #25D366", color: "#1b9e4b", textDecoration: "none", fontWeight: 700, fontSize: "0.9375rem" }}
+              >
+                <Share2 size={18} /> {locale === "en" ? "Share portfolio on WhatsApp" : "Compartilhar portfólio no WhatsApp"}
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </section>
