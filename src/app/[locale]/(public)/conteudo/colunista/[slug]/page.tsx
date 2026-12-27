@@ -235,7 +235,7 @@ export default async function ColumnistPage({
           )}
 
           {activeTab === "projetos" ? (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))", gap: "1.5rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))", gap: "1.5rem" }}>
               {[...projects]
                 .sort((a, b) => Number(b.is_featured) - Number(a.is_featured))
                 .map((project) => (

@@ -351,7 +351,7 @@ export default async function FounderPage({
             <h2 style={{ fontSize: "1.125rem", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>
               {locale === "en" ? "Projects" : "Projetos"}
             </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))", gap: "1.5rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))", gap: "1.5rem" }}>
               {[...projects]
                 .sort((a, b) => Number(b.is_featured) - Number(a.is_featured))
                 .map((project) => (
