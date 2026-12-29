@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.68.1**.
+Versão de `src/lib/version.ts` ao final: **3.68.2**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -87,3 +87,24 @@ Versão de `src/lib/version.ts` ao final: **3.68.1**.
   LGPD. Por decisão explícita, só o texto foi corrigido nesta rodada (ver
   `ROADMAP_MELHORIAS.md` para a opção de consent-gating de verdade, se
   decidido no futuro).
+
+## Acessibilidade — varredura de elementos ícone-only (sem código alterado)
+
+Agente dedicado varreu todo o site público (`(public)/`, `cartao/[slug]`,
+`components/`) procurando botões/links cujo único conteúdo é um ícone sem
+`aria-label`/`title`/texto visível. **Nenhum problema encontrado** — já
+havia boa cobertura antes desta auditoria. Sem diff, sem commit.
+
+## `a08e833` — Bloqueia upload de markup em anexos, robots.txt sem painéis internos e noindex em preview de tarefa (3.68.1 → 3.68.2)
+
+- **`src/lib/supabase/storage.ts`**: `uploadPublicFile()` (anexos de
+  cards de tarefas) passa a rejeitar `text/html`, `application/xhtml+xml`,
+  `image/svg+xml`, `text/xml`, `application/xml` — tipos que, se abertos
+  direto pela URL pública do Storage, executam script na origem do site.
+- **`src/app/robots.ts`**: adiciona `/colunista/` e `/equipe/` ao
+  `disallow` (painéis internos logados, sem conteúdo público).
+  `/tarefas/` ficou de fora de propósito.
+- **`src/app/tarefas/[id]/page.tsx`**: ganha `robots: { index: false,
+  follow: false }` — a página de preview de tarefa (usada por bots de
+  link-preview tipo WhatsApp/Slack) continua acessível para esses bots,
+  mas não deve aparecer no Google.

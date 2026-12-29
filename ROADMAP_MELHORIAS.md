@@ -48,9 +48,12 @@ ponto de bloquear o que já foi corrigido.
   `/servicos/[slug]`).
 - **CRO/growth**: nenhuma análise de funil, CTAs ou pontos de conversão
   foi feita.
-- **Acessibilidade (WCAG 2.2 AA)**: não auditado nesta rodada — nem
-  contraste de cores, nem navegação por teclado, nem `aria-label` em
-  botões só-ícone, nem ordem de foco.
+- **Acessibilidade (WCAG 2.2 AA)**: auditados os elementos ícone-only
+  (botões/links cujo único conteúdo é um ícone, sem texto) em todo o site
+  público (`(public)/`, `cartao/[slug]`, `components/`) — **nenhum
+  problema encontrado**: todos já tinham `aria-label`/`title`/texto
+  visível. Ainda não auditado: contraste de cores, navegação/ordem de foco
+  por teclado, rótulos de formulário, hierarquia de headings.
 - **LGPD/privacidade**: confirmado — GA4, Meta Pixel e LinkedIn Insight
   carregam em `src/app/[locale]/layout.tsx` assim que configurados em
   `site_config`, sem nenhuma checagem de consentimento. O banner e a
@@ -68,11 +71,21 @@ ponto de bloquear o que já foi corrigido.
 
 ## Itens de segurança de risco mais baixo, para revisão futura
 
-- **`uploadPublicFile`** (anexos genéricos de chamados internos) continua
-  confiando no `Content-Type` declarado pelo navegador, sem sniff de
-  bytes — risco mais baixo que o SVG/GIF corrigido nesta rodada porque
-  esses arquivos não são servidos como HTML/SVG executável, mas vale
-  revisão se o tipo de anexo aceito for ampliado no futuro.
+- **`uploadPublicFile`** (anexos genéricos de cards de tarefas, só para
+  usuários já logados): **corrigido parcialmente** — passou a rejeitar
+  `text/html`, `application/xhtml+xml`, `image/svg+xml`, `text/xml` e
+  `application/xml` (tipos que executam script se abertos direto pela URL
+  pública do Storage), em vez de só aceitar qualquer `Content-Type`
+  declarado pelo navegador. Continua sem sniff de bytes reais para os
+  tipos permitidos (PDF, docx, etc.) — risco residual mais baixo porque
+  esse endpoint já exige login (admin/equipe) e esses tipos não executam
+  script ao abrir direto.
+- **`robots.ts`**: só bloqueava `/admin/` e `/api/` — adicionados
+  `/colunista/` e `/equipe/` (painéis internos logados, sem conteúdo
+  público). `/tarefas/` ficou de fora de propósito (serve um preview real
+  para quem não está logado, usado por bots de link-preview), mas a
+  página `/tarefas/[id]` ganhou `robots: { index: false, follow: false }`
+  para não ser indexada mesmo assim.
 
 ## Pós-deploy (uma vez só, depois que tudo acima for publicado)
 
