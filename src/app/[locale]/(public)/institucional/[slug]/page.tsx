@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
 import { InstitutionalPostView } from "@/components/InstitutionalPostView";
+import { institucionalPath } from "@/lib/institucional-url";
 import type { Columnist, InstitutionalPost } from "@/types/database.types";
+
+const seoSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
 
 export const revalidate = 300;
 
@@ -25,9 +28,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug, locale } = await params;
   const post = await getPost(slug);
   if (!post) return { title: "Não encontrado" };
+  const ptUrl = `${seoSiteUrl}${institucionalPath(post, "pt")}`;
+  const enUrl = `${seoSiteUrl}${institucionalPath(post, "en")}`;
   return {
     title: `${pickLocale(locale, post.title_pt, post.title_en)} | Grupo Festina`,
     description: pickLocale(locale, post.excerpt_pt, post.excerpt_en) ?? undefined,
+    alternates: {
+      canonical: locale === "en" ? enUrl : ptUrl,
+      languages: { pt: ptUrl, en: enUrl, "x-default": ptUrl },
+    },
   };
 }
 

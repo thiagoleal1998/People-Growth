@@ -3,6 +3,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Testimonial } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -10,7 +11,7 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "testimonials" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/depoimentos", locale === "en" ? "en" : "pt") };
 }
 
 export default async function DepoimentosPage() {

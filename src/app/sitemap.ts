@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { articlePath } from "@/lib/article-url";
 import { institucionalPath } from "@/lib/institucional-url";
 import { routing } from "@/i18n/routing";
+import { localizedUrl } from "@/lib/seo-url";
 import { isColumnistPubliclyVisible } from "@/lib/founder-data";
 import type { Article, Columnist, InstitutionalPost } from "@/types/database.types";
 
@@ -31,20 +32,6 @@ const routes: { key: keyof typeof routing.pathnames; priority: number }[] = [
   { key: "/depoimentos", priority: 0.7 },
   { key: "/contato", priority: 0.8 },
 ];
-
-function resolvePath(key: keyof typeof routing.pathnames, locale: "pt" | "en", params: Record<string, string> = {}): string {
-  const entry = routing.pathnames[key];
-  let path: string = typeof entry === "string" ? entry : entry[locale];
-  for (const [name, value] of Object.entries(params)) {
-    path = path.replace(`[${name}]`, value);
-  }
-  return path;
-}
-
-function localizedUrl(key: keyof typeof routing.pathnames, locale: "pt" | "en", params?: Record<string, string>): string {
-  const path = resolvePath(key, locale, params);
-  return path === "/" ? `${baseUrl}/${locale}` : `${baseUrl}/${locale}${path}`;
-}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locales: ("pt" | "en")[] = ["pt", "en"];

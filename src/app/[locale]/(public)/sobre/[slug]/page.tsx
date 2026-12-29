@@ -13,6 +13,7 @@ import type { Columnist, ColumnistProject } from "@/types/database.types";
 import { parseMilestones, bioParagraphs, isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
 import { toVideoEmbedUrl, isInstagramUrl } from "@/lib/columnist-video";
+import { hreflangAlternates } from "@/lib/seo-url";
 
 export const revalidate = 300;
 
@@ -76,6 +77,7 @@ export async function generateMetadata({
   return {
     title: columnist.name,
     description,
+    alternates: hreflangAlternates("/sobre/[slug]", locale === "en" ? "en" : "pt", { slug }),
     openGraph: {
       type: "profile",
       title: ogTitle,

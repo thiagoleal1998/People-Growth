@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Bot, Zap, Brain, Cpu } from "lucide-react";
+import { hreflangAlternates } from "@/lib/seo-url";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "aiLab" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/laboratorio-ia", locale === "en" ? "en" : "pt") };
 }
 
 const projects = [

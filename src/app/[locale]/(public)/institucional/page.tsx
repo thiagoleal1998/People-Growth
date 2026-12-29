@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { institucionalHref } from "@/lib/institucional-url";
 import { pickLocale } from "@/lib/locale-content";
 import { joinColumnistNames } from "@/lib/founder-data";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Columnist, InstitutionalPost } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       locale === "en"
         ? "Official statements, letters to our readers and positions from Grupo Festina's leadership."
         : "Comunicados oficiais, cartas ao leitor e posicionamentos da liderança do Grupo Festina.",
+    alternates: hreflangAlternates("/institucional", locale === "en" ? "en" : "pt"),
   };
 }
 

@@ -10,6 +10,7 @@ import { pickLocale } from "@/lib/locale-content";
 import type { Columnist } from "@/types/database.types";
 import { isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
+import { localizedUrl } from "@/lib/seo-url";
 
 export const revalidate = 300;
 
@@ -54,10 +55,22 @@ export async function generateMetadata({
   const description = pickLocale(locale, columnist.role_pt, columnist.role_en) ?? undefined;
   const title = locale === "en" ? `${columnist.name} — Digital business card` : `${columnist.name} — Cartão de visita digital`;
   const ogImage = ogImageUrl(columnist.photo_url, { fit: "contain", bg: "0d1b2a" });
+  // Canonical points at the full profile page (/sobre/[slug]), not at this
+  // page itself — this is a lightweight share link whose content is a
+  // subset of the real profile, so pointing search engines there avoids
+  // this card competing with it as duplicate content while still letting
+  // the share link exist and work on its own.
+  const profileUrl = localizedUrl("/sobre/[slug]", locale === "en" ? "en" : "pt", { slug });
+  const profileUrlPt = localizedUrl("/sobre/[slug]", "pt", { slug });
+  const profileUrlEn = localizedUrl("/sobre/[slug]", "en", { slug });
 
   return {
     title,
     description,
+    alternates: {
+      canonical: profileUrl,
+      languages: { pt: profileUrlPt, en: profileUrlEn, "x-default": profileUrlPt },
+    },
     openGraph: {
       type: "profile",
       title,

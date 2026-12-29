@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Service } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -32,6 +33,7 @@ export async function generateMetadata({
   return {
     title: pickLocale(locale, service.title_pt, service.title_en),
     description: pickLocale(locale, service.description_pt, service.description_en),
+    alternates: hreflangAlternates("/servicos/[slug]", locale === "en" ? "en" : "pt", { slug }),
   };
 }
 

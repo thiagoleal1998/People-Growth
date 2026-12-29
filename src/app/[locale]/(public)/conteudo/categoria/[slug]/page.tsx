@@ -9,6 +9,7 @@ import { PontoDeReplicaBadge } from "@/components/PontoDeReplicaBadge";
 import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Article, Columnist, Category } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -58,6 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!result) return { title: "Categoria não encontrada" };
   return {
     title: `${pickLocale(locale, result.category.name_pt, result.category.name_en)} — ${locale === "en" ? "Content" : "Conteúdo"}`,
+    alternates: hreflangAlternates("/conteudo/categoria/[slug]", locale === "en" ? "en" : "pt", { slug }),
   };
 }
 

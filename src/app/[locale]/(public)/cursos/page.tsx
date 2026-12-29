@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Course } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -14,7 +15,7 @@ const palette = ["#315E9C", "#C89A4A", "#FFB703"];
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "courses" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/cursos", locale === "en" ? "en" : "pt") };
 }
 
 export default async function CursosPage() {

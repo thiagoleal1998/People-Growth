@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
 import { PONTO_DE_REPLICA_LOGO_URL } from "@/lib/brand-logos";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Article, Columnist, Category } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -63,6 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       locale === "en"
         ? "Politics, economy and society — the Ponto de Réplica brand inside the Festina group."
         : "Política, economia e sociedade — a marca Ponto de Réplica dentro do grupo Festina.",
+    alternates: hreflangAlternates("/ponto-de-replica", locale === "en" ? "en" : "pt"),
   };
 }
 

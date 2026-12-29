@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Mic, Video, BookOpen, Calendar, Headphones, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { MediaItem } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -17,7 +18,7 @@ const typeMeta: Record<MediaItem["type"], { icon: LucideIcon; color: string }> =
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "media" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/na-midia", locale === "en" ? "en" : "pt") };
 }
 
 export default async function NaMidiaPage() {

@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Reveal } from "@/components/Reveal";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { PortfolioCase } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -21,7 +22,7 @@ const categoryColor: Record<PortfolioCase["category"], string> = {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "portfolio" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/portfolio", locale === "en" ? "en" : "pt") };
 }
 
 export default async function PortfolioPage() {

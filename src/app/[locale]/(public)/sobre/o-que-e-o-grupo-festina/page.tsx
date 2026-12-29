@@ -8,6 +8,7 @@ import { pickLocale } from "@/lib/locale-content";
 import { InstitutionalToc } from "@/components/InstitutionalToc";
 import { INSTITUTIONAL_DEFAULTS } from "@/lib/institutional-defaults";
 import { HideSideRails } from "@/components/HideSideRails";
+import { hreflangAlternates } from "@/lib/seo-url";
 
 export const revalidate = 300;
 
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: locale === "en" ? DEFAULT_TITLE_EN : DEFAULT_TITLE_PT,
     description: locale === "en" ? "What Grupo Festina is, the brands inside it, and the story of the first one, People & Growth." : "O que é o Grupo Festina, as marcas dentro dele, e a história da primeira delas, a People & Growth.",
+    alternates: hreflangAlternates("/sobre/o-que-e-o-grupo-festina", locale === "en" ? "en" : "pt"),
   };
 }
 

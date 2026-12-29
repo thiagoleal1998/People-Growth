@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LeadershipAssessmentTool } from "@/components/LeadershipAssessmentTool";
 import { ResourcesSubNav } from "@/components/ResourcesSubNav";
+import { hreflangAlternates } from "@/lib/seo-url";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "leadershipTool" });
-  return { title: t("heroTitle"), description: t("heroSubtitle") };
+  return { title: t("heroTitle"), description: t("heroSubtitle"), alternates: hreflangAlternates("/recursos/diagnostico-lideranca", locale === "en" ? "en" : "pt") };
 }
 
 export default async function DiagnosticoLiderancaPage() {

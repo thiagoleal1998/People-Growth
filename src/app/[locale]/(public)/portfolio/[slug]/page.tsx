@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { PortfolioCase } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -31,7 +32,11 @@ async function getCase(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
   const c = await getCase(slug);
-  return { title: c ? pickLocale(locale, c.title_pt, c.title_en) : "Case não encontrado" };
+  if (!c) return { title: "Case não encontrado" };
+  return {
+    title: pickLocale(locale, c.title_pt, c.title_en),
+    alternates: hreflangAlternates("/portfolio/[slug]", locale === "en" ? "en" : "pt", { slug }),
+  };
 }
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string; locale: string }> }) {

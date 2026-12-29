@@ -141,10 +141,17 @@ export async function generateMetadata({
   const ogImage = ogImageUrl(coverSrc);
   const images = ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined;
   const url = articlePath(result.article, result.article.categories?.slug, locale === "en" ? "en" : "pt");
+  const metaSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
+  const ptCanonical = `${metaSiteUrl}${articlePath(result.article, result.article.categories?.slug, "pt")}`;
+  const enCanonical = `${metaSiteUrl}${articlePath(result.article, result.article.categories?.slug, "en")}`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: locale === "en" ? enCanonical : ptCanonical,
+      languages: { pt: ptCanonical, en: enCanonical, "x-default": ptCanonical },
+    },
     openGraph: {
       type: "article",
       title: ogTitle,

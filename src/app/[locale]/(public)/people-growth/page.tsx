@@ -7,6 +7,7 @@ import { PEOPLE_GROWTH_LOGO_URL } from "@/lib/brand-logos";
 import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Article, Columnist, Category } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -63,6 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       locale === "en"
         ? "Leadership, personal development and our consulting practice — the People & Growth brand inside the Festina group."
         : "Liderança, desenvolvimento pessoal e nossa consultoria — a marca People & Growth dentro do grupo Festina.",
+    alternates: hreflangAlternates("/people-growth", locale === "en" ? "en" : "pt"),
   };
 }
 

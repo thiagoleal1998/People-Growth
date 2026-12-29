@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getFaqEntriesFromConfig } from "@/lib/faq";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { hreflangAlternates } from "@/lib/seo-url";
 
 export const revalidate = 300;
 
@@ -17,7 +18,7 @@ async function getFaqEntries(locale: string) {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "faq" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/faq", locale === "en" ? "en" : "pt") };
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {

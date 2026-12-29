@@ -6,6 +6,7 @@ import { ResourceDownloadButton } from "@/components/ResourceDownloadButton";
 import { ResourcesSubNav } from "@/components/ResourcesSubNav";
 import { Link } from "@/i18n/navigation";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Resource } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -22,7 +23,7 @@ const typeMeta: Record<Resource["type"], { labelKey: string; icon: LucideIcon; c
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "resources" });
-  return { title: t("title"), description: t("subtitle") };
+  return { title: t("title"), description: t("subtitle"), alternates: hreflangAlternates("/recursos", locale === "en" ? "en" : "pt") };
 }
 
 export default async function RecursosPage() {

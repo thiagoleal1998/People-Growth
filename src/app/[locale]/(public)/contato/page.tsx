@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ContactForm } from "@/components/ContactForm";
+import { hreflangAlternates } from "@/lib/seo-url";
 
 export async function generateMetadata({
   params,
@@ -12,6 +13,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("subtitle"),
+    alternates: hreflangAlternates("/contato", locale === "en" ? "en" : "pt"),
   };
 }
 

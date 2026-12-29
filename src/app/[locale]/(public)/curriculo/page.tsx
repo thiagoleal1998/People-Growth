@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Download, GraduationCap, Briefcase, Award, BookOpen, Mic, Users } from "lucide-react";
+import { hreflangAlternates } from "@/lib/seo-url";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -13,6 +14,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: "Formação acadêmica, certificações, experiências profissionais e conquistas de Thiago Leal.",
+    alternates: hreflangAlternates("/curriculo", locale === "en" ? "en" : "pt"),
   };
 }
 

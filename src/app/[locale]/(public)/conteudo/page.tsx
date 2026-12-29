@@ -6,6 +6,7 @@ import { ColumnistCarousel } from "@/components/ColumnistCarousel";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
 import { isColumnistPubliclyVisible } from "@/lib/founder-data";
+import { hreflangAlternates } from "@/lib/seo-url";
 import { ArticlesExplorer } from "./ArticlesExplorer";
 import type { Article, Category, Tag, Columnist } from "@/types/database.types";
 
@@ -33,6 +34,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("subtitle"),
+    alternates: hreflangAlternates("/conteudo", locale === "en" ? "en" : "pt"),
   };
 }
 

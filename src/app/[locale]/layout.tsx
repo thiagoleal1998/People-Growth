@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getFaqEntriesFromConfig } from "@/lib/faq";
 import { jsonLdString } from "@/lib/json-ld";
 import { ogImageUrl } from "@/lib/og-image";
+import { hreflangAlternates } from "@/lib/seo-url";
 import "../globals.css";
 
 type SiteConfigRow = { key: string; value: string | null };
@@ -59,6 +60,11 @@ export async function generateMetadata({
     metadataBase: new URL(
       process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br"
     ),
+    // The default/fallback alternates for any page that doesn't set its own
+    // (in practice, just the homepage itself) — every other page under
+    // (public)/ sets its own via hreflangAlternates(), which fully
+    // overrides this rather than merging with it.
+    alternates: hreflangAlternates("/", locale === "en" ? "en" : "pt"),
     // No manual `icons` entry here: src/app/icon.ts auto-generates the
     // <link rel="icon"> tag, proxied through our own domain.
     openGraph: {

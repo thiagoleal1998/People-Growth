@@ -8,6 +8,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { Reveal } from "@/components/Reveal";
 import { pickLocale } from "@/lib/locale-content";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Service } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -28,6 +29,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("subtitle"),
+    alternates: hreflangAlternates("/servicos", locale === "en" ? "en" : "pt"),
   };
 }
 

@@ -9,6 +9,7 @@ import { pickLocale } from "@/lib/locale-content";
 import { INSTITUTIONAL_DEFAULTS } from "@/lib/institutional-defaults";
 import { extractPhilosophyLevels } from "@/lib/philosophy-levels";
 import { isColumnistPubliclyVisible } from "@/lib/founder-data";
+import { hreflangAlternates } from "@/lib/seo-url";
 import { FounderCard } from "./FounderCard";
 
 export async function generateMetadata({
@@ -21,6 +22,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("subtitle"),
+    alternates: hreflangAlternates("/sobre", locale === "en" ? "en" : "pt"),
   };
 }
 

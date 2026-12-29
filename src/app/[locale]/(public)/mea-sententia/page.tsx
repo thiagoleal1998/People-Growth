@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
 import { MEA_SENTENTIA_LOGO_URL } from "@/lib/brand-logos";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Article, Columnist, Category } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -40,6 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       locale === "en"
         ? "Opinion column — perspectives on business, society and the issues shaping the current moment. The Mea Sententia brand inside the Festina group."
         : "Coluna de opinião — perspectivas sobre negócios, sociedade e os temas que moldam o momento atual. A marca Mea Sententia dentro do grupo Festina.",
+    alternates: hreflangAlternates("/mea-sententia", locale === "en" ? "en" : "pt"),
   };
 }
 

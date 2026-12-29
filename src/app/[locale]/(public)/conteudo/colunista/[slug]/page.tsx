@@ -15,6 +15,7 @@ import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
 import { aboutColumnistLabel, isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
+import { hreflangAlternates } from "@/lib/seo-url";
 import type { Article, Columnist, Category, ColumnistProject } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -79,6 +80,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: hreflangAlternates("/conteudo/colunista/[slug]", locale === "en" ? "en" : "pt", { slug }),
     openGraph: {
       type: "profile",
       title: ogTitle,
