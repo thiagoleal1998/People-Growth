@@ -40,20 +40,28 @@ ponto de bloquear o que já foi corrigido.
   colunista têm sinais suficientes de expertise/autoridade
   (credenciais, `sameAs` para perfis profissionais, etc.) para o que o
   Google espera de conteúdo informativo/opinativo.
-- **Dados estruturados adicionais**: `Person`/`ProfilePage` nos perfis de
-  colunista (`/sobre/[slug]`, `/conteudo/colunista/[slug]`) e
-  `BreadcrumbList` nas páginas de categoria/artigo não foram auditados
-  nem implementados nesta rodada.
+- **Dados estruturados adicionais**: `Person`/`ProfilePage` em
+  `/sobre/[slug]` e `BreadcrumbList` em artigo/categoria — **implementados**
+  nesta rodada (commit `f31b079`). Ainda não auditado: `ProfilePage` em
+  `/conteudo/colunista/[slug]` (a outra página de colunista) e
+  `BreadcrumbList` nas demais páginas internas (ex. `/portfolio/[slug]`,
+  `/servicos/[slug]`).
 - **CRO/growth**: nenhuma análise de funil, CTAs ou pontos de conversão
   foi feita.
 - **Acessibilidade (WCAG 2.2 AA)**: não auditado nesta rodada — nem
   contraste de cores, nem navegação por teclado, nem `aria-label` em
   botões só-ícone, nem ordem de foco.
-- **LGPD/privacidade**: o briefing original aponta uma possível
-  discrepância entre o banner de cookies ("sem cookies de rastreio") e o
-  GA4 rodando de fato — não investigado nesta rodada; precisa conferir o
-  comportamento real em runtime (o GA4 dispara antes ou depois do
-  consentimento?) antes de concluir qualquer coisa.
+- **LGPD/privacidade**: confirmado — GA4, Meta Pixel e LinkedIn Insight
+  carregam em `src/app/[locale]/layout.tsx` assim que configurados em
+  `site_config`, sem nenhuma checagem de consentimento. O banner e a
+  política de cookies afirmavam "não usamos cookies de rastreamento ou
+  publicidade", o que era falso. **Por decisão explícita, só o texto foi
+  corrigido** (commit `168d291`) — o comportamento de carregamento
+  continua incondicional. Se no futuro quiser implementar consent-gating
+  de verdade (bloquear os scripts até o clique em "Entendi"), a estrutura
+  já existe: `CookieBanner.tsx` grava `localStorage["cookie-consent"]`, só
+  falta o layout checar esse valor antes de renderizar os `<Script>` de
+  analytics.
 - **Auditoria de analytics/eventos**: não feita.
 - **Core Web Vitals reais**: ver `CHECKLIST_VALIDACAO.md` — precisa de
   PageSpeed Insights/CrUX com a URL de produção.

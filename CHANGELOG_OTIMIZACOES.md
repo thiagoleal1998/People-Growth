@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.67.1**.
+Versão de `src/lib/version.ts` ao final: **3.68.1**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -63,3 +63,27 @@ Versão de `src/lib/version.ts` ao final: **3.67.1**.
   `potentialAction: SearchAction` apontando para `/buscar?q={search_term_string}`
   (resolvido por locale via `localizedUrl()`), ao lado do `Organization`
   e `FAQPage` que já existiam.
+
+## `f31b079` — Adiciona schema.org Person/ProfilePage e BreadcrumbList (3.67.1 → 3.68.0)
+
+- **`src/app/[locale]/(public)/sobre/[slug]/page.tsx`**: JSON-LD
+  `ProfilePage`/`Person` (cargo, bio, `sameAs` com LinkedIn/Instagram/site,
+  `worksFor`) — a página não tinha nenhum dado estruturado antes.
+- **`src/app/[locale]/(public)/conteudo/[segment]/categoria/[category]/[slug]/page.tsx`**
+  e **`.../conteudo/categoria/[slug]/page.tsx`**: JSON-LD `BreadcrumbList`
+  (Início → Categoria → Artigo / Início → Categoria).
+- Corrigido durante a implementação: a URL do `Person` saiu duplicada
+  (`localizedUrl()` já retorna a URL completa; um `${siteUrl}` extra na
+  frente duplicava o domínio) — pego e corrigido antes do commit, via
+  `curl` no HTML renderizado.
+
+## `168d291` — Corrige texto do aviso e da política de cookies sobre rastreamento (3.68.0 → 3.68.1)
+
+- **`src/components/layout/CookieBanner.tsx`** (texto em
+  `messages/pt.json`/`en.json`) e **`src/lib/institutional-defaults.ts`**
+  (política de cookies completa): o texto afirmava "não usamos cookies de
+  rastreamento ou publicidade", mas GA4/Meta Pixel/LinkedIn Insight
+  carregam sem checagem de consentimento quando configurados — achado de
+  LGPD. Por decisão explícita, só o texto foi corrigido nesta rodada (ver
+  `ROADMAP_MELHORIAS.md` para a opção de consent-gating de verdade, se
+  decidido no futuro).
