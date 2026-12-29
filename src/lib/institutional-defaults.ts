@@ -11,7 +11,7 @@ export const INSTITUTIONAL_DEFAULTS: Record<string, InstitutionalDefaults> = {
 Cookies são pequenos arquivos de texto armazenados no seu navegador quando você visita um site. Eles ajudam o site a lembrar informações sobre sua visita, como preferências e sessões de login.
 
 ## Quais cookies usamos
-Usamos apenas cookies essenciais, necessários para o funcionamento do site — por exemplo, o cookie de sessão que mantém o login do painel administrativo. Não usamos cookies de rastreamento, publicidade ou de terceiros para monitorar sua navegação.
+Usamos cookies essenciais, necessários para o funcionamento do site — por exemplo, o cookie de sessão que mantém o login do painel administrativo. Também podemos usar cookies e tecnologias de análise de audiência e publicidade de terceiros (como Google Analytics, Meta e LinkedIn), quando habilitados nas configurações do site, para entender como o site é usado e medir o desempenho de campanhas.
 
 ## Armazenamento local do navegador
 Guardamos localmente, no seu navegador, a informação de que você já visualizou o aviso de cookies, para não exibi-lo novamente. Esse dado fica apenas no seu dispositivo e não é enviado para nossos servidores.
@@ -25,7 +25,7 @@ Esta política pode ser atualizada caso o site passe a usar novos cookies ou fer
 Cookies are small text files stored in your browser when you visit a website. They help the site remember information about your visit, such as preferences and login sessions.
 
 ## Which cookies we use
-We only use essential cookies, necessary for the site to work — for example, the session cookie that keeps the admin panel login active. We do not use tracking, advertising or third-party cookies to monitor your browsing.
+We use essential cookies, necessary for the site to work — for example, the session cookie that keeps the admin panel login active. We may also use third-party analytics and advertising cookies and technologies (such as Google Analytics, Meta and LinkedIn), when enabled in the site's settings, to understand how the site is used and measure campaign performance.
 
 ## Local browser storage
 We store locally, in your browser, the information that you've already seen the cookie notice, so it isn't shown again. This data stays only on your device and is never sent to our servers.
