@@ -1,0 +1,65 @@
+# Changelog de Otimizações — Auditoria Técnica Grupo Festina
+
+Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
+Versão de `src/lib/version.ts` ao final: **3.67.1**.
+
+## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
+
+- **Dependências**: `npm audit fix` (sem `--force`) — atualiza `axios`,
+  `next`, `parse5`, `semver`, `ws` dentro dos ranges já declarados no
+  `package.json` (só `package-lock.json` mudou). Cadeia do `cheerio`
+  deixada de fora de propósito.
+- **`src/components/layout/CategoryNav.tsx`**: troca `Math.random()` por
+  um PRNG com seed no dia atual (`dateSeed()` + `seededRandom()`) — a
+  ordem/seleção de categorias do menu fica estável o dia inteiro.
+- **`src/app/[locale]/layout.tsx`**: fallback do título da home de
+  `"Festina"` para `"Grupo Festina | People & Growth, Ponto de Réplica e
+  Mea Sententia"` (e versão em inglês). Valor real em
+  `site_config.seo_meta_title_pt/en` também corrigido direto em produção
+  via script pontual (estava com o literal `"Festina"`, não vazio).
+- **`src/lib/supabase/storage.ts`**: `uploadPublicImage()` passa a
+  sanitizar SVG (`sanitizeSvg()` — remove `<script>`, `<foreignObject>`,
+  atributos `on*=` e `javascript:` em `href`/`xlink:href`) e validar GIF
+  pelos bytes mágicos reais (`looksLikeGif()`), em vez de confiar só no
+  `Content-Type` declarado pelo navegador.
+- **`src/app/sitemap.ts`**: reescrito para resolver URLs por locale a
+  partir de `routing.ts` em vez de prefixar `/en` na marra; adiciona
+  `/servicos/[slug]`, `/portfolio/[slug]`, `/sobre/[slug]` e
+  `/conteudo/colunista/[slug]`; `lastModified` vem de `updated_at` real
+  (omitido quando não há tabela própria, em vez de `new Date()` fixo).
+- **`src/app/[locale]/(public)/conteudo/[segment]/categoria/[category]/[slug]/page.tsx`**:
+  JSON-LD do artigo emite `"OpinionNewsArticle"` quando
+  `article.format === "opiniao"` (antes sempre `"NewsArticle"`);
+  `dateModified` travado em `max(updated_at, datePublished)`.
+- **`src/app/[locale]/(public)/page.tsx`**: os 3 `<iframe>` de YouTube
+  (box ao vivo/replay, vídeo em destaque, Shorts) trocados por
+  `<VideoFacade>` (miniatura + play sob clique, já usado no vídeo
+  institucional).
+
+## `ed6090c` — Adiciona canonical e hreflang em todas as páginas públicas (3.66.0 → 3.67.0)
+
+- **`src/lib/seo-url.ts`** (novo): `resolveLocalizedPath()`/`localizedUrl()`
+  (resolve uma rota por locale a partir de `routing.ts`) e
+  `hreflangAlternates()` (monta `alternates.canonical`/`languages` pronto
+  para um `generateMetadata`).
+- Aplicado em **29 arquivos** de página pública + layout raiz: todas as
+  páginas estáticas (`/sobre`, `/servicos`, `/portfolio`, `/cursos`,
+  `/depoimentos`, `/faq`, `/ferramentas`, `/institucional`,
+  `/laboratorio-ia`, `/mea-sententia`, `/na-midia`, `/people-growth`,
+  `/ponto-de-replica`, `/recursos` (+ `diagnostico-lideranca`),
+  `/curriculo`, `/contato`, `/conteudo` (+ `/categoria/[slug]`,
+  `/colunista/[slug]`, `/[segment]/categoria/[category]/[slug]`)) e as
+  dinâmicas (`/servicos/[slug]`, `/portfolio/[slug]`, `/sobre/[slug]`,
+  `/sobre/o-que-e-o-grupo-festina`, `/institucional/[slug]`).
+- **`src/app/[locale]/cartao/[slug]/page.tsx`**: canonical aponta para o
+  perfil completo (`/sobre/[slug]`), não para o próprio cartão — evita
+  competir como conteúdo duplicado contra a página "de verdade".
+- **`src/app/[locale]/layout.tsx`**: `alternates` de fallback para
+  qualquer página sem o próprio (na prática, só a home).
+
+## `082ae92` — Adiciona schema.org WebSite com SearchAction (3.67.0 → 3.67.1)
+
+- **`src/app/[locale]/layout.tsx`**: novo JSON-LD `WebSite` com
+  `potentialAction: SearchAction` apontando para `/buscar?q={search_term_string}`
+  (resolvido por locale via `localizedUrl()`), ao lado do `Organization`
+  e `FAQPage` que já existiam.
