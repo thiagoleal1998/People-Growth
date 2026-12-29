@@ -210,9 +210,17 @@ export async function uploadPublicAudio(
   return { url: data.publicUrl, error: null };
 }
 
+// Document/markup types rejected outright for generic attachments: unlike a
+// PDF or an office document, a .html/.xhtml/.svg/.xml file opened directly
+// from this bucket's public URL renders as a document and executes any
+// script it contains, in this site's own origin — a risk even though this
+// endpoint is gated to logged-in staff (not anonymous visitors), since the
+// resulting link could still be shared onward to someone else.
+const BLOCKED_ATTACHMENT_TYPES = new Set(["text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"]);
+
 // Generic attachments (task cards: PDFs, docs, etc.) — no conversion, just
 // the browser-declared type trusted as-is, same trust level as
-// uploadPublicImage's incoming file.type.
+// uploadPublicImage's incoming file.type, except for the markup types above.
 export async function uploadPublicFile(
   file: FormDataEntryValue | null,
   folder: string,
@@ -220,6 +228,7 @@ export async function uploadPublicFile(
 ): Promise<{ url: string | null; error: string | null }> {
   if (!(file instanceof File) || file.size === 0) return { url: null, error: null };
   if (file.size > maxBytes) return { url: null, error: `Arquivo muito grande (máximo ${Math.round(maxBytes / (1024 * 1024))}MB).` };
+  if (BLOCKED_ATTACHMENT_TYPES.has(file.type)) return { url: null, error: "Tipo de arquivo não permitido." };
 
   const admin = await createAdminClient();
   const buffer = Buffer.from(await file.arrayBuffer());

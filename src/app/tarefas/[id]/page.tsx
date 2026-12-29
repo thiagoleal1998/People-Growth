@@ -42,7 +42,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = `Nova tarefa: ${task.title}`;
   const forLine = task.assigneeNames.length > 0 ? `Para: ${task.assigneeNames.join(", ")}` : null;
   const description = [forLine, formatTaskId(task.task_number, task.created_at)].filter(Boolean).join(" · ");
-  return { title, description, openGraph: { title, description } };
+  // Crawlable (for the og: tags above, which link-preview bots need) but
+  // deliberately not indexable — a task title/assignee list has no SEO
+  // value and shouldn't surface in search results.
+  return { title, description, openGraph: { title, description }, robots: { index: false, follow: false } };
 }
 
 // Shareable per-card link (copied from TaskModal's "Copiar link" button).
