@@ -27,7 +27,7 @@ import { AdBanner } from "@/components/AdBanner";
 import { WhatsAppChannelBanner } from "@/components/WhatsAppChannelCTA";
 import { Reveal } from "@/components/Reveal";
 import { VideoFacade } from "@/components/VideoFacade";
-import { toYouTubeEmbedUrl, withAutoplay, getYouTubeThumbnail } from "@/lib/youtube";
+import { toYouTubeEmbedUrl, getYouTubeThumbnail } from "@/lib/youtube";
 import { getGovernorRace, getPresidentRace, UF_IN_RUNOFF } from "@/lib/tse";
 import { ElectionResults } from "@/components/ElectionResults";
 import { ElectionBanner } from "@/components/ElectionBanner";
@@ -225,6 +225,7 @@ export default async function HomePage() {
   const heroVideoUrl = config.hero_video_url ? toYouTubeEmbedUrl(config.hero_video_url) : "";
   const heroVideoThumbnail = config.hero_video_url ? getYouTubeThumbnail(config.hero_video_url) : null;
   const featuredVideoUrl = config.featured_video_url ? toYouTubeEmbedUrl(config.featured_video_url) : "";
+  const featuredVideoThumbnail = config.featured_video_url ? getYouTubeThumbnail(config.featured_video_url) : null;
   const shortsVideoUrl = config.shorts_video_url ? toYouTubeEmbedUrl(config.shorts_video_url) : "";
   const shortsThumbnail = config.shorts_video_url ? getYouTubeThumbnail(config.shorts_video_url) : null;
   // The admin picks whether the box is labelled "Ao vivo" or "Replay"; the
@@ -233,6 +234,7 @@ export default async function HomePage() {
   // to the replay and is labelled as one.
   const liveBoxIsReplay = config.live_box_type === "replay" || !config.live_stream_url;
   const liveBoxUrl = liveBoxIsReplay ? config.live_replay_url : config.live_stream_url;
+  const liveBoxThumbnail = liveBoxUrl ? getYouTubeThumbnail(liveBoxUrl) : null;
   const showLiveBox = config.is_live === "true" && Boolean(liveBoxUrl);
   const isLive = !liveBoxIsReplay;
   const mediaEnabled = config.media_enabled !== "false";
@@ -657,13 +659,7 @@ export default async function HomePage() {
                       )}
                     </div>
                     <div style={{ position: "relative", paddingTop: "56.25%" }}>
-                      <iframe
-                        src={withAutoplay(toYouTubeEmbedUrl(liveBoxUrl), { muted: true })}
-                        title={isLive ? t("liveBroadcast") : "Replay"}
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
+                      <VideoFacade embedUrl={toYouTubeEmbedUrl(liveBoxUrl)} thumbnailUrl={liveBoxThumbnail} title={isLive ? t("liveBroadcast") : "Replay"} />
                     </div>
                     {config.live_caption_pt && (
                       <div style={{ padding: "0.75rem 0.875rem", borderTop: "2px solid #dc2626" }}>
@@ -681,12 +677,7 @@ export default async function HomePage() {
                   </div>
                   {featuredVideoUrl ? (
                     <div style={{ position: "relative", paddingTop: "56.25%" }}>
-                      <iframe
-                        src={featuredVideoUrl}
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
+                      <VideoFacade embedUrl={featuredVideoUrl} thumbnailUrl={featuredVideoThumbnail} title={t("featuredVideo")} />
                     </div>
                   ) : (
                     <div style={{ aspectRatio: "16/9", backgroundColor: "var(--site-surface-alt)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--site-faint)", fontSize: "0.875rem", fontWeight: 600 }}>
@@ -729,12 +720,7 @@ export default async function HomePage() {
                     )}
                     <div style={{ position: "relative", width: "42%", margin: "0 auto", aspectRatio: "9/16" }}>
                     {shortsVideoUrl ? (
-                      <iframe
-                        src={shortsVideoUrl}
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none" }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
+                      <VideoFacade embedUrl={shortsVideoUrl} thumbnailUrl={shortsThumbnail} title="Shorts" />
                     ) : (
                       <div
                         style={{

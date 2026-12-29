@@ -11,6 +11,34 @@ const SKIP_CONVERSION_TYPES = new Set(["image/svg+xml", "image/gif"]);
 const MAX_BYTES = 1024 * 1024; // 1MB
 const MAX_SKIP_CONVERSION_BYTES = 3 * 1024 * 1024; // SVG/GIF pass through as-is, so cap raw size instead
 
+// A GIF's real format is its first 6 bytes ("GIF87a"/"GIF89a"), independent
+// of whatever Content-Type the browser's <input type="file"> happened to
+// report — same spoofing concern uploadPublicAudio's sniffAudioContentType
+// already guards against for voice messages.
+function looksLikeGif(bytes: Buffer): boolean {
+  if (bytes.length < 6) return false;
+  const header = bytes.toString("ascii", 0, 6);
+  return header === "GIF87a" || header === "GIF89a";
+}
+
+// SVG has no fixed magic bytes to sniff (it's XML text), so a spoofed
+// Content-Type can't be caught that way — but a *valid* SVG is itself the
+// attack surface here: unlike an <img src="file.svg">, navigating straight
+// to the Storage bucket's public URL renders it as a full document and
+// executes any embedded <script>, inline event handler ("onload=") or
+// "javascript:" URI. Stripping those (rather than just validating the
+// file looks like XML/SVG) is what actually closes the stored-XSS risk.
+function sanitizeSvg(text: string): string | null {
+  if (!/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(text)) return null;
+  return text
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, "")
+    .replace(/\son\w+\s*=\s*"[^"]*"/gi, "")
+    .replace(/\son\w+\s*=\s*'[^']*'/gi, "")
+    .replace(/(\shref\s*=\s*)(["'])\s*javascript:[^"']*\2/gi, "$1$2#$2")
+    .replace(/(\sxlink:href\s*=\s*)(["'])\s*javascript:[^"']*\2/gi, "$1$2#$2");
+}
+
 export async function uploadPublicImage(
   file: FormDataEntryValue | null,
   folder: string
@@ -27,7 +55,19 @@ export async function uploadPublicImage(
   let ext = file.name.split(".").pop()?.toLowerCase() || "png";
   let contentType = file.type || undefined;
 
-  if (!SKIP_CONVERSION_TYPES.has(file.type)) {
+  if (file.type === "image/svg+xml") {
+    const sanitized = sanitizeSvg(Buffer.from(await file.arrayBuffer()).toString("utf-8"));
+    if (sanitized === null) return { url: null, error: "Arquivo não reconhecido como SVG válido." };
+    body = Buffer.from(sanitized, "utf-8");
+    ext = "svg";
+    contentType = "image/svg+xml";
+  } else if (file.type === "image/gif") {
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (!looksLikeGif(buffer)) return { url: null, error: "Arquivo não reconhecido como GIF válido." };
+    body = buffer;
+    ext = "gif";
+    contentType = "image/gif";
+  } else if (!SKIP_CONVERSION_TYPES.has(file.type)) {
     try {
       const inputBuffer = Buffer.from(await file.arrayBuffer());
       let quality = 82;

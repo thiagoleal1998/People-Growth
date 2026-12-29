@@ -219,14 +219,23 @@ export default async function ArticlePage({
     ? { title: locale === "en" ? "Declaration on the use of artificial intelligence" : "Declaração sobre o uso de inteligência artificial", text: aiText }
     : null;
 
+  const datePublished = article.published_at ?? article.created_at;
+  const dateModifiedCandidate = article.updated_at ?? datePublished;
+  // updated_at is often the timestamp of the last edit BEFORE publication
+  // (never bumped again after publish), which made dateModified come out
+  // earlier than datePublished on every recently-published article —
+  // clamping to whichever is later keeps the schema internally consistent
+  // without needing to touch how updated_at itself is maintained.
+  const dateModified = new Date(dateModifiedCandidate) < new Date(datePublished) ? datePublished : dateModifiedCandidate;
+
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    "@type": article.format === "opiniao" ? "OpinionNewsArticle" : "NewsArticle",
     headline: pickLocale(locale, article.title_pt, article.title_en),
     description: pickLocale(locale, article.excerpt_pt, article.excerpt_en) ?? undefined,
     image: article.cover_image ? [article.cover_image] : undefined,
-    datePublished: article.published_at ?? article.created_at,
-    dateModified: article.updated_at ?? article.published_at ?? article.created_at,
+    datePublished,
+    dateModified,
     author: allColumnists.length > 0 ? allColumnists.map((a) => ({ "@type": "Person", name: a.name, url: `${siteUrl}/conteudo/colunista/${a.slug}` })) : undefined,
     publisher: {
       "@type": "Organization",

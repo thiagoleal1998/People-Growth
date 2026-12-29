@@ -48,7 +48,11 @@ export async function generateMetadata({
 
   return {
     title: {
-      default: config[titleKey] || "Festina",
+      default:
+        config[titleKey] ||
+        (locale === "en"
+          ? "Grupo Festina | People & Growth, Ponto de Réplica and Mea Sententia"
+          : "Grupo Festina | People & Growth, Ponto de Réplica e Mea Sententia"),
       template: "%s | Grupo Festina",
     },
     description: config[descriptionKey] || t("heroSubtitle"),

@@ -2,32 +2,52 @@ import { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { articlePath } from "@/lib/article-url";
 import { institucionalPath } from "@/lib/institucional-url";
-import type { Article, InstitutionalPost } from "@/types/database.types";
+import { routing } from "@/i18n/routing";
+import { isColumnistPubliclyVisible } from "@/lib/founder-data";
+import type { Article, Columnist, InstitutionalPost } from "@/types/database.types";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
 
-const routes = [
-  { path: "/", priority: 1.0 },
-  { path: "/sobre", priority: 0.9 },
-  { path: "/curriculo", priority: 0.8 },
-  { path: "/portfolio", priority: 0.8 },
-  { path: "/servicos", priority: 0.9 },
-  { path: "/people-growth", priority: 0.8 },
-  { path: "/ponto-de-replica", priority: 0.8 },
-  { path: "/mea-sententia", priority: 0.8 },
-  { path: "/institucional", priority: 0.7 },
-  { path: "/conteudo", priority: 0.9 },
-  { path: "/cursos", priority: 0.7 },
-  { path: "/laboratorio-ia", priority: 0.8 },
-  { path: "/recursos", priority: 0.8 },
-  { path: "/na-midia", priority: 0.6 },
-  { path: "/ferramentas", priority: 0.6 },
-  { path: "/depoimentos", priority: 0.7 },
-  { path: "/contato", priority: 0.8 },
+// Keys into routing.ts's own pathnames map — resolving through it (instead of
+// hand-rolling "/en" + the pt path) is what keeps these in sync with the
+// actual per-locale URL segments (e.g. "/sobre" -> "/about"); hardcoding used
+// to produce ~12 EN sitemap URLs that just 307/308-redirected to the real ones.
+const routes: { key: keyof typeof routing.pathnames; priority: number }[] = [
+  { key: "/", priority: 1.0 },
+  { key: "/sobre", priority: 0.9 },
+  { key: "/curriculo", priority: 0.8 },
+  { key: "/portfolio", priority: 0.8 },
+  { key: "/servicos", priority: 0.9 },
+  { key: "/people-growth", priority: 0.8 },
+  { key: "/ponto-de-replica", priority: 0.8 },
+  { key: "/mea-sententia", priority: 0.8 },
+  { key: "/institucional", priority: 0.7 },
+  { key: "/conteudo", priority: 0.9 },
+  { key: "/cursos", priority: 0.7 },
+  { key: "/laboratorio-ia", priority: 0.8 },
+  { key: "/recursos", priority: 0.8 },
+  { key: "/na-midia", priority: 0.6 },
+  { key: "/ferramentas", priority: 0.6 },
+  { key: "/depoimentos", priority: 0.7 },
+  { key: "/contato", priority: 0.8 },
 ];
 
+function resolvePath(key: keyof typeof routing.pathnames, locale: "pt" | "en", params: Record<string, string> = {}): string {
+  const entry = routing.pathnames[key];
+  let path: string = typeof entry === "string" ? entry : entry[locale];
+  for (const [name, value] of Object.entries(params)) {
+    path = path.replace(`[${name}]`, value);
+  }
+  return path;
+}
+
+function localizedUrl(key: keyof typeof routing.pathnames, locale: "pt" | "en", params?: Record<string, string>): string {
+  const path = resolvePath(key, locale, params);
+  return path === "/" ? `${baseUrl}/${locale}` : `${baseUrl}/${locale}${path}`;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const locales = ["pt", "en"];
+  const locales: ("pt" | "en")[] = ["pt", "en"];
 
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,12 +59,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const coursesEnabled = configByKey.courses_enabled !== "false";
   const institucionalEnabled = configByKey.institucional_enabled !== "false";
 
+  // Static marketing pages have no backing row to date, so there is no real
+  // "last modified" to report — omitting it (rather than always claiming
+  // "today") is the behavior Google's own docs recommend when it's unknown.
   const staticEntries: MetadataRoute.Sitemap = routes
-    .filter(({ path }) => (mediaEnabled || path !== "/na-midia") && (portfolioEnabled || path !== "/portfolio") && (coursesEnabled || path !== "/cursos") && (institucionalEnabled || path !== "/institucional"))
-    .flatMap(({ path, priority }) =>
+    .filter(({ key }) => (mediaEnabled || key !== "/na-midia") && (portfolioEnabled || key !== "/portfolio") && (coursesEnabled || key !== "/cursos") && (institucionalEnabled || key !== "/institucional"))
+    .flatMap(({ key, priority }) =>
       locales.map((locale) => ({
-        url: `${baseUrl}/${locale}${path}`,
-        lastModified: new Date(),
+        url: localizedUrl(key, locale),
         changeFrequency: "weekly" as const,
         priority,
       }))
@@ -59,7 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   type ArticleRow = Pick<Article, "slug" | "format" | "updated_at" | "published_at"> & { categories: { slug: string } | null };
   const articleEntries: MetadataRoute.Sitemap = ((data ?? []) as ArticleRow[]).flatMap((a) =>
-    (locales as ("pt" | "en")[]).map((locale) => ({
+    locales.map((locale) => ({
       url: `${baseUrl}${articlePath(a, a.categories?.slug, locale)}`,
       lastModified: new Date(a.updated_at ?? a.published_at ?? Date.now()),
       changeFrequency: "monthly" as const,
@@ -71,7 +93,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? await client.from("institutional_posts").select("slug, published_at, updated_at").eq("status", "published")
     : { data: [] };
   const institutionalEntries: MetadataRoute.Sitemap = ((institutionalData ?? []) as Pick<InstitutionalPost, "slug" | "published_at" | "updated_at">[]).flatMap((p) =>
-    (locales as ("pt" | "en")[]).map((locale) => ({
+    locales.map((locale) => ({
       url: `${baseUrl}${institucionalPath(p, locale)}`,
       lastModified: new Date(p.updated_at ?? p.published_at ?? Date.now()),
       changeFrequency: "monthly" as const,
@@ -79,5 +101,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  return [...staticEntries, ...articleEntries, ...institutionalEntries];
+  const { data: servicesData } = await client.from("services").select("slug, updated_at").eq("status", "active");
+  const servicesEntries: MetadataRoute.Sitemap = ((servicesData ?? []) as { slug: string; updated_at: string | null }[]).flatMap((s) =>
+    locales.map((locale) => ({
+      url: localizedUrl("/servicos/[slug]", locale, { slug: s.slug }),
+      lastModified: s.updated_at ? new Date(s.updated_at) : undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }))
+  );
+
+  const portfolioCasesEnabled = portfolioEnabled;
+  const { data: portfolioData } = portfolioCasesEnabled
+    ? await client.from("portfolio_cases").select("slug, updated_at").eq("status", "active")
+    : { data: [] };
+  const portfolioEntries: MetadataRoute.Sitemap = ((portfolioData ?? []) as { slug: string; updated_at: string | null }[]).flatMap((p) =>
+    locales.map((locale) => ({
+      url: localizedUrl("/portfolio/[slug]", locale, { slug: p.slug }),
+      lastModified: p.updated_at ? new Date(p.updated_at) : undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }))
+  );
+
+  const { data: columnistsData } = await client.from("columnists").select("*").eq("status", "active");
+  const visibleColumnists = ((columnistsData ?? []) as Columnist[]).filter(isColumnistPubliclyVisible);
+  const columnistEntries: MetadataRoute.Sitemap = visibleColumnists.flatMap((c) =>
+    locales.map((locale) => ({
+      url: localizedUrl("/sobre/[slug]", locale, { slug: c.slug }),
+      lastModified: c.updated_at ? new Date(c.updated_at) : undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }))
+  );
+  const columnistContentEntries: MetadataRoute.Sitemap = visibleColumnists.flatMap((c) =>
+    locales.map((locale) => ({
+      url: localizedUrl("/conteudo/colunista/[slug]", locale, { slug: c.slug }),
+      lastModified: c.updated_at ? new Date(c.updated_at) : undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }))
+  );
+
+  return [...staticEntries, ...articleEntries, ...institutionalEntries, ...servicesEntries, ...portfolioEntries, ...columnistEntries, ...columnistContentEntries];
 }

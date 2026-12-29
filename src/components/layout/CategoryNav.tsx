@@ -9,10 +9,34 @@ import type { Category } from "@/types/database.types";
 // through "Outras categorias" instead.
 const MAX_SHOWN = 8;
 
-function shuffled<T>(items: T[]): T[] {
+// Seeded (not Math.random()) so the same day always produces the same
+// order/pick across every request — an unseeded reshuffle on every render
+// made the bar's category set and order flicker between page loads and
+// visitors, which an external SEO/UX audit flagged as inconsistent
+// navigation. Reseeding once a day keeps the original "some variety over
+// time" intent without the per-request flicker.
+function seededRandom(seed: number): () => number {
+  let state = seed | 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function dateSeed(): number {
+  const today = new Date().toISOString().slice(0, 10);
+  let hash = 0;
+  for (let i = 0; i < today.length; i++) hash = (hash * 31 + today.charCodeAt(i)) | 0;
+  return hash;
+}
+
+function shuffled<T>(items: T[], seed: number): T[] {
+  const rand = seededRandom(seed);
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
@@ -41,9 +65,9 @@ export async function CategoryNav() {
 
   if (eligible.length === 0) return null;
 
-  // A different random pick and order each time the bar renders — only once there
-  // are more eligible categories than fit does the rest need "Outras categorias".
-  const sorted = shuffled(eligible).slice(0, MAX_SHOWN);
+  // A stable-for-the-day random pick and order — only once there are more
+  // eligible categories than fit does the rest need "Outras categorias".
+  const sorted = shuffled(eligible, dateSeed()).slice(0, MAX_SHOWN);
   const hasMore = eligible.length > MAX_SHOWN;
 
   return (
