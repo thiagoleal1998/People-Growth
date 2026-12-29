@@ -9,7 +9,8 @@ import { PontoDeReplicaBadge } from "@/components/PontoDeReplicaBadge";
 import { createClient } from "@/lib/supabase/server";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
-import { hreflangAlternates } from "@/lib/seo-url";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
+import { jsonLdString } from "@/lib/json-ld";
 import type { Article, Columnist, Category } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -79,8 +80,26 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tc = await getTranslations({ locale, namespace: "common" });
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Início", item: localizedUrl("/", locale === "en" ? "en" : "pt") },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: pickLocale(locale, category.name_pt, category.name_en),
+        item: localizedUrl("/conteudo/categoria/[slug]", locale === "en" ? "en" : "pt", { slug: category.slug }),
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }}
+      />
       <section style={{ background: "linear-gradient(135deg, #0d1b2a 0%, #1a1f3e 100%)", paddingTop: "6rem", paddingBottom: "3.5rem", color: "white" }}>
         <div className="container-xl" style={{ maxWidth: "720px" }}>
           <Link href="/conteudo" style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "rgba(255,255,255,0.5)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>

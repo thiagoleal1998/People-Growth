@@ -13,7 +13,8 @@ import type { Columnist, ColumnistProject } from "@/types/database.types";
 import { parseMilestones, bioParagraphs, isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
 import { toVideoEmbedUrl, isInstagramUrl } from "@/lib/columnist-video";
-import { hreflangAlternates } from "@/lib/seo-url";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
+import { jsonLdString } from "@/lib/json-ld";
 
 export const revalidate = 300;
 
@@ -125,8 +126,29 @@ export default async function FounderPage({
     ? (locale === "en" ? "Columnists" : "Colunistas")
     : (locale === "en" ? "Columnist's content" : "Conteúdos do colunista");
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: columnist.name,
+      url: localizedUrl("/sobre/[slug]", locale === "en" ? "en" : "pt", { slug: columnist.slug }),
+      image: columnist.photo_url || undefined,
+      jobTitle: pickLocale(locale, columnist.role_pt, columnist.role_en) ?? undefined,
+      description: pickLocale(locale, columnist.tagline_pt, columnist.tagline_en) ?? undefined,
+      email: columnist.email || undefined,
+      sameAs: [columnist.linkedin_url, columnist.instagram_url, columnist.website_url].filter(Boolean),
+      worksFor: { "@type": "Organization", name: "Grupo Festina", url: siteUrl },
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(personSchema) }}
+      />
       <HideCategoryNav />
       <section
         style={{

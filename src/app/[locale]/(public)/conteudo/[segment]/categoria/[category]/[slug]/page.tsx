@@ -21,6 +21,7 @@ import { toYouTubeEmbedUrl } from "@/lib/youtube";
 import { articleHref, articlePath, FORMAT_SEGMENT, UNCATEGORIZED_SEGMENT } from "@/lib/article-url";
 import { ogImageUrl } from "@/lib/og-image";
 import { jsonLdString } from "@/lib/json-ld";
+import { localizedUrl } from "@/lib/seo-url";
 import { pickLocale } from "@/lib/locale-content";
 import { aiDisclosureText } from "@/lib/ai-disclosure";
 import { aboutColumnistLabel, isColumnistPubliclyVisible, joinColumnistNames } from "@/lib/founder-data";
@@ -252,12 +253,34 @@ export default async function ArticlePage({
     mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}${canonicalPath}` },
   };
 
+  const breadcrumbItems = [
+    { name: locale === "en" ? "Home" : "Início", item: localizedUrl("/", locale === "en" ? "en" : "pt") },
+    ...(categoryRow
+      ? [{ name: pickLocale(locale, categoryRow.name_pt, categoryRow.name_en), item: localizedUrl("/conteudo/categoria/[slug]", locale === "en" ? "en" : "pt", { slug: categoryRow.slug }) }]
+      : []),
+    { name: pickLocale(locale, article.title_pt, article.title_en), item: `${siteUrl}${articlePath(article, article.categories?.slug, locale === "en" ? "en" : "pt")}` },
+  ];
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems.map((b, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: b.name,
+      item: b.item,
+    })),
+  };
+
   return (
     <>
       <HideSideRails />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }}
       />
       <ReadingProgress />
 
