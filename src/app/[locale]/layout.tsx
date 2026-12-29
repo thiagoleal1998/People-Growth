@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getFaqEntriesFromConfig } from "@/lib/faq";
 import { jsonLdString } from "@/lib/json-ld";
 import { ogImageUrl } from "@/lib/og-image";
-import { hreflangAlternates } from "@/lib/seo-url";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import "../globals.css";
 
 type SiteConfigRow = { key: string; value: string | null };
@@ -122,6 +122,20 @@ export default async function LocaleLayout({
     sameAs: [config.linkedin, config.instagram].filter(Boolean),
   };
 
+  // Enables the "sitelinks search box" rich result and gives AI answer
+  // engines a machine-readable way to point a query straight at /buscar.
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Grupo Festina",
+    url: siteUrl,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${localizedUrl("/buscar", locale === "en" ? "en" : "pt")}?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   const faqEntries = getFaqEntriesFromConfig(config, locale);
 
   const faqSchema = faqEntries.length > 0 ? {
@@ -153,6 +167,10 @@ export default async function LocaleLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(organizationSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(websiteSchema) }}
         />
         {faqSchema && (
           <script
