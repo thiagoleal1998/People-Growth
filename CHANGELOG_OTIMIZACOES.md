@@ -118,7 +118,7 @@ havia boa cobertura antes desta auditoria. Sem diff, sem commit.
   WCAG (luminância relativa), não "no olho" — ver `ROADMAP_MELHORIAS.md`
   para a tabela completa e o que ainda precisa de revisão caso a caso.
 
-## `pendente` — Completa BreadcrumbList e ProfilePage nas páginas públicas restantes (3.68.3 → 3.69.0)
+## `424a8de` — Completa BreadcrumbList e ProfilePage nas páginas públicas restantes (3.68.3 → 3.69.0)
 
 - **`src/app/[locale]/(public)/servicos/[slug]/page.tsx`** e
   **`.../portfolio/[slug]/page.tsx`**: ganham `BreadcrumbList`
