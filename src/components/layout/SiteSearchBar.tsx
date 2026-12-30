@@ -37,6 +37,7 @@ export function SiteSearchBar() {
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t("siteSearchPlaceholder")}
         aria-label={t("siteSearchPlaceholder")}
+        className="site-search-input"
         style={{
           background: "none",
           border: "none",
@@ -44,6 +45,7 @@ export function SiteSearchBar() {
           color: "white",
           fontSize: "0.75rem",
           width: "9rem",
+          borderRadius: "0.25rem",
         }}
       />
     </form>

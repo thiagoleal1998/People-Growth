@@ -19,25 +19,70 @@ import { X } from "lucide-react";
 export function useImageLightbox<T extends HTMLElement = HTMLDivElement>() {
   const ref = useRef<T>(null);
   const [src, setSrc] = useState<string | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    function open(target: HTMLElement) {
+      triggerRef.current = target;
+      setSrc((target as HTMLImageElement).src);
+    }
     function handleClick(e: MouseEvent) {
       const target = e.target as HTMLElement;
-      if (target.tagName === "IMG" && target.closest("figure")) {
-        setSrc((target as HTMLImageElement).src);
+      if (target.tagName === "IMG" && target.closest("figure")) open(target);
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement;
+      if ((e.key === "Enter" || e.key === " ") && target.tagName === "IMG" && target.closest("figure")) {
+        e.preventDefault();
+        open(target);
       }
     }
     el.addEventListener("click", handleClick);
-    return () => el.removeEventListener("click", handleClick);
+    el.addEventListener("keydown", handleKeyDown);
+    return () => {
+      el.removeEventListener("click", handleClick);
+      el.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
+
+  // Moves focus into the dialog on open, restores it to whatever image was
+  // activated on close — without this a keyboard user's focus silently
+  // drops back to <body> and they lose their place in the article.
+  useEffect(() => {
+    if (src) {
+      closeButtonRef.current?.focus();
+    } else {
+      triggerRef.current?.focus();
+    }
+  }, [src]);
+
+  function close() {
+    setSrc(null);
+  }
 
   const lightbox = src ? (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Imagem ampliada"
       onClick={(e) => {
         e.stopPropagation();
-        setSrc(null);
+        close();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          close();
+        }
+        // Simple trap: only two focusable elements inside (close button,
+        // image isn't focusable), so Tab/Shift+Tab just stays on the button.
+        if (e.key === "Tab") {
+          e.preventDefault();
+          closeButtonRef.current?.focus();
+        }
       }}
       style={{
         position: "fixed",
@@ -52,10 +97,11 @@ export function useImageLightbox<T extends HTMLElement = HTMLDivElement>() {
       }}
     >
       <button
+        ref={closeButtonRef}
         type="button"
         onClick={(e) => {
           e.stopPropagation();
-          setSrc(null);
+          close();
         }}
         aria-label="Fechar"
         style={{

@@ -290,6 +290,8 @@ export function ArticlesExplorer({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              className="site-input-focus-ring"
               style={{
                 border: "none",
                 background: "none",
@@ -297,6 +299,7 @@ export function ArticlesExplorer({
                 fontSize: "0.875rem",
                 color: "var(--site-text)",
                 width: "100%",
+                borderRadius: "0.375rem",
               }}
             />
           </div>

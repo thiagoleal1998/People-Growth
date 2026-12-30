@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 /** A circular profile-photo avatar that opens a full-size lightbox on
@@ -10,10 +10,25 @@ import { X } from "lucide-react";
  * of client state rather than reusing that hook as-is. */
 export function ZoomableAvatar({ photoUrl, name, size = "6rem" }: { photoUrl: string | null; name: string; size?: string }) {
   const [open, setOpen] = useState(false);
+  const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // Tracks whether the dialog has ever opened, so the effect below doesn't
+  // steal focus onto the trigger button on first mount (open starts false).
+  const hasOpenedRef = useRef(false);
+
+  useEffect(() => {
+    if (open) {
+      hasOpenedRef.current = true;
+      closeButtonRef.current?.focus();
+    } else if (hasOpenedRef.current) {
+      triggerButtonRef.current?.focus();
+    }
+  }, [open]);
 
   return (
     <>
       <button
+        ref={triggerButtonRef}
         type="button"
         onClick={() => photoUrl && setOpen(true)}
         aria-label={photoUrl ? `Ampliar foto de ${name}` : undefined}
@@ -30,7 +45,20 @@ export function ZoomableAvatar({ photoUrl, name, size = "6rem" }: { photoUrl: st
       />
       {open && photoUrl && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto de ${name}`}
           onClick={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              setOpen(false);
+            }
+            if (e.key === "Tab") {
+              e.preventDefault();
+              closeButtonRef.current?.focus();
+            }
+          }}
           style={{
             position: "fixed",
             inset: 0,

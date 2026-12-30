@@ -96,6 +96,21 @@
   box-shadow: 0 0 0 3px rgba(49, 94, 156, 0.15);
 }
 
+/* Public-site form fields set outline:none inline and relied on nothing
+   replacing it — this restores a visible focus ring for keyboard users. */
+.site-input-focus-ring:focus-visible {
+  outline: none;
+  border-color: #315E9C;
+  box-shadow: 0 0 0 3px rgba(49, 94, 156, 0.15);
+}
+
+/* Same bug as above, but this field sits on a dark/translucent pill with no
+   border of its own — a blue ring would barely show, so it gets a light one. */
+.site-search-input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
 .comment-details summary {
   list-style: none;
   cursor: pointer;

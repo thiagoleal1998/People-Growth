@@ -285,6 +285,7 @@
     "training": "Treinamentos"
   },
   "common": {
+    "skipToContent": "Pular para o conteúdo principal",
     "loading": "Carregando...",
     "error": "Algo deu errado. Tente novamente.",
     "back": "Voltar",

@@ -90,7 +90,7 @@ export function CommentForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Seu nome"
-          style={inputStyle}
+          className="site-input-focus-ring" style={inputStyle}
         />
         <input
           type="email"
@@ -99,7 +99,7 @@ export function CommentForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Seu e-mail (não é publicado)"
-          style={inputStyle}
+          className="site-input-focus-ring" style={inputStyle}
         />
       </div>
       <textarea
@@ -110,7 +110,7 @@ export function CommentForm({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder={parentId ? "Escreva sua resposta..." : "Deixe seu comentário..."}
-        style={{ ...inputStyle, resize: "vertical" }}
+        className="site-input-focus-ring" style={{ ...inputStyle, resize: "vertical" }}
       />
 
       {status === "error" && (

@@ -80,6 +80,7 @@ export function NewsletterForm({ compact = false, light = false }: { compact?: b
           placeholder="Seu melhor e-mail"
           aria-label="Seu melhor e-mail"
           required
+          className="site-input-focus-ring"
           style={{
             flex: 1,
             minWidth: 0,

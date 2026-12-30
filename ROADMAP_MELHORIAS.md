@@ -54,8 +54,31 @@ ponto de bloquear o que já foi corrigido.
   (botões/links cujo único conteúdo é um ícone, sem texto) em todo o site
   público (`(public)/`, `cartao/[slug]`, `components/`) — **nenhum
   problema encontrado**: todos já tinham `aria-label`/`title`/texto
-  visível. Ainda não auditado: navegação/ordem de foco por teclado,
-  rótulos de formulário, hierarquia de headings.
+  visível. **Rótulos de formulário** (auditados e corrigidos nesta
+  rodada): `ContactForm`/`ErrorReportButton`/`LeadershipAssessmentTool`
+  tinham `<label>` sem `htmlFor`/`id`; `CommentForm`/`NewsletterForm`/
+  `ResourceDownloadButton`/`SiteSearchBar` tinham só `placeholder`, sem
+  nome acessível — todos corrigidos (`useId`/`htmlFor`/`aria-label`,
+  zero mudança visual). **Hierarquia de headings** (auditada): `/esportes`
+  tinha H1 duplicado (título da aba + "Esportes") em todas as 5 abas —
+  **corrigido** nesta rodada. A home também tem dois H1 (artigo em
+  destaque + hero de marketing) — ver "H1 duplicado e reorganização da
+  home" acima, fica pendente de aprovação por ser a própria home. ~10
+  páginas de listagem pulam de H1 para H3 nos títulos de card (sem H2
+  entre eles) — severidade baixa (é estrutura visual, não quebra leitura
+  de fora para dentro), não corrigido ainda. **Navegação por teclado**
+  (auditada e corrigida nesta rodada): faltava skip-to-content (agora
+  existe); 5 campos perdiam o anel de foco por `outline:none` sem
+  substituto (corrigido); o lightbox de imagem do artigo só abria com
+  mouse, `<img>` cru nunca focável (corrigido — `markdown-lite.ts` agora
+  emite `tabindex`/`role="button"`, `useImageLightbox` ganhou handler de
+  teclado); `ImageLightbox`/`ZoomableAvatar`/`ErrorReportButton` não
+  tinham `role="dialog"`, Escape, nem gestão de foco ao abrir/fechar
+  (corrigido nos três). Com isso, a auditoria de acessibilidade do site
+  público que não dependia de aprovação está completa — o que resta
+  (H1 duplicado da home, headings H1→H3 nas listagens, auditoria de
+  teclado/foco do admin e autor) está listado acima/abaixo conforme o
+  caso.
 - **Contraste de cores**: calculado (fórmula oficial do WCAG, não
   "no olho") para todas as cores de texto do design system
   (`--site-text/-text-secondary/-muted/-faint`) contra seus fundos

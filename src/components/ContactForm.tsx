@@ -95,7 +95,7 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Seu nome"
-            style={inputStyle}
+            className="site-input-focus-ring" style={inputStyle}
           />
         </div>
         <div>
@@ -109,7 +109,7 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="seu@email.com"
-            style={inputStyle}
+            className="site-input-focus-ring" style={inputStyle}
           />
         </div>
       </div>
@@ -125,7 +125,7 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder="(11) 99999-9999"
-            style={inputStyle}
+            className="site-input-focus-ring" style={inputStyle}
           />
         </div>
         <div>
@@ -136,7 +136,7 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
             id={serviceId}
             value={form.service}
             onChange={(e) => setForm({ ...form, service: e.target.value })}
-            style={inputStyle}
+            className="site-input-focus-ring" style={inputStyle}
           >
             <option value="">Selecione...</option>
             <option>Consultoria Estratégica</option>
@@ -162,6 +162,7 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
           onChange={(e) => setForm({ ...form, message: e.target.value })}
           placeholder="Conte um pouco sobre seu projeto ou desafio..."
           rows={compact ? 3 : 5}
+          className="site-input-focus-ring"
           style={{ ...inputStyle, resize: "vertical" }}
         />
       </div>

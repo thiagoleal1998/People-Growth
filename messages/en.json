@@ -285,6 +285,7 @@
     "training": "Training"
   },
   "common": {
+    "skipToContent": "Skip to main content",
     "loading": "Loading...",
     "error": "Something went wrong. Please try again.",
     "back": "Back",

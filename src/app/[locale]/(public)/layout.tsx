@@ -1,3 +1,4 @@
+import { SkipToContentLink } from "@/components/layout/SkipToContentLink";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/layout/CookieBanner";
@@ -46,9 +47,10 @@ export default async function PublicLayout({
 
   return (
     <>
+      <SkipToContentLink />
       <UtilityBar cityName={weatherCity} lat={weatherLat} lon={weatherLon} />
       <Navbar logoUrl={logoUrl} mediaEnabled={mediaEnabled} portfolioEnabled={portfolioEnabled} coursesEnabled={coursesEnabled} institucionalEnabled={institucionalEnabled} />
-      <main className="public-main" style={{ paddingTop: "6.43rem" }}>
+      <main id="main-content" className="public-main" style={{ paddingTop: "6.43rem" }}>
         <CategoryNavVisibilityProvider>
           <CategoryNavSlot>
             <CategoryNav />

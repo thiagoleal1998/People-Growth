@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.69.1**.
+Versão de `src/lib/version.ts` ao final: **3.70.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -160,3 +160,46 @@ público. Achados corrigidos:
   o briefing original da auditoria marcou como precisando de aprovação
   explícita antes de mexer (reorganização estrutural da home), então fica
   pendente de decisão do usuário em vez de ser corrigido agora.
+
+## `pendente` — Corrige navegação por teclado no site público (3.69.1 → 3.70.0)
+
+Último item da auditoria WCAG 2.2 AA que não precisava de aprovação
+(auditoria feita por um agente em background, fork read-only). Achados
+corrigidos:
+
+- **Skip-to-content**: não existia. Novo componente
+  `src/components/layout/SkipToContentLink.tsx` (visualmente oculto até
+  receber foco, via CSS `:focus` puro — não `onFocus`/`onBlur`, porque é
+  um Server Component e um handler inline num elemento DOM cru quebraria
+  a página em produção) + `id="main-content"` no `<main>` de
+  `[locale]/(public)/layout.tsx`. Antes, um usuário de teclado precisava
+  tabular pela barra utilitária e todo o menu em toda página.
+- **`outline:none` sem substituto**: 5 campos do site público perdiam o
+  anel de foco do navegador sem nada no lugar (`ContactForm`,
+  `CommentForm`, `NewsletterForm`, `SiteSearchBar`,
+  `ArticlesExplorer.tsx` — este último também ganhou `aria-label`, não
+  tinha rótulo algum). Corrigido com duas classes novas em `globals.css`
+  (`.site-input-focus-ring` — anel azul, para campos sobre fundo claro;
+  `.site-search-input` — anel branco, para o campo translúcido sobre a
+  navbar escura).
+- **Lightbox de imagem só por mouse**: `useImageLightbox` (usado pelo
+  corpo do artigo, páginas institucionais, comentários/chamados) abria o
+  zoom com um listener de `click` cru num `<img>` solto dentro do HTML do
+  markdown-lite — `<img>` nunca recebe foco de teclado, então o recurso
+  era inacessível via teclado. `src/lib/markdown-lite.ts` passa a emitir
+  `tabindex="0" role="button" aria-label="Ampliar imagem"` nas duas
+  figuras com zoom; `useImageLightbox` ganhou um listener de `keydown`
+  (Enter/Espaço) ao lado do de `click`.
+- **Modais sem trap de foco/Escape/retorno de foco**: `ImageLightbox`,
+  `ZoomableAvatar` e o diálogo de `ErrorReportButton` eram overlays
+  `position:fixed` sem `role="dialog"`, sem fechar com Escape, sem mover
+  o foco para dentro ao abrir nem devolver ao gatilho ao fechar — um
+  usuário de teclado conseguia tabular por trás do overlay escurecido.
+  Corrigido nos três: foco vai para o botão de fechar (ou, no caso do
+  `ErrorReportButton`, um trap completo por `Tab`/`Shift+Tab` entre todos
+  os campos do formulário, via `querySelectorAll` de elementos
+  focáveis) ao abrir, Escape fecha, foco volta para o elemento que abriu
+  o modal ao fechar.
+- Verificado ao vivo (`curl` contra build de produção local): skip-link e
+  `id="main-content"` na home, `tabindex`/`role` nas imagens de um
+  artigo real, botão do `ZoomableAvatar` intacto em `/sobre/[slug]`.

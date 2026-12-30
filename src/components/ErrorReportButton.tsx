@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { X, Loader2 } from "lucide-react";
+
+const FOCUSABLE_SELECTOR = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function ErrorReportButton() {
   const descriptionId = useId();
@@ -10,12 +12,47 @@ export function ErrorReportButton() {
   const [description, setDescription] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Tracks whether the dialog has ever opened, so the effect below doesn't
+  // steal focus onto the trigger button on first mount (open starts false).
+  const hasOpenedRef = useRef(false);
 
   function close() {
     setOpen(false);
     setStatus("idle");
     setDescription("");
     setEmail("");
+  }
+
+  useEffect(() => {
+    if (open) {
+      hasOpenedRef.current = true;
+      closeButtonRef.current?.focus();
+    } else if (hasOpenedRef.current) {
+      triggerButtonRef.current?.focus();
+    }
+  }, [open]);
+
+  function handleDialogKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      close();
+      return;
+    }
+    if (e.key !== "Tab" || !dialogRef.current) return;
+    const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -40,6 +77,7 @@ export function ErrorReportButton() {
   return (
     <>
       <button
+        ref={triggerButtonRef}
         type="button"
         onClick={() => setOpen(true)}
         style={{
@@ -73,7 +111,12 @@ export function ErrorReportButton() {
           }}
         >
           <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Comunicar erro"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={handleDialogKeyDown}
             style={{
               backgroundColor: "var(--site-card)",
               borderRadius: "1rem",
@@ -85,6 +128,7 @@ export function ErrorReportButton() {
             }}
           >
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={close}
               aria-label="Fechar"
