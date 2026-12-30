@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.72.0**.
+Versão de `src/lib/version.ts` ao final: **3.73.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -307,3 +307,68 @@ assumia:
   de contraste/heading, integração com Search Console) continuam
   pendentes de aprovação — ver `ROADMAP_MELHORIAS.md` e
   `PROPOSTA_SEO_INTELLIGENCE.md`.
+
+## `pendente` — Implementa Fases 2 e 3 do módulo Festina SEO Intelligence (3.72.0 → 3.73.0)
+
+- **Migração nova `119_seo_intelligence_fase2.sql`** (**ainda não rodada no
+  Supabase**): adiciona `seo_intelligence_runs.trigger_type`
+  (`manual`/`scheduled`) e amplia o `CHECK` de `issue_type` para os 5 tipos
+  novos abaixo; semeia o template de notificação do alerta de severidade
+  alta (mesmo padrão incremental de `104_tasks_notification_templates.sql`).
+- **Agendamento automático + histórico**: novo
+  `src/app/api/cron/seo-intelligence/route.ts` (gatilho `CRON_SECRET`,
+  mesmo padrão de `find-deals`/`social-followers`), registrado em
+  `vercel.json` para rodar toda segunda-feira às 6h. A lógica de "criar
+  execução → rodar → gravar problemas → atualizar status → alertar" foi
+  extraída para `src/lib/seo-intelligence-run.ts`, compartilhada pela rota
+  manual e pela agendada (só o `trigger_type` e se roda a checagem do
+  Search Console mudam). A aba "Diagnóstico" agora mostra as últimas 10
+  execuções (data, gatilho manual/agendado, status, páginas, problemas) e
+  permite clicar em qualquer uma para ver os problemas daquela execução
+  específica, não só da mais recente.
+- **Contraste de cores automatizado** (`checkDesignSystemContrast` em
+  `src/lib/seo-intelligence.ts`): a cada varredura, busca o CSS real
+  publicado (via a tag `<link rel="stylesheet">` que a home já carrega —
+  não um valor copiado à mão, para não parar de pegar uma regressão futura
+  numa variável `--site-*`) e roda a mesma fórmula de luminância relativa
+  do WCAG usada para corrigir `--site-faint` nesta auditoria, nos 8 pares
+  texto/fundo que os componentes realmente usam, nos dois temas.
+  **Already found a real, previously-unaudited issue on first run**:
+  `--site-muted` sobre `--site-surface-alt` no modo claro está em 4.31:1
+  (mínimo 4.5:1) — não fazia parte do que foi corrigido nesta auditoria
+  (só `--site-faint` tinha sido medido); fica registrado para decisão
+  futura, não corrigido agora (fora do escopo deste commit).
+- **Hierarquia de headings automatizada** (`checkHeadingHierarchy`,
+  reaproveitando o HTML que cada página já busca, sem requisição extra):
+  reporta H1 ausente/duplicado e o primeiro salto de nível de heading por
+  página. Rodando contra produção, confirma os ~10 casos de salto
+  H1→H3/H1→H4 que o fork de auditoria desta sessão já tinha encontrado
+  manualmente (ver `ROADMAP_MELHORIAS.md`) — agora automatizado.
+- **Declínio de posição/CTR via Search Console** (`getPagePositionChanges`
+  em `src/lib/search-console.ts`, `getSearchConsoleDeclineIssues` em
+  `seo-intelligence.ts`): compara os últimos 28 dias com os 28 anteriores,
+  por página, e sinaliza queda de posição (>5) ou de CTR (>30% relativo)
+  em páginas com tráfego real no período anterior (piso de 10
+  impressões). Roda **só** na varredura agendada semanal, não no botão
+  manual — evita gastar a cota da API do Search Console a cada clique.
+  Testado ao vivo contra o Search Console real da produção: encontrou 4
+  páginas com queda real (incluindo a home, cujo CTR caiu de ~38% para
+  ~9% apesar da posição ter melhorado).
+- **Alerta de problema novo de severidade alta**: depois de cada
+  varredura (manual ou agendada), compara os problemas de severidade alta
+  encontrados com os da execução anterior; se houver algum novo (mesma
+  página + mesmo tipo não existia antes), notifica todos os admins
+  (sino + push, reaproveitando `src/lib/notify.ts`) com link direto para
+  a aba Diagnóstico.
+- Verificado: `tsc --noEmit`, `eslint` e `next build` limpos; crawler
+  completo rodado ao vivo contra a produção real (208 páginas, achou os
+  103 saltos de heading e o problema de contraste citados acima); a
+  comparação do Search Console também rodada ao vivo com credenciais
+  reais; servidor de produção testado — página de Configurações
+  redireciona sem sessão, rota manual retorna 403 sem admin, rota de cron
+  retorna 401 sem o `CRON_SECRET` certo.
+- Fases 2/3 implementadas **não incluem** a parte de "páginas indexadas
+  vs. no sitemap mas não indexadas" (precisaria da API de Index
+  Coverage/URL Inspection do Search Console, uma chamada por URL, cota
+  separada) — deixada de fora de propósito, como a proposta já sinalizava
+  como incerta; ver `PROPOSTA_SEO_INTELLIGENCE.md`.

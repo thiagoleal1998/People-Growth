@@ -210,6 +210,7 @@ type SeoIntelligenceRunRow = {
   started_at: string;
   finished_at: string | null;
   status: "running" | "completed" | "failed";
+  trigger_type: "manual" | "scheduled";
   pages_checked: number;
   issues_found: number;
   error_message: string | null;
@@ -219,7 +220,17 @@ type SeoIntelligenceIssueRow = {
   id: string;
   run_id: string;
   page_url: string;
-  issue_type: "broken_link" | "missing_canonical" | "missing_hreflang" | "missing_structured_data" | "invalid_json_ld";
+  issue_type:
+    | "broken_link"
+    | "missing_canonical"
+    | "missing_hreflang"
+    | "missing_structured_data"
+    | "invalid_json_ld"
+    | "low_contrast"
+    | "missing_h1"
+    | "multiple_h1"
+    | "heading_level_skip"
+    | "search_console_decline";
   severity: "high" | "medium" | "low";
   description: string;
   created_at: string;

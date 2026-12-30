@@ -13,7 +13,8 @@ export type NotificationTemplateKey =
   | "instruction_item_created"
   | "message_received"
   | "task_assigned"
-  | "task_comment_added";
+  | "task_comment_added"
+  | "seo_intelligence_issue_found";
 
 export function renderTemplateText(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_match, key: string) => vars[key] ?? "");
@@ -37,6 +38,7 @@ export const NOTIFICATION_TEMPLATE_AUDIENCE: Record<NotificationTemplateKey, Not
   message_received: "ambos",
   task_assigned: "ambos",
   task_comment_added: "ambos",
+  seo_intelligence_issue_found: "admin",
 };
 
 // Not real data — just plausible stand-ins so the admin's live preview
@@ -52,4 +54,5 @@ export const NOTIFICATION_TEMPLATE_PREVIEW_VARS: Record<NotificationTemplateKey,
   message_received: { sender: "Gustavo Monken", preview: "Oi, dúvida rápida sobre essa instrução..." },
   task_assigned: { assigner: "Gustavo Monken", task_code: "CGF-0012 | 2026", title: "Revisar contrato do evento" },
   task_comment_added: { author: "Gustavo Monken", task_code: "CGF-0012 | 2026", title: "Revisar contrato do evento", preview: "Já revisei, só falta a cláusula 4." },
+  seo_intelligence_issue_found: { count: "2" },
 };

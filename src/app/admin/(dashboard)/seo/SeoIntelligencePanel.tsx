@@ -10,6 +10,7 @@ export type SeoIntelligenceRun = {
   startedAt: string;
   finishedAt: string | null;
   status: "running" | "completed" | "failed";
+  triggerType: "manual" | "scheduled";
   pagesChecked: number;
   issuesFound: number;
   errorMessage: string | null;
@@ -17,7 +18,17 @@ export type SeoIntelligenceRun = {
 
 export type SeoIntelligenceIssue = {
   pageUrl: string;
-  issueType: "broken_link" | "missing_canonical" | "missing_hreflang" | "missing_structured_data" | "invalid_json_ld";
+  issueType:
+    | "broken_link"
+    | "missing_canonical"
+    | "missing_hreflang"
+    | "missing_structured_data"
+    | "invalid_json_ld"
+    | "low_contrast"
+    | "missing_h1"
+    | "multiple_h1"
+    | "heading_level_skip"
+    | "search_console_decline";
   severity: "high" | "medium" | "low";
   description: string;
 };
@@ -28,6 +39,11 @@ const ISSUE_TYPE_LABELS: Record<SeoIntelligenceIssue["issueType"], string> = {
   missing_hreflang: "Hreflang ausente",
   missing_structured_data: "Dados estruturados ausentes",
   invalid_json_ld: "JSON-LD inválido",
+  low_contrast: "Contraste insuficiente",
+  missing_h1: "H1 ausente",
+  multiple_h1: "H1 duplicado",
+  heading_level_skip: "Salto de heading",
+  search_console_decline: "Queda no Search Console",
 };
 
 const SEVERITY_TONE: Record<SeoIntelligenceIssue["severity"], "danger" | "warning" | "neutral"> = {
@@ -38,10 +54,25 @@ const SEVERITY_TONE: Record<SeoIntelligenceIssue["severity"], "danger" | "warnin
 
 const SEVERITY_ORDER: Record<SeoIntelligenceIssue["severity"], number> = { high: 0, medium: 1, low: 2 };
 
-export function SeoIntelligencePanel({ latestRun, issues }: { latestRun: SeoIntelligenceRun | null; issues: SeoIntelligenceIssue[] }) {
+function RunStatusBadge({ status }: { status: SeoIntelligenceRun["status"] }) {
+  return (
+    <Badge tone={status === "completed" ? "success" : status === "failed" ? "danger" : "neutral"}>
+      {status === "completed" ? "Concluída" : status === "failed" ? "Falhou" : "Em andamento"}
+    </Badge>
+  );
+}
+
+export function SeoIntelligencePanel({
+  recentRuns,
+  issuesByRun,
+}: {
+  recentRuns: SeoIntelligenceRun[];
+  issuesByRun: Record<string, SeoIntelligenceIssue[]>;
+}) {
   const router = useRouter();
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(recentRuns[0]?.id ?? null);
 
   async function runCheck() {
     setRunning(true);
@@ -58,13 +89,18 @@ export function SeoIntelligencePanel({ latestRun, issues }: { latestRun: SeoInte
     }
   }
 
-  const sortedIssues = [...issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  const latestRun = recentRuns[0] ?? null;
+  const selectedRun = recentRuns.find((r) => r.id === selectedRunId) ?? latestRun;
+  const selectedIssues = selectedRun ? (issuesByRun[selectedRun.id] ?? []) : [];
+  const sortedIssues = [...selectedIssues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 
   return (
     <div>
       <p style={{ fontSize: "0.8125rem", color: "var(--admin-muted)", marginBottom: "1.375rem" }}>
         Varredura técnica do site público (a partir do sitemap) checando canonical, hreflang, dados
-        estruturados e links quebrados — não mede tráfego, só saúde técnica de SEO.
+        estruturados, links quebrados, contraste de cores e hierarquia de headings — roda sob demanda
+        ou automaticamente toda segunda-feira (que também compara posição/CTR no Search Console).
+        Não mede tráfego, só saúde técnica de SEO.
       </p>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
@@ -79,9 +115,7 @@ export function SeoIntelligencePanel({ latestRun, issues }: { latestRun: SeoInte
             <>
               <div>
                 <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginBottom: "0.25rem" }}>Status</div>
-                <Badge tone={latestRun.status === "completed" ? "success" : latestRun.status === "failed" ? "danger" : "neutral"}>
-                  {latestRun.status === "completed" ? "Concluída" : latestRun.status === "failed" ? "Falhou" : "Em andamento"}
-                </Badge>
+                <RunStatusBadge status={latestRun.status} />
               </div>
               <div>
                 <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginBottom: "0.25rem" }}>Páginas verificadas</div>
@@ -128,41 +162,79 @@ export function SeoIntelligencePanel({ latestRun, issues }: { latestRun: SeoInte
         </p>
       )}
 
-      {!latestRun ? (
+      {recentRuns.length === 0 ? (
         <EmptyState text="Nenhuma varredura rodou ainda. Clique em “Rodar verificação agora” para a primeira." />
-      ) : sortedIssues.length === 0 ? (
-        <EmptyState text="Nenhum problema encontrado na última varredura." />
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
-          {sortedIssues.map((issue, i) => (
-            <div
-              key={`${issue.pageUrl}-${issue.issueType}-${i}`}
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "0.75rem",
-                padding: "0.75rem 0.875rem",
-                borderRadius: "0.625rem",
-                backgroundColor: "var(--admin-surface-alt)",
-                border: "1px solid var(--admin-border)",
-                minWidth: 0,
-              }}
-            >
-              <Badge tone={SEVERITY_TONE[issue.severity]}>{ISSUE_TYPE_LABELS[issue.issueType]}</Badge>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <a
-                  href={issue.pageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--admin-text)", textDecoration: "none", wordBreak: "break-all" }}
-                >
-                  {issue.pageUrl}
-                </a>
-                <p style={{ fontSize: "0.8125rem", color: "var(--admin-muted)", marginTop: "0.25rem" }}>{issue.description}</p>
+        <>
+          {recentRuns.length > 1 && (
+            <div style={{ marginBottom: "1.25rem" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--admin-faint)", marginBottom: "0.5rem" }}>Histórico de execuções</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+                {recentRuns.map((run) => (
+                  <button
+                    key={run.id}
+                    type="button"
+                    onClick={() => setSelectedRunId(run.id)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.75rem",
+                      padding: "0.5rem 0.75rem",
+                      borderRadius: "0.5rem",
+                      border: `1px solid ${selectedRun?.id === run.id ? "#315E9C" : "var(--admin-border)"}`,
+                      backgroundColor: selectedRun?.id === run.id ? "rgba(49, 94, 156,0.08)" : "transparent",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      fontSize: "0.8125rem",
+                      color: "var(--admin-text)",
+                    }}
+                  >
+                    <span style={{ minWidth: "11rem" }}>{new Date(run.startedAt).toLocaleString("pt-BR")}</span>
+                    <Badge tone="neutral">{run.triggerType === "scheduled" ? "Agendada" : "Manual"}</Badge>
+                    <RunStatusBadge status={run.status} />
+                    <span style={{ color: "var(--admin-muted)" }}>{run.pagesChecked} páginas</span>
+                    <span style={{ color: "var(--admin-muted)" }}>{run.issuesFound} problema(s)</span>
+                  </button>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
+          )}
+
+          {sortedIssues.length === 0 ? (
+            <EmptyState text="Nenhum problema encontrado nessa varredura." />
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
+              {sortedIssues.map((issue, i) => (
+                <div
+                  key={`${issue.pageUrl}-${issue.issueType}-${i}`}
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "0.75rem",
+                    padding: "0.75rem 0.875rem",
+                    borderRadius: "0.625rem",
+                    backgroundColor: "var(--admin-surface-alt)",
+                    border: "1px solid var(--admin-border)",
+                    minWidth: 0,
+                  }}
+                >
+                  <Badge tone={SEVERITY_TONE[issue.severity]}>{ISSUE_TYPE_LABELS[issue.issueType]}</Badge>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <a
+                      href={issue.pageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--admin-text)", textDecoration: "none", wordBreak: "break-all" }}
+                    >
+                      {issue.pageUrl}
+                    </a>
+                    <p style={{ fontSize: "0.8125rem", color: "var(--admin-muted)", marginTop: "0.25rem" }}>{issue.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

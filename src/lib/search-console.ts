@@ -107,3 +107,90 @@ export async function getSearchConsoleSummary(range?: { startDate: Date; endDate
     return { status: "error", message: err instanceof Error ? err.message : String(err) };
   }
 }
+
+export type PagePositionChange = {
+  page: string;
+  currentPosition: number;
+  previousPosition: number;
+  currentCtr: number;
+  previousCtr: number;
+  currentImpressions: number;
+  previousImpressions: number;
+};
+
+const DECLINE_WINDOW_DAYS = 28;
+// Pages with too few impressions swing wildly period-to-period on their own
+// — this floor (on the *previous* period, so a page that only just started
+// getting traffic isn't flagged as "declining" from near-zero) keeps the
+// comparison to pages where a real drop means something.
+const MIN_IMPRESSIONS = 10;
+const POSITION_DROP_THRESHOLD = 5;
+const CTR_RELATIVE_DROP_THRESHOLD = 0.3;
+
+// Fase 3 of the Festina SEO Intelligence module — compares the last 28 days
+// against the 28 days before that (dimension=page) and flags pages whose
+// average position got meaningfully worse or whose CTR dropped a lot,
+// despite having had real traffic in the prior period. Called only from
+// the weekly scheduled run (src/app/api/cron/seo-intelligence/route.ts),
+// not the on-demand admin button — two extra Search Console API calls per
+// run is fine weekly, not worth paying on every manual click.
+export async function getPagePositionChanges(): Promise<
+  | { status: "unconfigured" }
+  | { status: "error"; message: string }
+  | { status: "ok"; changes: PagePositionChange[] }
+> {
+  const client = getClient();
+  const siteUrl = process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL;
+  if (!client || !siteUrl) return { status: "unconfigured" };
+
+  const maxEndDate = new Date();
+  maxEndDate.setDate(maxEndDate.getDate() - 3);
+  const currentEnd = maxEndDate;
+  const currentStart = new Date(currentEnd.getTime() - DECLINE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const previousEnd = new Date(currentStart.getTime() - 24 * 60 * 60 * 1000);
+  const previousStart = new Date(previousEnd.getTime() - DECLINE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+
+  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+
+  async function queryPages(startDate: Date, endDate: Date): Promise<SearchConsoleRow[]> {
+    const { token } = await client!.getAccessToken();
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ startDate: fmt(startDate), endDate: fmt(endDate), dimensions: ["page"], rowLimit: 100 }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`Search Console API respondeu ${res.status}: ${detail.slice(0, 200)}`);
+    }
+    const json = (await res.json()) as { rows?: SearchConsoleRow[] };
+    return json.rows ?? [];
+  }
+
+  try {
+    const [currentRows, previousRows] = await Promise.all([queryPages(currentStart, currentEnd), queryPages(previousStart, previousEnd)]);
+    const previousByPage = new Map(previousRows.map((r) => [r.keys[0], r]));
+    const changes: PagePositionChange[] = [];
+    for (const current of currentRows) {
+      const page = current.keys[0];
+      const previous = previousByPage.get(page);
+      if (!previous || previous.impressions < MIN_IMPRESSIONS) continue;
+      const positionDrop = current.position - previous.position;
+      const ctrRelativeDrop = previous.ctr > 0 ? (previous.ctr - current.ctr) / previous.ctr : 0;
+      if (positionDrop > POSITION_DROP_THRESHOLD || ctrRelativeDrop > CTR_RELATIVE_DROP_THRESHOLD) {
+        changes.push({
+          page,
+          currentPosition: current.position,
+          previousPosition: previous.position,
+          currentCtr: current.ctr,
+          previousCtr: previous.ctr,
+          currentImpressions: current.impressions,
+          previousImpressions: previous.impressions,
+        });
+      }
+    }
+    return { status: "ok", changes };
+  } catch (err) {
+    return { status: "error", message: err instanceof Error ? err.message : String(err) };
+  }
+}

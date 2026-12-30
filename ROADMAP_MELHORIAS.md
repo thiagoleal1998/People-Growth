@@ -35,12 +35,22 @@ ponto de bloquear o que já foi corrigido.
   — o código tolera a ausência das tabelas sem quebrar a página, mas a
   funcionalidade só fica utilizável depois da migração rodar.
 
-## Precisa de aprovação explícita antes de mexer
-
-- **Módulo "Festina SEO Intelligence" — Fases 2 e 3**: agendamento
-  automático/histórico de execuções, checagem automática de contraste e
-  hierarquia de headings (Fase 2), integração mais profunda com o Search
-  Console e alertas (Fase 3) — ver `PROPOSTA_SEO_INTELLIGENCE.md`.
+- **Módulo "Festina SEO Intelligence" — Fases 2 e 3**: implementadas —
+  ver `CHANGELOG_OTIMIZACOES.md`. **Pendente de ação manual**: a migração
+  `119_seo_intelligence_fase2.sql` ainda não foi rodada no SQL editor do
+  Supabase (precisa rodar depois da 118, se ainda não tiver rodado). Até
+  lá, o botão "Rodar verificação agora" e a varredura semanal automática
+  vão falhar ao tentar gravar um `trigger_type`/tipo de problema novo que
+  o banco ainda não aceita.
+- **Achado real da checagem automática de contraste, ainda não
+  corrigido**: `--site-muted` sobre `--site-surface-alt` no modo claro
+  está em 4.31:1 (mínimo WCAG AA de 4.5:1 para texto normal) — não fazia
+  parte do que foi medido/corrigido nesta auditoria (só `--site-faint`
+  tinha sido verificado). Fica registrado para decisão futura.
+- A parte de "páginas indexadas no Google vs. apenas no sitemap" (Fase 3)
+  não foi implementada — precisaria da API de Index Coverage/URL
+  Inspection do Search Console (cota por URL, investigação à parte), como
+  a proposta já sinalizava como incerto.
 
 ## Auditorias ainda não feitas (escopo do briefing original, não começado)
 

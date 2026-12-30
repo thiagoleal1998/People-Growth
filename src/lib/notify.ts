@@ -18,6 +18,10 @@ export const DEFAULT_TEMPLATES: Record<NotificationTemplateKey, { title: string;
   message_received: { title: "{{sender}} te enviou uma mensagem", body: "{{preview}}" },
   task_assigned: { title: "{{assigner}} te adicionou numa tarefa", body: '{{task_code}} — "{{title}}"' },
   task_comment_added: { title: "{{author}} comentou em {{task_code}}", body: "{{preview}}" },
+  seo_intelligence_issue_found: {
+    title: "Novo(s) problema(s) de SEO encontrado(s)",
+    body: "{{count}} problema(s) de severidade alta na última varredura — confira em Configurações → SEO → Diagnóstico.",
+  },
 };
 
 export async function renderNotificationTemplate(

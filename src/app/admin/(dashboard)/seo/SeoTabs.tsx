@@ -77,14 +77,14 @@ export function SeoTabs({
   values,
   action,
   siteUrl,
-  latestSeoIntelligenceRun,
-  seoIntelligenceIssues,
+  recentSeoIntelligenceRuns,
+  seoIntelligenceIssuesByRun,
 }: {
   values: Record<string, string>;
   action: (formData: FormData) => void;
   siteUrl: string;
-  latestSeoIntelligenceRun: SeoIntelligenceRun | null;
-  seoIntelligenceIssues: SeoIntelligenceIssue[];
+  recentSeoIntelligenceRuns: SeoIntelligenceRun[];
+  seoIntelligenceIssuesByRun: Record<string, SeoIntelligenceIssue[]>;
 }) {
   const [active, setActive] = useState<TabId>("seo");
 
@@ -122,7 +122,7 @@ export function SeoTabs({
       <div style={{ maxWidth: "900px" }}>
         {tabBar}
         <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}>
-          <SeoIntelligencePanel latestRun={latestSeoIntelligenceRun} issues={seoIntelligenceIssues} />
+          <SeoIntelligencePanel recentRuns={recentSeoIntelligenceRuns} issuesByRun={seoIntelligenceIssuesByRun} />
         </div>
       </div>
     );

@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/cron/find-deals", "schedule": "0 12 * * *" },
-    { "path": "/api/cron/social-followers", "schedule": "0 13 * * *" }
+    { "path": "/api/cron/social-followers", "schedule": "0 13 * * *" },
+    { "path": "/api/cron/seo-intelligence", "schedule": "0 6 * * 1" }
   ]
 }

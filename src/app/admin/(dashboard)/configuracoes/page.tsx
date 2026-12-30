@@ -46,31 +46,46 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
     // Configurações page still loads fine in the meantime.
     client.from("notification_templates").select("*").order("key"),
     // Same tolerance — doesn't exist until migration 118 runs.
-    client.from("seo_intelligence_runs").select("*").order("started_at", { ascending: false }).limit(1),
+    client.from("seo_intelligence_runs").select("*").order("started_at", { ascending: false }).limit(10),
   ]);
-  const latestSeoRun = (seoRunsData ?? [])[0] as
-    | { id: string; started_at: string; finished_at: string | null; status: "running" | "completed" | "failed"; pages_checked: number; issues_found: number; error_message: string | null }
-    | undefined;
-  const { data: seoIssuesData } = latestSeoRun
-    ? await client.from("seo_intelligence_issues").select("page_url,issue_type,severity,description").eq("run_id", latestSeoRun.id)
-    : { data: null };
-  const latestSeoIntelligenceRun: SeoIntelligenceRun | null = latestSeoRun
-    ? {
-        id: latestSeoRun.id,
-        startedAt: latestSeoRun.started_at,
-        finishedAt: latestSeoRun.finished_at,
-        status: latestSeoRun.status,
-        pagesChecked: latestSeoRun.pages_checked,
-        issuesFound: latestSeoRun.issues_found,
-        errorMessage: latestSeoRun.error_message,
-      }
-    : null;
-  const seoIntelligenceIssues: SeoIntelligenceIssue[] = ((seoIssuesData ?? []) as { page_url: string; issue_type: string; severity: string; description: string }[]).map((row) => ({
-    pageUrl: row.page_url,
-    issueType: row.issue_type as SeoIntelligenceIssue["issueType"],
-    severity: row.severity as SeoIntelligenceIssue["severity"],
-    description: row.description,
+  type SeoRunDbRow = {
+    id: string;
+    started_at: string;
+    finished_at: string | null;
+    status: "running" | "completed" | "failed";
+    trigger_type: "manual" | "scheduled";
+    pages_checked: number;
+    issues_found: number;
+    error_message: string | null;
+  };
+  const seoRuns = (seoRunsData ?? []) as SeoRunDbRow[];
+  const { data: seoIssuesData } =
+    seoRuns.length > 0
+      ? await client.from("seo_intelligence_issues").select("run_id,page_url,issue_type,severity,description").in("run_id", seoRuns.map((r) => r.id))
+      : { data: null };
+  const seoIssuesByRun = new Map<string, SeoIntelligenceIssue[]>();
+  for (const row of (seoIssuesData ?? []) as { run_id: string; page_url: string; issue_type: string; severity: string; description: string }[]) {
+    const issue: SeoIntelligenceIssue = {
+      pageUrl: row.page_url,
+      issueType: row.issue_type as SeoIntelligenceIssue["issueType"],
+      severity: row.severity as SeoIntelligenceIssue["severity"],
+      description: row.description,
+    };
+    const existing = seoIssuesByRun.get(row.run_id);
+    if (existing) existing.push(issue);
+    else seoIssuesByRun.set(row.run_id, [issue]);
+  }
+  const recentSeoIntelligenceRuns: SeoIntelligenceRun[] = seoRuns.map((row) => ({
+    id: row.id,
+    startedAt: row.started_at,
+    finishedAt: row.finished_at,
+    status: row.status,
+    triggerType: row.trigger_type,
+    pagesChecked: row.pages_checked,
+    issuesFound: row.issues_found,
+    errorMessage: row.error_message,
   }));
+  const seoIntelligenceIssuesByRun = Object.fromEntries(seoIssuesByRun);
   const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value ?? ""]));
   const categories = (categoriesData ?? []) as Category[];
   const notificationTemplates = (notificationTemplatesData ?? []) as NotificationTemplate[];
@@ -126,8 +141,8 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         adminMenuItems={adminMenuItems}
         columnistMenuItems={columnistMenuItems}
         electionsStatus={electionsStatus}
-        latestSeoIntelligenceRun={latestSeoIntelligenceRun}
-        seoIntelligenceIssues={seoIntelligenceIssues}
+        recentSeoIntelligenceRuns={recentSeoIntelligenceRuns}
+        seoIntelligenceIssuesByRun={seoIntelligenceIssuesByRun}
       />
     </div>
   );

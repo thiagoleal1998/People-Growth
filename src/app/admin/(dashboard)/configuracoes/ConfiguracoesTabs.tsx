@@ -80,8 +80,8 @@ export function ConfiguracoesTabs({
   adminMenuItems,
   columnistMenuItems,
   electionsStatus,
-  latestSeoIntelligenceRun,
-  seoIntelligenceIssues,
+  recentSeoIntelligenceRuns,
+  seoIntelligenceIssuesByRun,
 }: {
   values: Record<string, string>;
   categories: Category[];
@@ -96,8 +96,8 @@ export function ConfiguracoesTabs({
   adminMenuItems: MenuEditorItem[];
   columnistMenuItems: MenuEditorItem[];
   electionsStatus: ElectionStatusRow[];
-  latestSeoIntelligenceRun: SeoIntelligenceRun | null;
-  seoIntelligenceIssues: SeoIntelligenceIssue[];
+  recentSeoIntelligenceRuns: SeoIntelligenceRun[];
+  seoIntelligenceIssuesByRun: Record<string, SeoIntelligenceIssue[]>;
 }) {
   const [active, setActive] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "identidade");
 
@@ -136,8 +136,8 @@ export function ConfiguracoesTabs({
           values={values}
           action={updateSeoConfigAction}
           siteUrl={siteUrl}
-          latestSeoIntelligenceRun={latestSeoIntelligenceRun}
-          seoIntelligenceIssues={seoIntelligenceIssues}
+          recentSeoIntelligenceRuns={recentSeoIntelligenceRuns}
+          seoIntelligenceIssuesByRun={seoIntelligenceIssuesByRun}
         />
       ) : active === "menus" ? (
         <div style={panelStyle}>
