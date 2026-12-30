@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.76.0**.
+Versão de `src/lib/version.ts` ao final: **3.76.1**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -641,3 +641,11 @@ assumia:
   notificação em si **não** foi disparado de verdade na verificação (usa a
   mesma função já validada em produção para o reset de senha; disparar de
   verdade mandaria um e-mail real e gravaria um lead real no banco).
+
+## `pendente` — Remove as chaves de tradução órfãs do CTA de agendamento (3.76.0 → 3.76.1)
+
+- Decisão explícita do usuário: sem link de agendamento (Calendly ou
+  similar) real hoje, então as chaves órfãs `contact.scheduleTitle`/
+  `scheduleSubtitle` (achado da rodada anterior) foram removidas de
+  `messages/pt.json` e `messages/en.json` em vez de implementadas.
+  Verificado: JSON válido, `tsc --noEmit` e `next build` limpos.

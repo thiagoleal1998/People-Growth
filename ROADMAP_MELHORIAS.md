@@ -165,13 +165,12 @@ ponto de bloquear o que já foi corrigido.
   3 rotas de captação (`/api/contact`, download de recurso com
   `lead_required`, diagnóstico de liderança) — antes nenhuma delas
   avisava ninguém, só ficava esperando alguém checar `/admin/leads`. Ver
-  `CHANGELOG_OTIMIZACOES.md` 3.75.1 → 3.76.0. **Achado pendente de
-  decisão**: `messages/*.json` tem as chaves `contact.scheduleTitle`/
-  `scheduleSubtitle` ("Ou agende diretamente") que não são usadas em
-  nenhum lugar — parece um CTA de agendamento (Calendly ou similar)
-  planejado para `/contato` que nunca foi construído. Se o usuário tiver
-  um link de agendamento real, dá para implementar; senão, as chaves mortas
-  podem ser removidas.
+  `CHANGELOG_OTIMIZACOES.md` 3.75.1 → 3.76.0. **Decidido pelo usuário**:
+  sem link de agendamento real hoje — as chaves órfãs `contact.
+  scheduleTitle`/`scheduleSubtitle` ("Ou agende diretamente") foram
+  removidas em vez de viradas num CTA (3.76.0 → 3.76.1). Se no futuro
+  surgir uma ferramenta de agendamento (Calendly ou similar), dá pra
+  adicionar um CTA de verdade em `/contato` nesse momento.
 - **Core Web Vitals**: medido com Lighthouse local contra produção real
   (sem throttling artificial, que distorcia os números no ambiente
   sandbox) — home: LCP 3.9s, CLS 0, TBT 20ms; artigo: LCP 2.2s, CLS 0,

@@ -262,8 +262,6 @@
     "message": "Message",
     "send": "Send message",
     "success": "Message sent! We'll get back to you soon.",
-    "scheduleTitle": "Or schedule directly",
-    "scheduleSubtitle": "Free 30-minute session.",
     "whatsappCta": "Prefer to talk now? Message us on WhatsApp",
     "whatsappHint": "Faster reply if you already know what you need.",
     "whatsappButton": "Message on WhatsApp",
