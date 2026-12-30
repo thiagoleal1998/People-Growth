@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ContactForm } from "@/components/ContactForm";
+import { WhatsAppContactCta } from "@/components/WhatsAppContactCta";
+import { createClient } from "@/lib/supabase/server";
 import { hreflangAlternates } from "@/lib/seo-url";
 
 export async function generateMetadata({
@@ -17,8 +19,16 @@ export async function generateMetadata({
   };
 }
 
+async function getWhatsappNumber() {
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await (supabase as any).from("site_config").select("value").eq("key", "whatsapp").maybeSingle();
+  return (data?.value as string | null) || null;
+}
+
 export default async function ContatoPage() {
   const t = await getTranslations("contact");
+  const whatsapp = await getWhatsappNumber();
 
   return (
     <>
@@ -44,6 +54,13 @@ export default async function ContatoPage() {
 
       <section className="section-padding" style={{ backgroundColor: "var(--site-surface-alt)" }}>
         <div className="container-xl" style={{ maxWidth: "560px", margin: "0 auto" }}>
+          <WhatsAppContactCta
+            whatsappNumber={whatsapp}
+            prefillText={t("whatsappPrefill")}
+            ctaLabel={t("whatsappCta")}
+            hintLabel={t("whatsappHint")}
+            buttonLabel={t("whatsappButton")}
+          />
           <div style={{ backgroundColor: "var(--site-card)", borderRadius: "1.25rem", padding: "2rem", border: "1px solid var(--site-border)", boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--site-text)", marginBottom: "0.5rem" }}>
               Enviar mensagem

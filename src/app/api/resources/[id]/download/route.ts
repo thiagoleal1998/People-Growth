@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getClientIp, checkRateLimit, looksLikeBot } from "@/lib/rate-limit";
+import { sendAdminNotification } from "@/lib/email";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -46,6 +47,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         source: `Recurso: ${resource.title_pt}`,
         status: "new",
         notes: null,
+      });
+
+      after(async () => {
+        const { data: config } = await client.from("site_config").select("value").eq("key", "contact_email").maybeSingle();
+        const adminEmail = config?.value;
+        if (adminEmail) {
+          await sendAdminNotification(
+            adminEmail,
+            `Novo lead — download de "${resource.title_pt}"`,
+            `<p>Novo lead baixou um recurso gated:</p>
+             <p><strong>Nome:</strong> ${name.trim()}<br/>
+             <strong>E-mail:</strong> ${email.trim()}<br/>
+             <strong>Recurso:</strong> ${resource.title_pt}</p>
+             <p><a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br"}/admin/leads">Ver no painel</a></p>`
+          );
+        }
       });
     }
 

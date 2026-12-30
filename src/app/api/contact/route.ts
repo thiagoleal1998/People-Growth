@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getClientIp, checkRateLimit, looksLikeBot } from "@/lib/rate-limit";
+import { sendAdminNotification } from "@/lib/email";
 import type { Database } from "@/types/database.types";
 
 type LeadInsert = Database["public"]["Tables"]["leads"]["Insert"];
@@ -42,6 +43,25 @@ export async function POST(req: NextRequest) {
     const { error } = await (supabase as any).from("leads").insert(payload);
 
     if (error) throw error;
+
+    after(async () => {
+      const { data: config } = await (supabase as any).from("site_config").select("value").eq("key", "contact_email").maybeSingle();
+      const adminEmail = config?.value;
+      if (adminEmail) {
+        await sendAdminNotification(
+          adminEmail,
+          `Novo contato pelo site — ${name}`,
+          `<p>Novo lead pelo formulário de contato:</p>
+           <p><strong>Nome:</strong> ${name}<br/>
+           <strong>E-mail:</strong> ${email}<br/>
+           ${payload.phone ? `<strong>WhatsApp:</strong> ${payload.phone}<br/>` : ""}
+           ${payload.service_interest ? `<strong>Assunto:</strong> ${payload.service_interest}<br/>` : ""}
+           </p>
+           <p><strong>Mensagem:</strong><br/>${message.replace(/\n/g, "<br/>")}</p>
+           <p><a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br"}/admin/leads">Ver no painel</a></p>`
+        );
+      }
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

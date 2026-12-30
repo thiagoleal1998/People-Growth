@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.75.1**.
+Versão de `src/lib/version.ts` ao final: **3.76.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -596,3 +596,48 @@ assumia:
   página; (3) um visitante que já aceitou antes (`localStorage` já
   presente) continua vendo os scripts carregarem normalmente desde o
   início da visita.
+
+## `pendente` — Auditoria de CRO focada em geração de leads: WhatsApp direto e notificação de novo lead por e-mail (3.75.1 → 3.76.0)
+
+- **Decisão explícita do usuário**: focar a auditoria de CRO/growth em
+  geração de leads (contato + diagnóstico de liderança).
+- **Achado 1**: o único canal de contato de baixa fricção do site
+  (`wa.me` com o número de `site_config.whatsapp`) só aparece na
+  `SocialSidebar` — uma faixa fixa lateral **oculta abaixo de 768px**
+  (`@media (max-width: 768px) { display: none }`). Ou seja, em celular —
+  a maioria do tráfego no Brasil — a página `/contato` e as páginas de
+  `/servicos/[slug]` só ofereciam o formulário multi-campo, sem nenhuma
+  opção de "falar agora" de um toque só.
+  **Corrigido**: novo `src/components/WhatsAppContactCta.tsx`, visível em
+  qualquer tela, usado em `/contato` (acima do formulário) e em
+  `/servicos/[slug]` (no mesmo card lateral do formulário, com o nome do
+  serviço já preenchido na mensagem). Chaves de tradução novas em
+  `messages/pt.json`/`en.json` (`contact.whatsappCta/whatsappHint/
+  whatsappButton/whatsappPrefill`).
+- **Achado 2**: nenhum dos 3 formulários de geração de lead
+  (`/api/contact`, `/api/resources/[id]/download` quando `lead_required`,
+  `/api/tools/leadership-assessment`) notificava ninguém — o lead só
+  aparecia em `/admin/leads` para quem fosse checar manualmente. Velocidade
+  de resposta a um lead é um dos fatores de conversão mais estabelecidos em
+  CRO, e aqui dependia inteiramente de alguém lembrar de checar o painel.
+  **Corrigido**: as 3 rotas agora chamam `sendAdminNotification()`
+  (`src/lib/email.ts`, já usado em `password-reset-request`) para
+  `site_config.contact_email`, via `after()` (não bloqueia a resposta ao
+  visitante), com link direto para `/admin/leads`.
+- **Achado 3, registrado mas não corrigido**: `messages/pt.json`/`en.json`
+  têm as chaves `contact.scheduleTitle`/`scheduleSubtitle` ("Ou agende
+  diretamente" / "Sessão gratuita de 30 minutos") que **não são usadas em
+  nenhum lugar do código** — sugerindo que havia um CTA de agendamento
+  direto (tipo Calendly) planejado para `/contato` que nunca foi construído
+  ou foi removido sem limpar a tradução. Não implementado nesta rodada por
+  depender de uma ferramenta de agendamento real do usuário (link do
+  Calendly ou similar) — fica como pergunta em aberto.
+- **Verificado**: `tsc --noEmit`, `eslint` (mesmos warnings pré-existentes
+  de `as any`, nenhum novo) e `next build` limpos. Confirmado ao vivo, num
+  servidor local de produção, que o link `wa.me` em `/contato` e em
+  `/servicos/consultoria-estrategica` usa o número real configurado e a
+  mensagem pré-preenchida (com o nome do serviço, no caso da página de
+  serviço) vem corretamente codificada na URL. O envio de e-mail de
+  notificação em si **não** foi disparado de verdade na verificação (usa a
+  mesma função já validada em produção para o reset de senha; disparar de
+  verdade mandaria um e-mail real e gravaria um lead real no banco).

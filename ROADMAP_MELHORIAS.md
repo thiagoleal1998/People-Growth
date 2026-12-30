@@ -158,8 +158,20 @@ ponto de bloquear o que já foi corrigido.
   "Eventos principais" (key events) no GA4 e criar os eventos
   correspondentes em Gerenciador de Eventos do Meta, para que apareçam
   como conversões otimizáveis nas campanhas.
-- **CRO/growth (funil, CTAs)**: não feito — depende de metas de conversão
-  que são decisão de negócio do usuário, não algo a inventar unilateralmente.
+- **CRO/growth (funil, CTAs)**: usuário escolheu focar em geração de leads
+  (contato + diagnóstico de liderança). **Corrigido**: CTA direto de
+  WhatsApp (sem depender da `SocialSidebar`, oculta no mobile) em
+  `/contato` e `/servicos/[slug]`; notificação por e-mail de novo lead nas
+  3 rotas de captação (`/api/contact`, download de recurso com
+  `lead_required`, diagnóstico de liderança) — antes nenhuma delas
+  avisava ninguém, só ficava esperando alguém checar `/admin/leads`. Ver
+  `CHANGELOG_OTIMIZACOES.md` 3.75.1 → 3.76.0. **Achado pendente de
+  decisão**: `messages/*.json` tem as chaves `contact.scheduleTitle`/
+  `scheduleSubtitle` ("Ou agende diretamente") que não são usadas em
+  nenhum lugar — parece um CTA de agendamento (Calendly ou similar)
+  planejado para `/contato` que nunca foi construído. Se o usuário tiver
+  um link de agendamento real, dá para implementar; senão, as chaves mortas
+  podem ser removidas.
 - **Core Web Vitals**: medido com Lighthouse local contra produção real
   (sem throttling artificial, que distorcia os números no ambiente
   sandbox) — home: LCP 3.9s, CLS 0, TBT 20ms; artigo: LCP 2.2s, CLS 0,

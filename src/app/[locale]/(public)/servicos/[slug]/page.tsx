@@ -4,6 +4,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
+import { WhatsAppContactCta } from "@/components/WhatsAppContactCta";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
@@ -17,6 +18,13 @@ async function getService(slug: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data } = await (supabase as any).from("services").select("*").eq("slug", slug).eq("status", "active").single();
   return data as Service | null;
+}
+
+async function getWhatsappNumber() {
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await (supabase as any).from("site_config").select("value").eq("key", "whatsapp").maybeSingle();
+  return (data?.value as string | null) || null;
 }
 
 function linesToList(text: string | null): string[] {
@@ -50,6 +58,8 @@ export default async function ServicePage({
 
   const t = await getTranslations("services");
   const tNav = await getTranslations("nav");
+  const tContact = await getTranslations("contact");
+  const whatsapp = await getWhatsappNumber();
   const color = "#315E9C";
   const benefits = service.benefits ?? [];
   const methodology = linesToList(pickLocale(locale, service.methodology_pt, service.methodology_en));
@@ -151,6 +161,13 @@ export default async function ServicePage({
               <p style={{ color: "var(--site-muted)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
                 {t("formHint")}
               </p>
+              <WhatsAppContactCta
+                whatsappNumber={whatsapp}
+                prefillText={`${tContact("whatsappPrefill")} (${pickLocale(locale, service.title_pt, service.title_en)})`}
+                ctaLabel={tContact("whatsappCta")}
+                hintLabel={tContact("whatsappHint")}
+                buttonLabel={tContact("whatsappButton")}
+              />
               <ContactForm serviceDefault={pickLocale(locale, service.title_pt, service.title_en)} />
             </div>
           </div>

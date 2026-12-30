@@ -263,7 +263,11 @@
     "send": "Send message",
     "success": "Message sent! We'll get back to you soon.",
     "scheduleTitle": "Or schedule directly",
-    "scheduleSubtitle": "Free 30-minute session."
+    "scheduleSubtitle": "Free 30-minute session.",
+    "whatsappCta": "Prefer to talk now? Message us on WhatsApp",
+    "whatsappHint": "Faster reply if you already know what you need.",
+    "whatsappButton": "Message on WhatsApp",
+    "whatsappPrefill": "Hi! I found Grupo Festina through the website and would like to talk about a consulting project."
   },
   "footer": {
     "tagline": "Strong businesses are born from strong people.",
