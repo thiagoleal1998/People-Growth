@@ -204,7 +204,7 @@ corrigidos:
   `id="main-content"` na home, `tabindex`/`role` nas imagens de um
   artigo real, botão do `ZoomableAvatar` intacto em `/sobre/[slug]`.
 
-## `pendente` — Corrige H1 duplicado da home e adiciona CSP Report-Only (3.70.0 → 3.71.0)
+## `1711273` — Corrige H1 duplicado da home e adiciona CSP Report-Only (3.70.0 → 3.71.0)
 
 Decisões do usuário sobre os itens que precisavam de aprovação explícita:
 
