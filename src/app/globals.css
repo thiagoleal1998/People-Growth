@@ -250,7 +250,13 @@
   --site-text: #0d1b2a;
   --site-text-secondary: #475569;
   --site-muted: #64748b;
-  --site-faint: #94a3b8;
+  /* Darkened from the original #94a3b8 (2.56:1 on white — failed even the
+     3:1 WCAG floor for large text/UI). This hits ~3.3:1 on white and
+     ~3.0:1 on --site-surface-alt — the large-text/non-text minimum, not
+     full 4.5:1 normal-text AA. Any *small* body text still using this
+     color for actual reading content (not a timestamp/caption/decorative
+     element) needs promoting to --site-muted instead to be fully compliant. */
+  --site-faint: #818ea0;
   --site-border: rgba(0, 0, 0, 0.06);
   --site-border-strong: #e2e8f0;
 }
