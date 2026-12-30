@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.69.0**.
+Versão de `src/lib/version.ts` ao final: **3.69.1**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -129,3 +129,34 @@ havia boa cobertura antes desta auditoria. Sem diff, sem commit.
   ganha o mesmo `ProfilePage`/`Person` JSON-LD que já existia só em
   `/sobre/[slug]` — verificado ao vivo contra `/conteudo/colunista/
   gustavo-monken`.
+
+## `2d60068` — Corrige rótulos de formulário e H1 duplicado em /esportes (3.69.0 → 3.69.1)
+
+Auditoria feita por um agente em background (fork read-only, sem edição),
+cobrindo rótulo de formulário e hierarquia de headings em todo o site
+público. Achados corrigidos:
+
+- **Rótulos de formulário**: `ContactForm.tsx`, `ErrorReportButton.tsx` —
+  `<label>` era um irmão visual do campo, sem `htmlFor`/`id` (clique no
+  texto não focava o campo, leitor de tela não anunciava a associação de
+  forma confiável); corrigido com `useId()` + par `htmlFor`/`id`.
+  `LeadershipAssessmentTool.tsx` tinha o mesmo problema no `FieldBlock`
+  compartilhado por 10 campos — corrigido uma vez só no componente
+  (`useId()` + `cloneElement` injetando o `id` no filho), sem precisar
+  tocar cada chamada. `CommentForm.tsx`, `NewsletterForm.tsx`,
+  `ResourceDownloadButton.tsx`, `SiteSearchBar.tsx` tinham campos só com
+  `placeholder` (que some ao focar/digitar e não é um nome acessível
+  confiável) e nenhum rótulo visível por design — ganharam `aria-label`
+  com o mesmo texto do placeholder, sem mudar a aparência. Verificado ao
+  vivo (`curl` contra build de produção local) que `htmlFor`/`id` batem
+  no HTML renderizado.
+- **H1 duplicado em `/esportes`**: a página sempre renderizava o `<h1>`
+  "Esportes" do topo **e** o `<h1>` da aba ativa (Notícias/Brasileirão/
+  NFL/NBA/Fórmula 1) juntos — confirmado nas 5 abas. Os 5 títulos de aba
+  viraram `<h2>`; "Esportes" fica como único `<h1>` da página. Verificado
+  ao vivo nas 5 abas via `curl`.
+- **Não corrigido ainda**: a home também renderiza dois `<h1>` juntos
+  (artigo em destaque + hero de marketing) — esse é exatamente o item que
+  o briefing original da auditoria marcou como precisando de aprovação
+  explícita antes de mexer (reorganização estrutural da home), então fica
+  pendente de decisão do usuário em vez de ser corrigido agora.
