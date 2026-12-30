@@ -36,6 +36,7 @@ export function SiteSearchBar() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t("siteSearchPlaceholder")}
+        aria-label={t("siteSearchPlaceholder")}
         style={{
           background: "none",
           border: "none",

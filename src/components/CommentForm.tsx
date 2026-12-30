@@ -86,6 +86,7 @@ export function CommentForm({
         <input
           type="text"
           required
+          aria-label="Seu nome"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Seu nome"
@@ -94,6 +95,7 @@ export function CommentForm({
         <input
           type="email"
           required
+          aria-label="Seu e-mail (não é publicado)"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Seu e-mail (não é publicado)"
@@ -102,6 +104,7 @@ export function CommentForm({
       </div>
       <textarea
         required
+        aria-label={parentId ? "Escreva sua resposta..." : "Deixe seu comentário..."}
         rows={compact ? 3 : 4}
         maxLength={3000}
         value={comment}

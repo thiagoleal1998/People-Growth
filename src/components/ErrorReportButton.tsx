@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { X, Loader2 } from "lucide-react";
 
 export function ErrorReportButton() {
+  const descriptionId = useId();
+  const emailId = useId();
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState("");
   const [email, setEmail] = useState("");
@@ -107,10 +109,11 @@ export function ErrorReportButton() {
                 </p>
 
                 <div style={{ marginBottom: "1rem" }}>
-                  <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.375rem" }}>
+                  <label htmlFor={descriptionId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.375rem" }}>
                     O que aconteceu? *
                   </label>
                   <textarea
+                    id={descriptionId}
                     required
                     rows={4}
                     value={description}
@@ -121,10 +124,11 @@ export function ErrorReportButton() {
                 </div>
 
                 <div style={{ marginBottom: "1.25rem" }}>
-                  <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.375rem" }}>
+                  <label htmlFor={emailId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.375rem" }}>
                     Seu e-mail (opcional)
                   </label>
                   <input
+                    id={emailId}
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

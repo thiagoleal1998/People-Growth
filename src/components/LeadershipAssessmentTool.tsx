@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useId, cloneElement, isValidElement } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Loader2, Printer } from "lucide-react";
 import { COMPETENCIES, computeAssessment, type CompetencyRatings, type CompetencyRating } from "@/lib/leadership-assessment";
@@ -357,10 +357,11 @@ function ratingLabel(r: CompetencyRating | undefined, t: ReturnType<typeof useTr
 }
 
 function FieldBlock({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
   return (
     <div style={{ marginBottom: "1rem" }}>
-      <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text)", marginBottom: "0.375rem" }}>{label}</label>
-      {children}
+      <label htmlFor={id} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text)", marginBottom: "0.375rem" }}>{label}</label>
+      {isValidElement(children) ? cloneElement(children as React.ReactElement<{ id?: string }>, { id }) : children}
     </div>
   );
 }

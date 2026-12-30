@@ -78,6 +78,7 @@ export function NewsletterForm({ compact = false, light = false }: { compact?: b
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Seu melhor e-mail"
+          aria-label="Seu melhor e-mail"
           required
           style={{
             flex: 1,

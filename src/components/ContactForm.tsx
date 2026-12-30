@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 interface ContactFormProps {
@@ -9,6 +9,11 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ serviceDefault = "", compact = false }: ContactFormProps) {
+  const nameId = useId();
+  const emailId = useId();
+  const phoneId = useId();
+  const serviceId = useId();
+  const messageId = useId();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -80,10 +85,11 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
 
       <div style={{ display: "grid", gridTemplateColumns: compact ? "1fr" : "1fr 1fr", gap: "0.75rem" }}>
         <div>
-          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
+          <label htmlFor={nameId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
             Nome completo *
           </label>
           <input
+            id={nameId}
             type="text"
             required
             value={form.name}
@@ -93,10 +99,11 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
           />
         </div>
         <div>
-          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
+          <label htmlFor={emailId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
             E-mail *
           </label>
           <input
+            id={emailId}
             type="email"
             required
             value={form.email}
@@ -109,10 +116,11 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
 
       <div style={{ display: "grid", gridTemplateColumns: compact ? "1fr" : "1fr 1fr", gap: "0.75rem" }}>
         <div>
-          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
+          <label htmlFor={phoneId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
             WhatsApp
           </label>
           <input
+            id={phoneId}
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -121,10 +129,11 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
           />
         </div>
         <div>
-          <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
+          <label htmlFor={serviceId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
             Assunto / Serviço
           </label>
           <select
+            id={serviceId}
             value={form.service}
             onChange={(e) => setForm({ ...form, service: e.target.value })}
             style={inputStyle}
@@ -143,10 +152,11 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
       </div>
 
       <div>
-        <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
+        <label htmlFor={messageId} style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--site-text-secondary)", marginBottom: "0.375rem" }}>
           Mensagem *
         </label>
         <textarea
+          id={messageId}
           required
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}

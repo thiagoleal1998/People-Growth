@@ -107,8 +107,8 @@ export function ResourceDownloadButton({
             style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
           />
           <p style={{ fontSize: "0.75rem", color: "var(--site-muted)" }}>Informe seu e-mail para baixar este recurso.</p>
-          <input type="text" required placeholder="Seu nome" value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
-          <input type="email" required placeholder="Seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+          <input type="text" required aria-label="Seu nome" placeholder="Seu nome" value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+          <input type="email" required aria-label="Seu e-mail" placeholder="Seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
           {status === "error" && <p style={{ color: "#ef4444", fontSize: "0.75rem" }}>Algo deu errado. Tente novamente.</p>}
           {status === "rate-limited" && <p style={{ color: "#ef4444", fontSize: "0.75rem" }}>Muitas tentativas. Tente mais tarde.</p>}
           <div style={{ display: "flex", gap: "0.5rem" }}>
