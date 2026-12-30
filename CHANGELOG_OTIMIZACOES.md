@@ -3,7 +3,7 @@
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
 Versão de `src/lib/version.ts` ao final: **3.77.0**.
 
-## Integra o Google PageSpeed Insights ao Festina SEO Intelligence (3.76.2 → 3.77.0)
+## `e216ead` — Integra o Google PageSpeed Insights ao Festina SEO Intelligence (3.76.2 → 3.77.0)
 
 - Chave de API fornecida pelo Gustavo (Google Cloud, "PageSpeed Insights
   API"), guardada em `PAGESPEED_INSIGHTS_API_KEY` no `.env.local` — nunca
