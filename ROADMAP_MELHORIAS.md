@@ -52,8 +52,37 @@ ponto de bloquear o que já foi corrigido.
   (botões/links cujo único conteúdo é um ícone, sem texto) em todo o site
   público (`(public)/`, `cartao/[slug]`, `components/`) — **nenhum
   problema encontrado**: todos já tinham `aria-label`/`title`/texto
-  visível. Ainda não auditado: contraste de cores, navegação/ordem de foco
-  por teclado, rótulos de formulário, hierarquia de headings.
+  visível. Ainda não auditado: navegação/ordem de foco por teclado,
+  rótulos de formulário, hierarquia de headings.
+- **Contraste de cores**: calculado (fórmula oficial do WCAG, não
+  "no olho") para todas as cores de texto do design system
+  (`--site-text/-text-secondary/-muted/-faint`) contra seus fundos
+  (`--site-bg/-surface-alt/-card`), claro e escuro, mais as cores de marca
+  (azul `#315E9C`, dourado `#C89A4A`) usadas como cor de texto:
+  - `--site-faint` falhava até o piso de 3:1 (texto grande/elementos de
+    UI) no modo claro — 2.56:1 sobre `--site-bg`, 2.32:1 sobre
+    `--site-surface-alt`. **Corrigido**: escurecido de `#94a3b8` para
+    `#818ea0` (só no modo claro — o escuro já passava), chegando a
+    ~3.3:1/~3.0:1. Isso ainda é só o piso de "texto grande/não-texto", não
+    os 4.5:1 de texto normal — qualquer uso de `--site-faint` em texto
+    pequeno com conteúdo informativo real (não legenda/data/decoração)
+    precisaria ser promovido para `--site-muted` para cumprir 4.5:1 de
+    verdade; isso exigiria revisar as ~92 ocorrências uma a uma (tamanho
+    de fonte e função de cada uma), não foi feito nesta rodada.
+  - `--site-muted` sobre `--site-surface-alt` no modo claro fica em
+    4.31:1 — levemente abaixo dos 4.5:1 (passa só para texto grande). Não
+    alterado por ser uma diferença pequena e por já passar normalmente
+    (4.76:1) sobre `--site-bg`/`--site-card`, que são os fundos mais
+    comuns onde esse tom aparece.
+  - Azul de marca (`#315E9C`) como cor de texto: 6.54:1 sobre branco (ok),
+    mas só 2.66–2.93:1 sobre os fundos escuros usados nos heróis/seções
+    com gradiente (`#0d1b2a`/`#0b0f17`) — **se houver algum texto/link
+    azul direto sobre esses fundos escuros, falha**. Tem 73 ocorrências de
+    `color: "#315E9C"` só em `src/components`+`src/app`; não foi viável
+    classificar cada uma (qual fundo real está por trás) nesta rodada.
+    Dourado (`#C89A4A`) está OK nos dois casos mais comuns (6.77:1 sobre
+    o gradiente escuro do hero, 2.57:1 só falha se usado sobre branco
+    puro, o que não parece ser o padrão observado).
 - **LGPD/privacidade**: confirmado — GA4, Meta Pixel e LinkedIn Insight
   carregam em `src/app/[locale]/layout.tsx` assim que configurados em
   `site_config`, sem nenhuma checagem de consentimento. O banner e a

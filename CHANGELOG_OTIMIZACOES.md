@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.68.2**.
+Versão de `src/lib/version.ts` ao final: **3.68.3**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -108,3 +108,12 @@ havia boa cobertura antes desta auditoria. Sem diff, sem commit.
   follow: false }` — a página de preview de tarefa (usada por bots de
   link-preview tipo WhatsApp/Slack) continua acessível para esses bots,
   mas não deve aparecer no Google.
+
+## `5ed5b7a` — Corrige contraste WCAG de --site-faint no modo claro (3.68.2 → 3.68.3)
+
+- **`src/app/globals.css`**: `--site-faint` (modo claro) escurecido de
+  `#94a3b8` para `#818ea0` — o original falhava até o piso de 3:1 do WCAG
+  (2.56:1 sobre `--site-bg`, 2.32:1 sobre `--site-surface-alt`), usado em
+  92 lugares em 35 arquivos. Contraste calculado pela fórmula oficial do
+  WCAG (luminância relativa), não "no olho" — ver `ROADMAP_MELHORIAS.md`
+  para a tabela completa e o que ainda precisa de revisão caso a caso.
