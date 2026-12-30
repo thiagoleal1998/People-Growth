@@ -205,6 +205,13 @@ type ErrorReportRow = {
   created_at: string;
 };
 
+type FestinaToolsPdfEventRow = {
+  id: string;
+  tool_slug: string;
+  locale: "pt" | "en";
+  created_at: string;
+};
+
 type SeoIntelligenceRunRow = {
   id: string;
   started_at: string;
@@ -853,6 +860,7 @@ export type Database = {
       site_config: { Row: SiteConfigRow; Insert: Omit<SiteConfigRow, "updated_at">; Update: Partial<Omit<SiteConfigRow, "updated_at">>; Relationships: [] };
       columnists: { Row: ColumnistRow; Insert: Omit<ColumnistRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<ColumnistRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       error_reports: { Row: ErrorReportRow; Insert: Omit<ErrorReportRow, "id" | "created_at">; Update: Partial<Omit<ErrorReportRow, "id" | "created_at">>; Relationships: [] };
+      festina_tools_pdf_events: { Row: FestinaToolsPdfEventRow; Insert: Omit<FestinaToolsPdfEventRow, "id" | "created_at">; Update: Partial<Omit<FestinaToolsPdfEventRow, "id" | "created_at">>; Relationships: [] };
       seo_intelligence_runs: { Row: SeoIntelligenceRunRow; Insert: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Update: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Relationships: [] };
       seo_intelligence_issues: { Row: SeoIntelligenceIssueRow; Insert: Omit<SeoIntelligenceIssueRow, "id" | "created_at">; Update: Partial<Omit<SeoIntelligenceIssueRow, "id" | "created_at">>; Relationships: [] };
       user_profiles: { Row: UserProfileRow; Insert: Omit<UserProfileRow, "created_at" | "display_id">; Update: Partial<Omit<UserProfileRow, "id" | "created_at" | "display_id">>; Relationships: [] };

@@ -18,6 +18,7 @@
     "media": "In the Media",
     "sports": "Sports",
     "tools": "Tools",
+    "festinaTools": "Festina Tools",
     "testimonials": "Testimonials",
     "contact": "Contact",
     "admin": "Admin"
@@ -241,6 +242,73 @@
   "tools": {
     "title": "Tools I Recommend",
     "subtitle": "Productivity, marketing and AI stack we use daily."
+  },
+  "festinaTools": {
+    "title": "Festina Tools",
+    "subtitle": "Free tools for quotes, work orders and photo reports — generate the PDF instantly, right in your browser.",
+    "useNow": "Use now",
+    "faqTitle": "Frequently asked questions",
+    "partnersCta": {
+      "title": "Want this tool with your own brand?",
+      "description": "Partner companies can offer these tools with their own visual identity. Get in touch.",
+      "button": "Talk to our team"
+    },
+    "tools": {
+      "orcamento": {
+        "name": "Quote Generator",
+        "description": "Put together a professional quote with your items, prices and terms — export it as a PDF with your logo, no sign-up needed.",
+        "faq": {
+          "logo": {
+            "q": "Can I add my company's logo to the quote?",
+            "a": "Yes — add your logo in the company details and it shows up automatically in the generated PDF."
+          },
+          "export": {
+            "q": "Is the quote saved anywhere?",
+            "a": "No. Everything runs in your browser and the PDF is generated locally — nothing is sent to any server."
+          },
+          "data": {
+            "q": "Do I need to sign up to use it?",
+            "a": "No sign-up or login needed. Your company details are saved only in this browser, so you don't have to retype them next time."
+          }
+        }
+      },
+      "ordemServico": {
+        "name": "Work Order Generator",
+        "description": "Document the service performed, materials and responsible parties — reuse the data from a quote you already made.",
+        "faq": {
+          "import": {
+            "q": "How do I reuse data from a quote?",
+            "a": "After generating a quote, open this tool and click \"Use data from last quote\" — the client details are filled in automatically."
+          },
+          "export": {
+            "q": "Is the work order saved anywhere?",
+            "a": "No — just like the quote, everything is generated locally in your browser."
+          },
+          "data": {
+            "q": "Do I need to sign up to use it?",
+            "a": "No. No login, no sign-up — just fill it in and download the PDF."
+          }
+        }
+      },
+      "relatorioFotografico": {
+        "name": "Photo Report Generator",
+        "description": "Organize before/after photos with captions and generate a PDF report ready to send to your client.",
+        "faq": {
+          "photos": {
+            "q": "Are the photos I upload stored on any server?",
+            "a": "No — photos are resized and processed right in your browser and only go into the final PDF, which you download instantly."
+          },
+          "export": {
+            "q": "How many photos can I use?",
+            "a": "There's no fixed limit, but too many photos make the PDF heavier to download — we recommend the most relevant ones from each stage."
+          },
+          "data": {
+            "q": "Do I need to sign up to use it?",
+            "a": "No. The tool is free and doesn't require login."
+          }
+        }
+      }
+    }
   },
   "testimonials": {
     "title": "Testimonials",

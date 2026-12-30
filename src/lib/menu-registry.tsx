@@ -24,6 +24,7 @@ import {
   Ticket,
   Kanban,
   FolderLock,
+  Wrench,
 } from "lucide-react";
 
 export type CountKey = "comentarios" | "leads" | "chamados" | "resetRequests" | "mensagens";
@@ -61,6 +62,7 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   { id: "instrucoes", href: "/admin/instrucoes", label: "Canal de Instruções", icon: <ListChecks size={17} /> },
   { id: "mensagens", href: "/admin/mensagens", label: "Mensagens", icon: <MessageSquare size={17} />, countKey: "mensagens" },
   { id: "tarefas", href: "/admin/tarefas", label: "Tarefas", icon: <Kanban size={17} /> },
+  { id: "festina-tools", href: "/admin/festina-tools", label: "Festina Tools", icon: <Wrench size={17} /> },
   {
     id: "marketing",
     label: "Marketing",

@@ -18,6 +18,7 @@
     "media": "Na Mídia",
     "sports": "Esportes",
     "tools": "Ferramentas",
+    "festinaTools": "Festina Tools",
     "testimonials": "Depoimentos",
     "contact": "Contato",
     "admin": "Admin"
@@ -241,6 +242,73 @@
   "tools": {
     "title": "Ferramentas que Recomendo",
     "subtitle": "Stack de produtividade, marketing e IA que usamos no dia a dia."
+  },
+  "festinaTools": {
+    "title": "Festina Tools",
+    "subtitle": "Ferramentas gratuitas para orçamento, ordem de serviço e relatório fotográfico — gere o PDF na hora, direto no seu navegador.",
+    "useNow": "Usar agora",
+    "faqTitle": "Perguntas frequentes",
+    "partnersCta": {
+      "title": "Quer esta ferramenta com a sua marca?",
+      "description": "Empresas parceiras podem oferecer estas ferramentas com a própria identidade visual. Fale com a gente.",
+      "button": "Falar com o time"
+    },
+    "tools": {
+      "orcamento": {
+        "name": "Gerador de Orçamentos",
+        "description": "Monte um orçamento profissional com seus itens, valores e condições — exporte em PDF com a sua logo, sem cadastro.",
+        "faq": {
+          "logo": {
+            "q": "Posso colocar a logo da minha empresa no orçamento?",
+            "a": "Sim — envie a logo nos dados da empresa e ela aparece automaticamente no PDF gerado."
+          },
+          "export": {
+            "q": "O orçamento fica salvo em algum lugar?",
+            "a": "Não. Tudo roda no seu navegador e o PDF é gerado localmente — nada é enviado para nenhum servidor."
+          },
+          "data": {
+            "q": "Preciso me cadastrar para usar?",
+            "a": "Não precisa de cadastro nem login. Os dados da sua empresa ficam salvos só neste navegador, para você não ter que redigitar da próxima vez."
+          }
+        }
+      },
+      "ordemServico": {
+        "name": "Gerador de Ordens de Serviço",
+        "description": "Documente o serviço prestado, materiais e responsáveis — reaproveite os dados de um orçamento já feito.",
+        "faq": {
+          "import": {
+            "q": "Como eu reaproveito os dados de um orçamento?",
+            "a": "Depois de gerar um orçamento, abra esta ferramenta e clique em \"Usar dados do último orçamento\" — os dados do cliente entram automaticamente."
+          },
+          "export": {
+            "q": "A ordem de serviço fica salva em algum lugar?",
+            "a": "Não — assim como o orçamento, tudo é gerado localmente no seu navegador."
+          },
+          "data": {
+            "q": "Preciso me cadastrar para usar?",
+            "a": "Não. Sem login, sem cadastro — só preencher e baixar o PDF."
+          }
+        }
+      },
+      "relatorioFotografico": {
+        "name": "Gerador de Relatório Fotográfico",
+        "description": "Organize fotos de antes/depois com legendas e gere um relatório em PDF pronto para enviar ao cliente.",
+        "faq": {
+          "photos": {
+            "q": "As fotos que eu envio ficam guardadas em algum servidor?",
+            "a": "Não — as fotos são redimensionadas e processadas direto no seu navegador e só entram no PDF final, que você baixa na hora."
+          },
+          "export": {
+            "q": "Quantas fotos eu posso usar?",
+            "a": "Não há limite fixo, mas fotos em excesso deixam o PDF mais pesado para baixar — recomendamos as mais relevantes de cada etapa."
+          },
+          "data": {
+            "q": "Preciso me cadastrar para usar?",
+            "a": "Não. A ferramenta é gratuita e não exige login."
+          }
+        }
+      }
+    }
   },
   "testimonials": {
     "title": "Depoimentos",

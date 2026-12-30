@@ -17,6 +17,7 @@ const navLinks = [
   // published post to show (see institucionalEnabled in the public layout).
   { key: "institucional", href: "/institucional" as const },
   { key: "newsletter", href: "/conteudo" as const },
+  { key: "festinaTools", href: "/festina-tools" as const },
   { key: "contact", href: "/contato" as const },
 ];
 
@@ -47,18 +48,22 @@ export function Navbar({
   portfolioEnabled = true,
   coursesEnabled = true,
   institucionalEnabled = true,
+  festinaToolsEnabled = true,
 }: {
   logoUrl?: string | null;
   mediaEnabled?: boolean;
   portfolioEnabled?: boolean;
   coursesEnabled?: boolean;
   institucionalEnabled?: boolean;
+  festinaToolsEnabled?: boolean;
 }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const visibleNavLinks = navLinks.filter((l) => institucionalEnabled || l.key !== "institucional");
+  const visibleNavLinks = navLinks.filter(
+    (l) => (institucionalEnabled || l.key !== "institucional") && (festinaToolsEnabled || l.key !== "festinaTools")
+  );
   const visibleNavGroups = navGroups
     .map((g) => ({
       ...g,

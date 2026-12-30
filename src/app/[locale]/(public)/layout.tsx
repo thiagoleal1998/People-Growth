@@ -23,7 +23,7 @@ export default async function PublicLayout({
     client
       .from("site_config")
       .select("key,value")
-      .in("key", ["logo_url", "weather_city_name", "weather_lat", "weather_lon", "contact_email", "instagram", "linkedin", "whatsapp", "youtube", "tiktok", "x", "media_enabled", "sports_widget_enabled", "portfolio_enabled", "courses_enabled", "institucional_enabled"]),
+      .in("key", ["logo_url", "weather_city_name", "weather_lat", "weather_lon", "contact_email", "instagram", "linkedin", "whatsapp", "youtube", "tiktok", "x", "media_enabled", "sports_widget_enabled", "portfolio_enabled", "courses_enabled", "institucional_enabled", "festina_tools_enabled"]),
     client.from("institutional_posts").select("id", { count: "exact", head: true }).eq("status", "published"),
   ]);
 
@@ -44,12 +44,13 @@ export default async function PublicLayout({
   // place once there's actually something published in it to read, same
   // reasoning as not pointing someone at an empty page.
   const institucionalEnabled = config.institucional_enabled !== "false" && (institutionalPostCount ?? 0) > 0;
+  const festinaToolsEnabled = config.festina_tools_enabled !== "false";
 
   return (
     <>
       <SkipToContentLink />
       <UtilityBar cityName={weatherCity} lat={weatherLat} lon={weatherLon} />
-      <Navbar logoUrl={logoUrl} mediaEnabled={mediaEnabled} portfolioEnabled={portfolioEnabled} coursesEnabled={coursesEnabled} institucionalEnabled={institucionalEnabled} />
+      <Navbar logoUrl={logoUrl} mediaEnabled={mediaEnabled} portfolioEnabled={portfolioEnabled} coursesEnabled={coursesEnabled} institucionalEnabled={institucionalEnabled} festinaToolsEnabled={festinaToolsEnabled} />
       <main id="main-content" className="public-main" style={{ paddingTop: "6.43rem" }}>
         <CategoryNavVisibilityProvider>
           <CategoryNavSlot>
