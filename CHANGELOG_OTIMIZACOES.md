@@ -520,7 +520,7 @@ assumia:
   escopo técnico).
 - Verificado: `tsc --noEmit`, `eslint` e `next build` limpos.
 
-## `pendente` — Adiciona rastreamento de conversão (GA4/Meta Pixel) nos pontos reais de captação de lead (3.74.2 → 3.75.0)
+## `599bf66` — Adiciona rastreamento de conversão (GA4/Meta Pixel) nos pontos reais de captação de lead (3.74.2 → 3.75.0)
 
 - **Achado da auditoria de analytics/eventos**: `src/app/[locale]/layout.tsx`
   carrega GA4 (`gtag.js`), Meta Pixel e LinkedIn Insight Tag, mas só dispara
