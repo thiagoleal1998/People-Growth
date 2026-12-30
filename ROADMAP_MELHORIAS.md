@@ -136,16 +136,15 @@ ponto de bloquear o que já foi corrigido.
     o maior contraste contra a cor real da categoria — ver
     `CHANGELOG_OTIMIZACOES.md` 3.74.1 → 3.74.2.
 - **LGPD/privacidade**: confirmado — GA4, Meta Pixel e LinkedIn Insight
-  carregam em `src/app/[locale]/layout.tsx` assim que configurados em
-  `site_config`, sem nenhuma checagem de consentimento. O banner e a
-  política de cookies afirmavam "não usamos cookies de rastreamento ou
-  publicidade", o que era falso. **Por decisão explícita, só o texto foi
-  corrigido** (commit `168d291`) — o comportamento de carregamento
-  continua incondicional. Se no futuro quiser implementar consent-gating
-  de verdade (bloquear os scripts até o clique em "Entendi"), a estrutura
-  já existe: `CookieBanner.tsx` grava `localStorage["cookie-consent"]`, só
-  falta o layout checar esse valor antes de renderizar os `<Script>` de
-  analytics.
+  carregavam em `src/app/[locale]/layout.tsx` assim que configurados em
+  `site_config`, sem nenhuma checagem de consentimento. O texto do banner/
+  política de cookies foi corrigido primeiro (commit `168d291`). **Depois,
+  por decisão explícita do usuário, o comportamento também foi corrigido**:
+  os 3 scripts (GA4/Meta Pixel/LinkedIn) agora só carregam depois do
+  clique em "Entendi" (`src/lib/cookie-consent.ts` +
+  `src/components/ConsentGate.tsx`) — ver `CHANGELOG_OTIMIZACOES.md`
+  3.75.0 → 3.75.1. A telemetria própria do site (`Analytics.tsx`, em banco
+  próprio) não foi gateada — ficou fora do escopo da decisão.
 - **Auditoria de analytics/eventos**: feita — GA4/Meta Pixel/LinkedIn
   Insight só disparavam `PageView`, nenhum evento de conversão. **Corrigido**:
   os 4 pontos reais de captação de lead (`ContactForm`, `NewsletterForm`,

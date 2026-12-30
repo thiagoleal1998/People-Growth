@@ -3,16 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-
-const STORAGE_KEY = "cookie-consent";
-
-function hasAccepted(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
+import { acceptCookies, hasAcceptedCookies } from "@/lib/cookie-consent";
 
 // Hidden on the server, then shown in the browser until the notice is accepted.
 const noSubscribe = () => () => {};
@@ -20,14 +11,10 @@ const noSubscribe = () => () => {};
 export function CookieBanner() {
   const t = useTranslations("common");
   const [acceptedNow, setAcceptedNow] = useState(false);
-  const acceptedBefore = useSyncExternalStore(noSubscribe, hasAccepted, () => true);
+  const acceptedBefore = useSyncExternalStore(noSubscribe, hasAcceptedCookies, () => true);
 
   function accept() {
-    try {
-      localStorage.setItem(STORAGE_KEY, "accepted");
-    } catch {
-      /* ignore */
-    }
+    acceptCookies();
     setAcceptedNow(true);
   }
 

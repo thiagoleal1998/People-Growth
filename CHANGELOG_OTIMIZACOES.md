@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.75.0**.
+Versão de `src/lib/version.ts` ao final: **3.75.1**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -567,3 +567,32 @@ assumia:
   terminar esse teste automatizado especificamente; cobertos por
   revisão de código (mesmo padrão, `tsc`/`eslint`/build limpos) em vez de
   teste de navegador ponta a ponta.
+
+## `pendente` — Bloqueia GA4/Meta Pixel/LinkedIn até o clique em "Entendi" no banner de cookies (3.75.0 → 3.75.1)
+
+- **Decisão explícita do usuário** (revisitando uma decisão anterior de só
+  corrigir o texto do banner, não o comportamento): implementar o bloqueio
+  real de consentimento, por mais que isso perca alguns dados de
+  visitantes que fecham a aba antes de aceitar.
+- **Corrigido**: novo `src/lib/cookie-consent.ts` (lê/escreve a mesma chave
+  `localStorage["cookie-consent"]` que o `CookieBanner.tsx` já usava, mais
+  um evento customizado para refletir o aceite na mesma aba sem recarregar
+  a página — o evento nativo `storage` só dispara em *outras* abas) e novo
+  `src/components/ConsentGate.tsx` (client component que só renderiza seus
+  filhos depois do consentimento, `false` no servidor/SSR). Os 3 blocos de
+  `<Script>` de analytics em `src/app/[locale]/layout.tsx` (GA4, Meta
+  Pixel, LinkedIn Insight) agora ficam dentro de um único `<ConsentGate>`.
+  `src/components/Analytics.tsx` (telemetria própria, em banco próprio, não
+  um rastreador de terceiros) **não foi alterado** — fora do escopo da
+  decisão, que foi especificamente sobre GA4/Meta Pixel/LinkedIn.
+- Corrigido de quebra, no mesmo arquivo: dois `eslint-disable-next-line
+  @next/next/no-img-element` que estavam posicionados antes do `<noscript>`
+  em vez de antes do `<img>` (não suprimiam o warning pretendido).
+- **Verificado**: `tsc --noEmit`, `eslint` e `next build` limpos. Rodado um
+  servidor local de produção e automatizado via Playwright (temporário,
+  `--no-save`): confirmado que (1) numa visita nova, nenhum `<script src>`
+  do GA4/`window.gtag`/`window.fbq` existe antes do clique; (2) clicar
+  "Entendi" carrega o GA4 imediatamente, na mesma aba, sem recarregar a
+  página; (3) um visitante que já aceitou antes (`localStorage` já
+  presente) continua vendo os scripts carregarem normalmente desde o
+  início da visita.
