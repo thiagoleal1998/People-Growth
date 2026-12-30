@@ -224,8 +224,19 @@ ponto de bloquear o que já foi corrigido.
 ## Pós-deploy (uma vez só, depois que tudo acima for publicado)
 
 - Reenviar o sitemap atualizado ao Google Search Console (URLs e datas
-  mudaram em relação ao que já está indexado).
-- Rodar o Google Rich Results Test na home (`WebSite`/`SearchAction`) e
-  em um artigo de opinião (`OpinionNewsArticle`).
+  mudaram em relação ao que já está indexado). **Bloqueado**: a conta de
+  serviço configurada no Search Console é somente leitura.
+- ~~Rodar o Google Rich Results Test na home (`WebSite`/`SearchAction`) e
+  em um artigo de opinião (`OpinionNewsArticle`).~~ **Feito** — sem API
+  pública estável para a ferramenta, validado manualmente campo a campo
+  contra os requisitos do Google. `Organization`/`WebSite`+`SearchAction`
+  ok; `FAQPage` sintaticamente válido mas sem elegibilidade visual de rich
+  result (Google restringe a sites de governo/saúde desde ago/2023, não
+  corrigível do nosso lado). Achado real corrigido: `publisher.logo` do
+  JSON-LD de artigo apontava para `/favicon.ico`, que retorna HTML, não
+  imagem — trocado para `site_config.logo_url` real. Ver changelog
+  "Validação manual do Rich Results Test".
 - Medir Core Web Vitals antes/depois do lazy-load dos embeds de YouTube
-  da home.
+  da home. Coberto pelos números de Lighthouse já medidos nesta auditoria
+  (o lazy-load via `VideoFacade` já é o "depois"); não há uma medição
+  isolada de "antes" retroativa a fazer agora.

@@ -54,12 +54,13 @@ async function getArticle(slug: string) {
     .single();
   if (!article) return null;
 
-  const [categoryRes, columnistRes, commentsRes, allColumnistsRes, coauthorsRes] = await Promise.all([
+  const [categoryRes, columnistRes, commentsRes, allColumnistsRes, coauthorsRes, logoConfigRes] = await Promise.all([
     article.category_id ? client.from("categories").select("*").eq("id", article.category_id).single() : Promise.resolve({ data: null }),
     article.columnist_id ? client.from("columnists").select("*").eq("id", article.columnist_id).single() : Promise.resolve({ data: null }),
     client.from("comments").select("*").eq("article_id", article.id).eq("status", "approved").order("created_at", { ascending: false }),
     client.from("columnists").select("*"),
     client.from("article_coauthors").select("columnist_id").eq("article_id", article.id),
+    client.from("site_config").select("value").eq("key", "logo_url").maybeSingle(),
   ]);
   // Used to show "Por {colunista}" on each "Leia também" card below — a
   // separate fetch of every columnist rather than a join, matching the same
@@ -103,6 +104,7 @@ async function getArticle(slug: string) {
     comments: (commentsRes.data ?? []) as Comment[],
     related,
     columnistById,
+    logoUrl: (logoConfigRes.data?.value as string | undefined) || null,
   };
 }
 
@@ -187,7 +189,7 @@ export default async function ArticlePage({
   const tc = await getTranslations({ locale, namespace: "common" });
   const tNav = await getTranslations({ locale, namespace: "nav" });
 
-  const { article, category: categoryRow, columnist, coauthors, comments, related, columnistById } = result;
+  const { article, category: categoryRow, columnist, coauthors, comments, related, columnistById, logoUrl } = result;
   // Primary columnist plus any co-columnists, in that order, de-duplicated —
   // used everywhere the article's byline/credits are shown.
   const allColumnists = [columnist, ...coauthors]
@@ -249,7 +251,7 @@ export default async function ArticlePage({
     publisher: {
       "@type": "Organization",
       name: "Festina",
-      logo: { "@type": "ImageObject", url: `${siteUrl}/favicon.ico` },
+      logo: { "@type": "ImageObject", url: logoUrl || `${siteUrl}/favicon.ico` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}${canonicalPath}` },
   };

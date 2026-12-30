@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.76.1**.
+Versão de `src/lib/version.ts` ao final: **3.76.2**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -649,3 +649,28 @@ assumia:
   `scheduleSubtitle` (achado da rodada anterior) foram removidas de
   `messages/pt.json` e `messages/en.json` em vez de implementadas.
   Verificado: JSON válido, `tsc --noEmit` e `next build` limpos.
+
+## Validação manual do Rich Results Test (3.76.1 → 3.76.2)
+
+- Sem API pública estável para automatizar a ferramenta Rich Results Test
+  do Google, a validação foi feita manualmente: JSON-LD da home
+  (`https://grupofestina.com.br/pt`) e de um artigo de opinião (Mea
+  Sententia) buscado ao vivo e conferido campo a campo contra os
+  requisitos documentados do Google.
+- **Home**: `Organization` e `WebSite`+`SearchAction` válidos (Sitelinks
+  Search Box corretamente formatado). `FAQPage` sintaticamente válido, mas
+  o Google restringiu (ago/2023) a elegibilidade visual do rich result de
+  FAQ a sites institucionais de governo/saúde — o markup é inofensivo mas
+  não deve gerar o snippet visual de FAQ nos resultados de busca para um
+  site de consultoria como este.
+- **Achado real, corrigido**: no JSON-LD de `OpinionNewsArticle`/
+  `NewsArticle` (`src/app/[locale]/(public)/conteudo/[segment]/categoria/
+  [category]/[slug]/page.tsx`), `publisher.logo.url` apontava para
+  `{siteUrl}/favicon.ico` — essa rota na verdade retorna uma página HTML
+  (`Content-Type: text/html`), não uma imagem, então o Google não
+  conseguia buscar um logo válido ali (mínimo de 60px de altura exigido
+  para rich results). Trocado para usar `site_config.logo_url` (o mesmo
+  logo real já usado no `Organization` da home), com o favicon como
+  fallback só se o campo estiver vazio.
+- Verificado: `tsc --noEmit`, `eslint` (mesmo warning pré-existente de
+  `as any`, nenhum novo) e `next build` limpos.
