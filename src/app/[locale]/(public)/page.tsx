@@ -872,8 +872,13 @@ export default async function HomePage() {
             </span>
           </div>
 
-          {/* Headline */}
-          <h1
+          {/* Headline — intentionally an h2, not h1: the featured article's
+              title above (whichever of the two mutually-exclusive blocks
+              renders it) is the page's h1, since it's the specific content
+              a search engine should treat as "what this page is about right
+              now" — this tagline is static marketing copy that doesn't
+              change with the news cycle. */}
+          <h2
             style={{
               fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
               fontWeight: 800,
@@ -895,7 +900,7 @@ export default async function HomePage() {
             >
               com propósito.
             </span>
-          </h1>
+          </h2>
 
           <p
             style={{

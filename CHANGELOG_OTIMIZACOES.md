@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.70.0**.
+Versão de `src/lib/version.ts` ao final: **3.71.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -203,3 +203,28 @@ corrigidos:
 - Verificado ao vivo (`curl` contra build de produção local): skip-link e
   `id="main-content"` na home, `tabindex`/`role` nas imagens de um
   artigo real, botão do `ZoomableAvatar` intacto em `/sobre/[slug]`.
+
+## `pendente` — Corrige H1 duplicado da home e adiciona CSP Report-Only (3.70.0 → 3.71.0)
+
+Decisões do usuário sobre os itens que precisavam de aprovação explícita:
+
+- **H1 duplicado da home**: a home sempre renderizava dois `<h1>` juntos
+  — o título do artigo em destaque (ou a versão "special feature", os
+  dois mutuamente exclusivos entre si) e, mais abaixo, a tagline de
+  marketing fixa ("Grupo Festina... com propósito"), que é incondicional.
+  **Decisão do usuário**: a tagline de marketing vira `<h2>`; o artigo em
+  destaque fica como único H1 da home — reflete melhor o que a página
+  mostra no momento (SEO/AEO), zero mudança visual. Verificado ao vivo.
+- **Content-Security-Policy**: adicionado em modo
+  `Content-Security-Policy-Report-Only` (não bloqueia nada, só reporta)
+  em `next.config.ts`, calibrado contra todo script/embed externo que o
+  código realmente carrega (GA4, Meta Pixel, LinkedIn Insight, YouTube,
+  Vimeo, embed do Instagram, Storage do Supabase). **Decisão do
+  usuário**: os relatórios de violação vão para os Function Logs do
+  Vercel (não um novo painel no admin) — nova rota
+  `src/app/api/csp-report/route.ts` recebe o POST do navegador
+  (`report-uri`/`report-to`) e faz `console.error`, sem gravar nada no
+  banco. Verificado ao vivo que o header aparece e o endpoint responde
+  204. Próximo passo (fora desta rodada): observar os relatórios reais
+  em produção por um tempo antes de promover para uma política
+  bloqueante.

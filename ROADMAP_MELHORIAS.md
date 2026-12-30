@@ -5,30 +5,21 @@ por exigirem aprovação explícita, uma tarefa isolada e testada, ou acesso
 a uma ferramenta/ambiente que este não tem. Nenhum destes é urgente a
 ponto de bloquear o que já foi corrigido.
 
+## Decididos pelo usuário e implementados nesta rodada
+
+- **Content-Security-Policy**: implementado em modo `Report-Only` (não
+  bloqueia nada) — ver `CHANGELOG_OTIMIZACOES.md`. Falta, como próximo
+  passo pós-deploy: observar os relatórios reais em produção (Vercel
+  Function Logs) por um tempo antes de promover para uma política
+  bloqueante com as diretivas calibradas pelos dados reais.
+- **H1 duplicado da home**: corrigido — tagline de marketing virou H2,
+  artigo em destaque é o H1 único.
+
 ## Precisa de aprovação explícita antes de mexer
 
-- **Content-Security-Policy**: hoje deliberadamente ausente (comentário
-  explícito em `next.config.ts`) porque o site embute YouTube e carrega
-  GA4/Meta Pixel/LinkedIn Insight — um CSP mal calibrado quebra esses
-  scripts silenciosamente. Proposta segura: introduzir primeiro em modo
-  `Content-Security-Policy-Report-Only` (não bloqueia nada, só reporta
-  violações), observar os relatórios por um tempo, só então promover para
-  bloqueante com as diretivas já calibradas pelos dados reais.
-- **Upgrade da cadeia do `cheerio`**: as 12 vulnerabilidades restantes do
-  `npm audit` (ver `CHECKLIST_VALIDACAO.md`) só se resolvem com
-  `npm audit fix --force`, que baixa o `cheerio` para uma versão major
-  anterior (`0.22.0`). `cheerio` é usado em `src/lib/sports.ts` para o
-  scraper de tabelas/jogos de futebol — uma tarefa separada, com teste
-  manual do scraper antes/depois, é o caminho recomendado.
-- **H1 duplicado e reorganização da home**: a home tem mais de um H1
-  competindo semanticamente (achado da auditoria, ainda não corrigido).
-  Por regra do próprio briefing da auditoria, qualquer reorganização
-  estrutural da home precisa de uma proposta à parte, apresentada e
-  aprovada antes de qualquer mudança visual/de layout.
 - **Módulo "Festina SEO Intelligence"**: proposto no briefing original
-  como um módulo novo dentro do admin. Por regra do próprio briefing,
-  precisa de uma proposta técnica e de esforço antes de ser desenvolvido —
-  não foi iniciado.
+  como um módulo novo dentro do admin. Usuário pediu a proposta técnica
+  (sem implementar ainda) — ver `PROPOSTA_SEO_INTELLIGENCE.md`.
 
 ## Auditorias ainda não feitas (escopo do briefing original, não começado)
 
