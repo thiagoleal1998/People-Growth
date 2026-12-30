@@ -266,7 +266,7 @@ assumia:
   lançar uma versão nova, ou se `npm audit` reportar um caminho de
   correção diferente no futuro.
 
-## `pendente` — Implementa Fase 1 do módulo Festina SEO Intelligence (3.71.1 → 3.72.0)
+## `b85808c` — Implementa Fase 1 do módulo Festina SEO Intelligence (3.71.1 → 3.72.0)
 
 - **Migração nova `118_seo_intelligence.sql`** (**ainda não rodada no
   Supabase** — precisa ser colada no SQL editor antes de a funcionalidade
