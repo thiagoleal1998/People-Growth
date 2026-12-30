@@ -18,3 +18,8 @@ export const PONTO_DE_REPLICA_LOGO_URL = `${BRAND_LOGO_BASE}/ponto-de-replica-v2
 // transparency issue like the other two. Already a true transparent PNG,
 // no alpha-matte recut needed this time.
 export const MEA_SENTENTIA_LOGO_URL = `${BRAND_LOGO_BASE}/mea-sententia-v3.png`;
+
+// Not one of the three editorial sub-brands above — Festina Tools is a
+// separate product (see src/lib/festina-tools/) — but re-hosted the same
+// way, in the same bucket, so it belongs alongside them.
+export const FESTINA_TOOLS_LOGO_URL = `${BRAND_LOGO_BASE}/festina-tools.png`;

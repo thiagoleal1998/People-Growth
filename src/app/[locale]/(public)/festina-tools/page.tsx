@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import { jsonLdString } from "@/lib/json-ld";
 import { FESTINA_TOOLS } from "@/lib/festina-tools/registry";
+import { FESTINA_TOOLS_LOGO_URL } from "@/lib/brand-logos";
 
 export const revalidate = 300;
 
@@ -55,9 +56,21 @@ export default async function FestinaToolsPage({ params }: { params: Promise<{ l
 
       <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "6rem", paddingBottom: "5rem", color: "white", textAlign: "center" }}>
         <div className="container-xl" style={{ maxWidth: "680px", margin: "0 auto" }}>
-          <p style={{ color: "#C89A4A", fontWeight: 700, fontSize: "0.875rem", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
-            Festina Tools
-          </p>
+          <div
+            style={{
+              width: "4.5rem",
+              height: "4.5rem",
+              margin: "0 auto 1.25rem",
+              backgroundColor: "white",
+              borderRadius: "1rem",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "0.5rem",
+            }}
+          >
+            <img src={FESTINA_TOOLS_LOGO_URL} alt="Festina Tools" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+          </div>
           <h1 style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 800, marginBottom: "1rem" }}>{t("title")}</h1>
           <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "1.125rem", lineHeight: 1.7 }}>{t("subtitle")}</p>
         </div>

@@ -1,14 +1,11 @@
 // Peças reutilizadas pelos 3 documentos PDF do Festina Tools (orçamento,
 // ordem de serviço, relatório fotográfico) — cabeçalho, rodapé e estilos
-// de tabela, para não repetir a mesma definição 3 vezes. Sem logo real
-// ainda (ver plano) — cabeçalho usa só um wordmark em texto, nas cores da
-// marca; trocar por <Image src={logoUrl} /> assim que houver um arquivo
-// real, mesmo padrão de src/lib/brand-logos.ts.
-import { StyleSheet, View, Text } from "@react-pdf/renderer";
+// de tabela, para não repetir a mesma definição 3 vezes.
+import { StyleSheet, View, Text, Image } from "@react-pdf/renderer";
+import { FESTINA_TOOLS_LOGO_URL } from "@/lib/brand-logos";
 
 const NAVY = "#0d1b2a";
 const BRAND_BLUE = "#315e9c";
-const GOLD = "#c89a4a";
 const SURFACE = "#f0f4f8";
 
 export const pdfStyles = StyleSheet.create({
@@ -24,8 +21,8 @@ export const pdfStyles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  wordmark: { color: "#ffffff", fontSize: 14, fontFamily: "Helvetica-Bold" },
-  wordmarkAccent: { color: GOLD },
+  logoChip: { backgroundColor: "#ffffff", borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9 },
+  logoImage: { width: 48, height: 36, objectFit: "contain" },
   docTitle: { color: "#ffffff", fontSize: 12, fontFamily: "Helvetica-Bold", textAlign: "right" },
   section: { marginBottom: 14 },
   sectionTitle: { fontSize: 10, fontFamily: "Helvetica-Bold", color: BRAND_BLUE, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 },
@@ -56,9 +53,9 @@ export const pdfStyles = StyleSheet.create({
 export function PdfHeader({ docTitle }: { docTitle: string }) {
   return (
     <View style={pdfStyles.headerBand}>
-      <Text style={pdfStyles.wordmark}>
-        Festina <Text style={pdfStyles.wordmarkAccent}>Tools</Text>
-      </Text>
+      <View style={pdfStyles.logoChip}>
+        <Image src={FESTINA_TOOLS_LOGO_URL} style={pdfStyles.logoImage} />
+      </View>
       <Text style={pdfStyles.docTitle}>{docTitle}</Text>
     </View>
   );
