@@ -15,7 +15,8 @@ import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
 import { aboutColumnistLabel, isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { ogImageUrl } from "@/lib/og-image";
-import { hreflangAlternates } from "@/lib/seo-url";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
+import { jsonLdString } from "@/lib/json-ld";
 import type { Article, Columnist, Category, ColumnistProject } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -122,8 +123,30 @@ export default async function ColumnistPage({
   const backHref = from === "colunistas" ? "/conteudo/colunistas" : "/conteudo";
   const backLabel = from === "colunistas" ? (locale === "en" ? "Columnists" : "Colunistas") : tNav("newsletter");
 
+  const localeKey = locale === "en" ? "en" : "pt";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: columnist.name,
+      url: localizedUrl("/conteudo/colunista/[slug]", localeKey, { slug: columnist.slug }),
+      image: columnist.photo_url || undefined,
+      jobTitle: pickLocale(locale, columnist.role_pt, columnist.role_en) ?? undefined,
+      description: pickLocale(locale, columnist.tagline_pt, columnist.tagline_en) ?? undefined,
+      email: columnist.email || undefined,
+      sameAs: [columnist.linkedin_url, columnist.instagram_url, columnist.website_url].filter(Boolean),
+      worksFor: { "@type": "Organization", name: "Grupo Festina", url: siteUrl },
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(personSchema) }}
+      />
       <HideCategoryNav />
       <section
         style={{

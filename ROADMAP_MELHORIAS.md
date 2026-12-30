@@ -42,10 +42,12 @@ ponto de bloquear o que já foi corrigido.
   Google espera de conteúdo informativo/opinativo.
 - **Dados estruturados adicionais**: `Person`/`ProfilePage` em
   `/sobre/[slug]` e `BreadcrumbList` em artigo/categoria — **implementados**
-  nesta rodada (commit `f31b079`). Ainda não auditado: `ProfilePage` em
-  `/conteudo/colunista/[slug]` (a outra página de colunista) e
-  `BreadcrumbList` nas demais páginas internas (ex. `/portfolio/[slug]`,
-  `/servicos/[slug]`).
+  (commit `f31b079`). `ProfilePage` em `/conteudo/colunista/[slug]` e
+  `BreadcrumbList` em `/servicos/[slug]`/`/portfolio/[slug]` —
+  **implementados** nesta rodada. Ainda sem `BreadcrumbList`: demais
+  páginas internas com hierarquia (ex. `/conteudo/categoria/[slug]` já
+  tem, mas `/curriculo`, `/na-midia` etc. são páginas de nível único, sem
+  necessidade real de breadcrumb).
 - **CRO/growth**: nenhuma análise de funil, CTAs ou pontos de conversão
   foi feita.
 - **Acessibilidade (WCAG 2.2 AA)**: auditados os elementos ícone-only

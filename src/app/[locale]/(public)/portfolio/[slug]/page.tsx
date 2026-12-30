@@ -5,7 +5,8 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
-import { hreflangAlternates } from "@/lib/seo-url";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
+import { jsonLdString } from "@/lib/json-ld";
 import type { PortfolioCase } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -50,12 +51,33 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   if (!c) notFound();
 
   const t = await getTranslations("portfolio");
+  const tNav = await getTranslations("nav");
   const color = categoryColor[c.category];
   const label = t(c.category);
   const results = linesToList(pickLocale(locale, c.results_pt, c.results_en));
 
+  const localeKey = locale === "en" ? "en" : "pt";
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Início", item: localizedUrl("/", localeKey) },
+      { "@type": "ListItem", position: 2, name: tNav("portfolio"), item: localizedUrl("/portfolio", localeKey) },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: pickLocale(locale, c.title_pt, c.title_en),
+        item: localizedUrl("/portfolio/[slug]", localeKey, { slug: c.slug }),
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }}
+      />
       <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "6rem", paddingBottom: "4rem", color: "white" }}>
         <div className="container-xl" style={{ maxWidth: "840px" }}>
           <Link href="/portfolio" style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "rgba(255,255,255,0.5)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>

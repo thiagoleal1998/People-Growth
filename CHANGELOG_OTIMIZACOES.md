@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.68.3**.
+Versão de `src/lib/version.ts` ao final: **3.69.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -117,3 +117,15 @@ havia boa cobertura antes desta auditoria. Sem diff, sem commit.
   92 lugares em 35 arquivos. Contraste calculado pela fórmula oficial do
   WCAG (luminância relativa), não "no olho" — ver `ROADMAP_MELHORIAS.md`
   para a tabela completa e o que ainda precisa de revisão caso a caso.
+
+## `pendente` — Completa BreadcrumbList e ProfilePage nas páginas públicas restantes (3.68.3 → 3.69.0)
+
+- **`src/app/[locale]/(public)/servicos/[slug]/page.tsx`** e
+  **`.../portfolio/[slug]/page.tsx`**: ganham `BreadcrumbList`
+  (Início → Serviços/Portfólio → item), mesmo padrão já usado no artigo e
+  na página de categoria — verificado ao vivo (`curl` contra um build de
+  produção local) para `/servicos/consultoria-estrategica`.
+- **`src/app/[locale]/(public)/conteudo/colunista/[slug]/page.tsx`**:
+  ganha o mesmo `ProfilePage`/`Person` JSON-LD que já existia só em
+  `/sobre/[slug]` — verificado ao vivo contra `/conteudo/colunista/
+  gustavo-monken`.

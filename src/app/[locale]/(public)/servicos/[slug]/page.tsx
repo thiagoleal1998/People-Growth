@@ -6,7 +6,8 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { createClient } from "@/lib/supabase/server";
 import { pickLocale } from "@/lib/locale-content";
-import { hreflangAlternates } from "@/lib/seo-url";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
+import { jsonLdString } from "@/lib/json-ld";
 import type { Service } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -54,8 +55,28 @@ export default async function ServicePage({
   const methodology = linesToList(pickLocale(locale, service.methodology_pt, service.methodology_en));
   const results = linesToList(pickLocale(locale, service.results_pt, service.results_en));
 
+  const localeKey = locale === "en" ? "en" : "pt";
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Início", item: localizedUrl("/", localeKey) },
+      { "@type": "ListItem", position: 2, name: tNav("services"), item: localizedUrl("/servicos", localeKey) },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: pickLocale(locale, service.title_pt, service.title_en),
+        item: localizedUrl("/servicos/[slug]", localeKey, { slug: service.slug }),
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }}
+      />
       {/* Hero */}
       <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "6rem", paddingBottom: "5rem", color: "white" }}>
         <div className="container-xl" style={{ maxWidth: "800px" }}>
