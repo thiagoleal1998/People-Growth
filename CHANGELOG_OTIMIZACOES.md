@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.74.0**.
+Versão de `src/lib/version.ts` ao final: **3.74.1**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -438,3 +438,21 @@ assumia:
     645KB com a execução real de 108 problemas), conteúdo conferido
     descompactando e lendo `word/document.xml` (título, rótulos de
     severidade e de tipo de problema presentes).
+
+## `pendente` — Restaura os capítulos dos 13 artigos que usavam ### em vez de ## (decisão explícita do usuário) (3.74.0 → 3.74.1)
+
+- **Gravação direta em produção** (`articles.content_pt`/`content_en`),
+  por decisão explícita do usuário: nos 13 artigos identificados na
+  auditoria anterior como "H3-only" (usavam `###` em todos os subtítulos,
+  nunca `##`), todas as ocorrências de `### ` foram trocadas para `## `
+  (2 desses 13 têm `content_pt` **e** `content_en` afetados — 11 artigos,
+  13 campos no total). Promover para `##` restaura a lista de "capítulos"
+  desses artigos (`extractH2Headings` só enxerga `##`), sem criar nenhum
+  salto de heading novo (iam de H1 direto para H3; agora é H1→H2, cada
+  subtítulo vira um capítulo).
+- **Verificado**: nova varredura do banco confirma 0 artigos "H3-only"
+  restantes (eram 13); conferido ao vivo em produção
+  (`voce-conhece-o-sistema-unico-de-saude-sus`) que os 3 subtítulos agora
+  renderizam como `<h2 id="...">` e a navegação de capítulos (`href="#..."`)
+  aponta para eles corretamente — a mudança é só de dados, sem deploy de
+  código necessário para esse efeito.

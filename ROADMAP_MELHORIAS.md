@@ -81,13 +81,13 @@ ponto de bloquear o que já foi corrigido.
   de H1 para H3 nos títulos de card (rodapé, corpo do artigo, página do
   colunista e os 3 hubs de sub-marca) — **corrigidos** (ver
   `CHANGELOG_OTIMIZACOES.md` 3.73.0 → 3.74.0). Achado paralelo nessa
-  investigação, **ainda pendente de decisão**: 13 dos 48 artigos publicados
-  usam `###` em vez de `##` no primeiro subtítulo do corpo (confirmado
-  direto no banco, é padrão de autoria, não bug do `markdown-lite.ts`) — e
-  isso zera a lista de "capítulos" desses 13 artigos; reescrever o
-  Markdown já publicado desses artigos para `##` restauraria os capítulos,
-  mas é uma mudança em conteúdo editorial já publicado, não feita sem
-  aprovação explícita. **Navegação por teclado**
+  investigação: 13 dos 48 artigos publicados usavam `###` em vez de `##`
+  no corpo (confirmado direto no banco, é padrão de autoria, não bug do
+  `markdown-lite.ts`), zerando a lista de "capítulos" desses artigos.
+  **Corrigido, por decisão explícita do usuário**: os `###` promovidos
+  para `##` nos 13 artigos (2 deles afetando `content_pt` e `content_en`),
+  restaurando os capítulos — confirmado ao vivo em produção; ver
+  `CHANGELOG_OTIMIZACOES.md` 3.74.0 → 3.74.1. **Navegação por teclado**
   (auditada e corrigida nesta rodada): faltava skip-to-content (agora
   existe); 5 campos perdiam o anel de foco por `outline:none` sem
   substituto (corrigido); o lightbox de imagem do artigo só abria com
