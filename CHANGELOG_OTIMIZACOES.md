@@ -308,7 +308,7 @@ assumia:
   pendentes de aprovação — ver `ROADMAP_MELHORIAS.md` e
   `PROPOSTA_SEO_INTELLIGENCE.md`.
 
-## `pendente` — Implementa Fases 2 e 3 do módulo Festina SEO Intelligence (3.72.0 → 3.73.0)
+## `0bd5900` — Implementa Fases 2 e 3 do módulo Festina SEO Intelligence (3.72.0 → 3.73.0)
 
 - **Migração nova `119_seo_intelligence_fase2.sql`** (**ainda não rodada no
   Supabase**): adiciona `seo_intelligence_runs.trigger_type`
