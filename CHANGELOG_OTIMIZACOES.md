@@ -568,7 +568,7 @@ assumia:
   revisão de código (mesmo padrão, `tsc`/`eslint`/build limpos) em vez de
   teste de navegador ponta a ponta.
 
-## `pendente` — Bloqueia GA4/Meta Pixel/LinkedIn até o clique em "Entendi" no banner de cookies (3.75.0 → 3.75.1)
+## `1f1a499` — Bloqueia GA4/Meta Pixel/LinkedIn até o clique em "Entendi" no banner de cookies (3.75.0 → 3.75.1)
 
 - **Decisão explícita do usuário** (revisitando uma decisão anterior de só
   corrigir o texto do banner, não o comportamento): implementar o bloqueio
