@@ -161,7 +161,7 @@ público. Achados corrigidos:
   explícita antes de mexer (reorganização estrutural da home), então fica
   pendente de decisão do usuário em vez de ser corrigido agora.
 
-## `pendente` — Corrige navegação por teclado no site público (3.69.1 → 3.70.0)
+## `5ccc790` — Corrige navegação por teclado no site público (3.69.1 → 3.70.0)
 
 Último item da auditoria WCAG 2.2 AA que não precisava de aprovação
 (auditoria feita por um agente em background, fork read-only). Achados
