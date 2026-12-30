@@ -439,7 +439,7 @@ assumia:
     descompactando e lendo `word/document.xml` (título, rótulos de
     severidade e de tipo de problema presentes).
 
-## `pendente` — Restaura os capítulos dos 13 artigos que usavam ### em vez de ## (decisão explícita do usuário) (3.74.0 → 3.74.1)
+## `cf275d7` — Restaura os capítulos dos 13 artigos que usavam ### em vez de ## (decisão explícita do usuário) (3.74.0 → 3.74.1)
 
 - **Gravação direta em produção** (`articles.content_pt`/`content_en`),
   por decisão explícita do usuário: nos 13 artigos identificados na
