@@ -642,7 +642,7 @@ assumia:
   mesma função já validada em produção para o reset de senha; disparar de
   verdade mandaria um e-mail real e gravaria um lead real no banco).
 
-## `pendente` — Remove as chaves de tradução órfãs do CTA de agendamento (3.76.0 → 3.76.1)
+## `78d42e3` — Remove as chaves de tradução órfãs do CTA de agendamento (3.76.0 → 3.76.1)
 
 - Decisão explícita do usuário: sem link de agendamento (Calendly ou
   similar) real hoje, então as chaves órfãs `contact.scheduleTitle`/
