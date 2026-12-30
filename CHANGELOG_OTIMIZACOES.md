@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.71.0**.
+Versão de `src/lib/version.ts` ao final: **3.71.1**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -228,3 +228,40 @@ Decisões do usuário sobre os itens que precisavam de aprovação explícita:
   204. Próximo passo (fora desta rodada): observar os relatórios reais
   em produção por um tempo antes de promover para uma política
   bloqueante.
+
+## `pendente` — Resolve parte das vulnerabilidades da cadeia do cheerio (3.71.0 → 3.71.1)
+
+**Decisão do usuário**: fazer o upgrade agora, testando o scraper de
+futebol antes/depois. Resultado real, não o que a proposta original
+assumia:
+
+- Capturado um baseline ao vivo (`curl` contra build de produção local)
+  da tabela de classificação do Brasileirão e da seção "Jogos da rodada"
+  de `/esportes?tab=brasileirao` (as duas usam `cheerio` em
+  `src/lib/sports.ts`) antes de qualquer mudança de dependência.
+- **Tentativa 1 (revertida)**: `package.json`'s `overrides` forçando
+  `domutils@^4.1.2`/`htmlparser2@^12.0.0`/`css-what@^8.1.0` (as versões
+  corrigidas) sem tocar o `cheerio` em si (que já estava na última
+  versão, `1.2.0` — não havia upgrade de `cheerio` possível, só das suas
+  dependências internas). **Quebrou de verdade**: `/esportes?tab=
+  brasileirao` passou a dar erro 500 em produção,
+  `TypeError: b.isTag is not a function` — a versão mais nova de
+  `domutils` não é compatível com o `css-select`/`cheerio-select` que o
+  `cheerio@1.2.0` publicado ainda assume. Confirmado ao vivo antes de
+  reverter, não só por inspeção de código.
+- **Aplicado de verdade**: só o `parse5`/`parse5-htmlparser2-tree-
+  adapter`/`parse5-parser-stream` via `overrides` (`^8.1.1`/`^8.0.2`/
+  `^8.1.1`) — resolve a vulnerabilidade do `parse5` sozinha (DoS por
+  par substituto malformado), sem tocar na cadeia `domutils`/
+  `htmlparser2`/`css-what`. `npm audit` cai de 12 para **9**
+  vulnerabilidades. Verificado ao vivo: saída da tabela de classificação
+  e da seção de jogos **idêntica, token a token**, ao baseline capturado
+  antes.
+- **As 9 vulnerabilidades restantes (domutils/htmlparser2/css-what)
+  ficam de fato bloqueadas no upstream**: só se resolvem quando o
+  `cheerio` publicar uma versão nova que já declare essas versões mais
+  novas como dependência própria (hoje `cheerio@1.2.0`, a mais recente,
+  ainda declara `domutils: ^3.2.2`) — forçar via `overrides` quebra o
+  scraper, confirmado nesta rodada. Voltar a tentar quando o `cheerio`
+  lançar uma versão nova, ou se `npm audit` reportar um caminho de
+  correção diferente no futuro.

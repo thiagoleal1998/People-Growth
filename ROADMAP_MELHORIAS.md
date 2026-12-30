@@ -14,6 +14,17 @@ ponto de bloquear o que já foi corrigido.
   bloqueante com as diretivas calibradas pelos dados reais.
 - **H1 duplicado da home**: corrigido — tagline de marketing virou H2,
   artigo em destaque é o H1 único.
+- **Upgrade da cadeia do `cheerio`**: tentado e testado ao vivo contra o
+  scraper real. Resultado: só a parte do `parse5` dava para corrigir sem
+  quebrar nada (via `overrides`, `npm audit` 12 → 9). A parte de
+  `domutils`/`htmlparser2`/`css-what` **quebra de verdade** o scraper
+  (`TypeError: b.isTag is not a function`, confirmado ao vivo) porque o
+  `cheerio@1.2.0` (já a versão mais recente) ainda declara
+  `domutils: ^3.2.2` como sua própria dependência — essas 9
+  vulnerabilidades restantes ficam bloqueadas até o `cheerio` publicar
+  uma versão nova que bumpe isso por conta própria. Não é algo que dá
+  para forçar com segurança agora; revisitar quando houver um release
+  novo do `cheerio`.
 
 ## Precisa de aprovação explícita antes de mexer
 
