@@ -650,7 +650,7 @@ assumia:
   `messages/pt.json` e `messages/en.json` em vez de implementadas.
   Verificado: JSON válido, `tsc --noEmit` e `next build` limpos.
 
-## Validação manual do Rich Results Test (3.76.1 → 3.76.2)
+## `01b43c3` — Validação manual do Rich Results Test (3.76.1 → 3.76.2)
 
 - Sem API pública estável para automatizar a ferramenta Rich Results Test
   do Google, a validação foi feita manualmente: JSON-LD da home
