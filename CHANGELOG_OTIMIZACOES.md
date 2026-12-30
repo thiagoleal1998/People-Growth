@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.74.1**.
+Versão de `src/lib/version.ts` ao final: **3.74.2**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -456,3 +456,66 @@ assumia:
   renderizam como `<h2 id="...">` e a navegação de capítulos (`href="#..."`)
   aponta para eles corretamente — a mudança é só de dados, sem deploy de
   código necessário para esse efeito.
+
+## `pendente` — Corrige LCP da home e um bug real de contraste nos badges de categoria (3.74.1 → 3.74.2)
+
+- **LCP da home**: auditado com Lighthouse local (ambiente sandbox sem
+  throttling artificial, já que o throttling simulado padrão produzia
+  números irreais de >28s por somar com a própria rede do ambiente) —
+  achado real: a imagem do "Destaque especial" (`src/app/[locale]/(public)/page.tsx`)
+  não tinha `fetchpriority="high"`, mesmo sendo o elemento de LCP e já
+  sendo descoberta no HTML inicial sem lazy-load. Adicionado o atributo;
+  verificado que o "resource load delay" dessa imagem cai de ~1751ms para
+  ~50ms no breakdown do próprio Lighthouse (o restante da variação entre
+  rodadas é ruído do servidor local frio vs. produção com CDN, não da
+  correção).
+- **Bug real de contraste nos badges de categoria** (achado ao investigar
+  o item "cor azul de marca sobre fundos escuros" do roadmap, que esperava
+  ~73 ocorrências isoladas de ler uma a uma): o padrão de badge de
+  categoria (fundo translúcido na cor da categoria + texto na própria cor,
+  `backgroundColor: \`${color}25\`, color: category.color`) aparecia **só**
+  sobre fundos escuros (hero do artigo, hero da página de categoria,
+  thumbnail de fallback nas listagens/página do colunista) em 5 lugares —
+  nunca sobre os cards claros. Trocar para fundo sólido + texto branco
+  fixo (como uma variante irmã já fazia corretamente num card) revelou um
+  problema maior: consultando as 20 categorias reais no banco, **11 das
+  20 falham contraste de texto branco sobre a própria cor** (ex. `#FFB703`
+  amarelo: 1,75:1; `#14d21a` verde: 2,05:1; `#C89A4A` dourado: 2,57:1) —
+  branco fixo pioraria a maioria dos casos reais, não só o azul.
+  **Corrigido com `src/lib/color-contrast.ts`** (novo): `readableTextOn()`
+  calcula a luminância relativa (fórmula do WCAG) e escolhe branco ou
+  `#0d1b2a` (a cor escura já usada nos heróis), o que der maior contraste
+  contra a cor de fundo — confirmado que as 6 cores de categoria
+  realmente em uso passam AA (≥4,5:1, pior caso 4,62:1) com essa escolha.
+  Aplicado nos 5 lugares (`ArticlesExplorer.tsx` ×2, página do artigo,
+  página de categoria, página do colunista) mais `ArticlePreviewFrame.tsx`
+  (preview admin/colunista, mesmo padrão). Verificado ao vivo num build
+  local: badge dourado (`Cultura`) agora renderiza `color:#0d1b2a`, badge
+  azul (`Negócios`) continua `color:#ffffff` — ambos corretos.
+- **Investigado, não alterado**: inspeção via Search Console API (URL
+  Inspection) mostrou `https://grupofestina.com.br/pt` e `/en` como
+  "Duplicate without user-selected canonical" aos olhos do Google, com
+  `googleCanonical` apontando para a raiz `/` (que 307-redireciona para
+  `/pt`) — apesar do `<link rel="canonical">`/hreflang do próprio site já
+  estarem corretos (confirmado lendo o HTML ao vivo) e do sitemap nunca
+  listar a raiz. A causa é o Google não tratar um redirect 307 (temporário)
+  como sinal forte de canonicalização. A correção óbvia (trocar para 308)
+  foi **descartada de propósito**: next-intl usa 307 deliberadamente para
+  o redirecionamento de locale por `Accept-Language`, e um 308 seria
+  cacheado permanentemente pelo navegador, prendendo um visitante no
+  idioma errado em visitas futuras — pior problema real do que o verdict
+  "NEUTRAL" (não bloqueia indexação) do Search Console. Fica registrado
+  como comportamento esperado, não um bug a corrigir.
+- **Bloqueado**: medir Core Web Vitals reais via PageSpeed Insights API
+  pública — cota diária já esgotada no lado do Google para chamadas sem
+  API key (`429 Quota exceeded`); precisa de uma API key própria (gratuita,
+  2 min em console.cloud.google.com) para automatizar no futuro, ou do
+  usuário rodar manualmente em pagespeed.web.dev.
+- **E-E-A-T revisitado**: o schema `Person` da página do colunista já
+  inclui `sameAs` (LinkedIn/Instagram/site), `jobTitle`, `worksFor`,
+  `email`, `image` — não faltava nada no código. Lacuna real é de dados,
+  não de código: 4 dos 17 colunistas ativos não têm nenhum link social
+  cadastrado (`sameAs` vazio) e 1 não tem bio — gap editorial, não
+  corrigido aqui (exigiria preencher dados reais dos colunistas, fora do
+  escopo técnico).
+- Verificado: `tsc --noEmit`, `eslint` e `next build` limpos.

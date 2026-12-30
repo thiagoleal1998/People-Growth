@@ -11,6 +11,7 @@ import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import { jsonLdString } from "@/lib/json-ld";
+import { readableTextOn } from "@/lib/color-contrast";
 import type { Article, Columnist, Category } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -108,8 +109,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           <span
             style={{
               display: "inline-block",
-              backgroundColor: `${category.color ?? "#315E9C"}25`,
-              color: category.color ?? "#315E9C",
+              backgroundColor: category.color ?? "#315E9C",
+              color: readableTextOn(category.color ?? "#315E9C"),
               padding: "0.25rem 0.875rem",
               borderRadius: "9999px",
               fontSize: "0.8125rem",

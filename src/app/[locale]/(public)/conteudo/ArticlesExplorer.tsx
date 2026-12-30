@@ -10,6 +10,7 @@ import { PeopleGrowthBadge } from "@/components/PeopleGrowthBadge";
 import { PontoDeReplicaBadge } from "@/components/PontoDeReplicaBadge";
 import { articleHref } from "@/lib/article-url";
 import { pickLocale } from "@/lib/locale-content";
+import { readableTextOn } from "@/lib/color-contrast";
 import type { Article, Category, Tag, Columnist } from "@/types/database.types";
 
 function matches(article: Article, query: string) {
@@ -59,8 +60,8 @@ function ArticleRow({ article, category, columnist }: { article: Article; catego
           {category && !article.cover_image && (
             <span
               style={{
-                backgroundColor: `${category.color ?? "#315E9C"}25`,
-                color: category.color ?? "#315E9C",
+                backgroundColor: category.color ?? "#315E9C",
+                color: readableTextOn(category.color ?? "#315E9C"),
                 padding: "0.2rem 0.5rem",
                 borderRadius: "0.25rem",
                 fontSize: "0.625rem",
@@ -202,7 +203,7 @@ export function ArticlesExplorer({
                               top: "1rem",
                               left: "1rem",
                               backgroundColor: cat.color ?? "#315E9C",
-                              color: "white",
+                              color: readableTextOn(cat.color ?? "#315E9C"),
                               padding: "0.4rem 1rem",
                               borderRadius: "9999px",
                               fontSize: "0.875rem",

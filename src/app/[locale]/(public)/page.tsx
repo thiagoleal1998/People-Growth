@@ -401,7 +401,12 @@ export default async function HomePage() {
             <Link href={articleHref(featured, featured.categories?.slug)} style={{ display: "block", textDecoration: "none" }}>
               <div style={{ position: "relative", minHeight: "420px", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={featured.cover_image} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                <img
+                  src={featured.cover_image}
+                  alt=""
+                  fetchPriority="high"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                />
                 <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.8) 32%, rgba(0,0,0,0.1) 68%, transparent 100%)" }} />
 
                 <div style={{ position: "relative", padding: "2rem 2rem 1.5rem", color: "white" }}>

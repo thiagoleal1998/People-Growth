@@ -5,6 +5,7 @@ import { renderMarkdownLite, stripMarkdownLite } from "@/lib/markdown-lite";
 import { aiDisclosureText } from "@/lib/ai-disclosure";
 import { toYouTubeEmbedUrl } from "@/lib/youtube";
 import { aboutColumnistLabel, joinColumnistNames } from "@/lib/founder-data";
+import { readableTextOn } from "@/lib/color-contrast";
 import type { Article, Category, Columnist } from "@/types/database.types";
 
 const statusLabel: Record<Article["status"], string> = {
@@ -49,8 +50,8 @@ export function ArticlePreviewFrame({ article, columnist, coauthors, category }:
             <span
               style={{
                 display: "inline-block",
-                backgroundColor: `${category.color ?? "#315E9C"}25`,
-                color: category.color ?? "#315E9C",
+                backgroundColor: category.color ?? "#315E9C",
+                color: readableTextOn(category.color ?? "#315E9C"),
                 padding: "0.25rem 0.875rem",
                 borderRadius: "9999px",
                 fontSize: "0.8125rem",

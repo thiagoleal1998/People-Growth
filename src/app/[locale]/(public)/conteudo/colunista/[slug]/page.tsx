@@ -17,6 +17,7 @@ import { aboutColumnistLabel, isColumnistPubliclyVisible } from "@/lib/founder-d
 import { ogImageUrl } from "@/lib/og-image";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import { jsonLdString } from "@/lib/json-ld";
+import { readableTextOn } from "@/lib/color-contrast";
 import type { Article, Columnist, Category, ColumnistProject } from "@/types/database.types";
 
 export const revalidate = 300;
@@ -312,8 +313,8 @@ export default async function ColumnistPage({
                         {cat && !article.cover_image && (
                           <span
                             style={{
-                              backgroundColor: `${cat.color ?? "#315E9C"}25`,
-                              color: cat.color ?? "#315E9C",
+                              backgroundColor: cat.color ?? "#315E9C",
+                              color: readableTextOn(cat.color ?? "#315E9C"),
                               padding: "0.25rem 0.625rem",
                               borderRadius: "0.25rem",
                               fontSize: "0.6875rem",

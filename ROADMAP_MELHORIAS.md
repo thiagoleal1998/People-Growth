@@ -47,13 +47,12 @@ ponto de bloquear o que já foi corrigido.
 ## Auditorias ainda não feitas (escopo do briefing original, não começado)
 
 - **AEO/GEO mais a fundo**: além do `WebSite`/`SearchAction` e do
-  `FAQPage` já existentes, não foi avaliado `llms.txt` (artefato
-  experimental, sem padrão estabelecido ainda) nem outros sinais de
-  "Generative Engine Optimization".
-- **E-E-A-T / governança editorial**: não avaliado se os perfis de
-  colunista têm sinais suficientes de expertise/autoridade
-  (credenciais, `sameAs` para perfis profissionais, etc.) para o que o
-  Google espera de conteúdo informativo/opinativo.
+  `FAQPage` já existentes, `llms.txt` continua fora do escopo (ver seção
+  de acessibilidade/contraste abaixo) nem outros sinais de "Generative
+  Engine Optimization" foram avaliados.
+- **E-E-A-T / governança editorial**: avaliado nesta rodada — ver seção
+  de acessibilidade/contraste abaixo (schema já completo, gap é de dados
+  de 4 colunistas, não de código).
 - **Dados estruturados adicionais**: `Person`/`ProfilePage` em
   `/sobre/[slug]` e `BreadcrumbList` em artigo/categoria — **implementados**
   (commit `f31b079`). `ProfilePage` em `/conteudo/colunista/[slug]` e
@@ -124,12 +123,20 @@ ponto de bloquear o que já foi corrigido.
   - Azul de marca (`#315E9C`) como cor de texto: 6.54:1 sobre branco (ok),
     mas só 2.66–2.93:1 sobre os fundos escuros usados nos heróis/seções
     com gradiente (`#0d1b2a`/`#0b0f17`) — **se houver algum texto/link
-    azul direto sobre esses fundos escuros, falha**. Tem 73 ocorrências de
-    `color: "#315E9C"` só em `src/components`+`src/app`; não foi viável
-    classificar cada uma (qual fundo real está por trás) nesta rodada.
-    Dourado (`#C89A4A`) está OK nos dois casos mais comuns (6.77:1 sobre
-    o gradiente escuro do hero, 2.57:1 só falha se usado sobre branco
-    puro, o que não parece ser o padrão observado).
+    azul direto sobre esses fundos escuros, falha**. Das 73 ocorrências de
+    `color: "#315E9C"` (`src/components`+`src/app`), classificadas nesta
+    rodada: a grande maioria é texto normal sobre cards claros (ok) ou
+    `backgroundColor` de botão (par errado, não se aplica). **Achado real
+    e corrigido**: o badge de categoria (fundo translúcido na cor da
+    categoria + texto na própria cor) aparecia sobre fundos escuros em 5
+    lugares (hero do artigo, hero de categoria, thumbnails de fallback) —
+    e ao investigar a correção óbvia (texto branco fixo), descobriu-se que
+    **11 das 20 categorias reais falham contraste de branco sobre a
+    própria cor** (amarelo 1.75:1, verde 2.05:1, dourado 2.57:1), um
+    problema bem maior que só o azul. Corrigido com um helper
+    (`src/lib/color-contrast.ts`) que escolhe branco ou `#0d1b2a` conforme
+    o maior contraste contra a cor real da categoria — ver
+    `CHANGELOG_OTIMIZACOES.md` 3.74.1 → 3.74.2.
 - **LGPD/privacidade**: confirmado — GA4, Meta Pixel e LinkedIn Insight
   carregam em `src/app/[locale]/layout.tsx` assim que configurados em
   `site_config`, sem nenhuma checagem de consentimento. O banner e a
@@ -142,8 +149,37 @@ ponto de bloquear o que já foi corrigido.
   falta o layout checar esse valor antes de renderizar os `<Script>` de
   analytics.
 - **Auditoria de analytics/eventos**: não feita.
-- **Core Web Vitals reais**: ver `CHECKLIST_VALIDACAO.md` — precisa de
-  PageSpeed Insights/CrUX com a URL de produção.
+- **Core Web Vitals**: medido com Lighthouse local contra produção real
+  (sem throttling artificial, que distorcia os números no ambiente
+  sandbox) — home: LCP 3.9s, CLS 0, TBT 20ms; artigo: LCP 2.2s, CLS 0,
+  TBT 0ms (ambos excelentes em CLS/TBT, LCP da home na faixa "precisa
+  melhorar"). **Achado e corrigido**: a imagem do "Destaque especial" da
+  home não tinha `fetchpriority="high"` — ver `CHANGELOG_OTIMIZACOES.md`
+  3.74.1 → 3.74.2. **Ainda bloqueado**: confirmar o número real de
+  produção (CrUX/campo, não lab) via PageSpeed Insights — a API pública
+  sem chave está com cota diária esgotada neste ambiente; precisa de uma
+  API key própria (gratuita, Google Cloud Console) ou checagem manual em
+  pagespeed.web.dev.
+- **E-E-A-T dos perfis de colunista**: o schema `Person` já inclui
+  `sameAs` (LinkedIn/Instagram/site), `jobTitle`, `worksFor`, `email`,
+  `image` — nada faltava no código. Lacuna real é de dados: 4 dos 17
+  colunistas ativos não têm nenhum link social cadastrado e 1 não tem
+  bio — gap editorial (preencher em admin → Colunistas), não técnico.
+- **Canonical da home (`/` vs. `/pt`/`/en`)**: investigado via Search
+  Console URL Inspection API — Google marca `/pt` e `/en` como
+  "Duplicate without user-selected canonical", preferindo a raiz `/`
+  (que apenas 307-redireciona para o idioma padrão) como canonical. O
+  site já faz tudo certo (canonical/hreflang próprios corretos, sitemap
+  nunca lista a raiz) — é o Google não tratar um redirect 307 como sinal
+  forte de canonicalização. Trocar para 308 corrigiria o sinal, mas
+  faria o navegador cachear o redirect de idioma permanentemente,
+  prendendo um visitante no idioma errado em visitas futuras — um
+  problema pior que o verdict atual, que é "NEUTRAL" e não bloqueia
+  indexação. Decisão: não mexer, comportamento esperado.
+- **`llms.txt`**: continua não implementado — nenhum padrão estabelecido
+  entre provedores de IA ainda (nem OpenAI, Anthropic ou Google
+  endossam um formato comum hoje), então o retorno é incerto para o
+  esforço; mantido fora do escopo até haver um padrão real.
 
 ## Itens de segurança de risco mais baixo, para revisão futura
 
