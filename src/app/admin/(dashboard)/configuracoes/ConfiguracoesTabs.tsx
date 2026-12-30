@@ -5,6 +5,7 @@ import { Field, Input, Select, SubmitButton, FieldGrid } from "@/components/admi
 import { ErrorBanner } from "@/components/admin/ErrorBanner";
 import { CategoriesManager } from "./CategoriesManager";
 import { SeoTabs } from "../seo/SeoTabs";
+import type { SeoIntelligenceRun, SeoIntelligenceIssue } from "../seo/SeoIntelligencePanel";
 import { MenuEditor, type MenuEditorItem } from "./MenuEditor";
 import { NotificationTemplatesManager } from "./NotificationTemplatesManager";
 import { updateSiteConfig } from "./actions";
@@ -79,6 +80,8 @@ export function ConfiguracoesTabs({
   adminMenuItems,
   columnistMenuItems,
   electionsStatus,
+  latestSeoIntelligenceRun,
+  seoIntelligenceIssues,
 }: {
   values: Record<string, string>;
   categories: Category[];
@@ -93,6 +96,8 @@ export function ConfiguracoesTabs({
   adminMenuItems: MenuEditorItem[];
   columnistMenuItems: MenuEditorItem[];
   electionsStatus: ElectionStatusRow[];
+  latestSeoIntelligenceRun: SeoIntelligenceRun | null;
+  seoIntelligenceIssues: SeoIntelligenceIssue[];
 }) {
   const [active, setActive] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "identidade");
 
@@ -127,7 +132,13 @@ export function ConfiguracoesTabs({
       </div>
 
       {active === "seo" ? (
-        <SeoTabs values={values} action={updateSeoConfigAction} siteUrl={siteUrl} />
+        <SeoTabs
+          values={values}
+          action={updateSeoConfigAction}
+          siteUrl={siteUrl}
+          latestSeoIntelligenceRun={latestSeoIntelligenceRun}
+          seoIntelligenceIssues={seoIntelligenceIssues}
+        />
       ) : active === "menus" ? (
         <div style={panelStyle}>
           <p style={{ fontSize: "0.8125rem", color: "var(--admin-muted)", marginBottom: "1.5rem" }}>

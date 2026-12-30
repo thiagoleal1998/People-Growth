@@ -8,6 +8,7 @@ import { formatName, getGovernorRace, getPresidentRace, INCUMBENT_SEEKING_REELEC
 import type { MenuEditorItem } from "./MenuEditor";
 import type { Category, NotificationTemplate } from "@/types/database.types";
 import type { ElectionStatusRow } from "./ConfiguracoesTabs";
+import type { SeoIntelligenceRun, SeoIntelligenceIssue } from "../seo/SeoIntelligencePanel";
 
 type SiteConfigRow = { key: string; value: string | null };
 
@@ -33,7 +34,7 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
-  const [{ data }, { data: categoriesData }, { data: articlesData }, { data: extraCategoriesData }, { data: adminMenuOverrides }, { data: columnistMenuOverrides }, { data: notificationTemplatesData }] = await Promise.all([
+  const [{ data }, { data: categoriesData }, { data: articlesData }, { data: extraCategoriesData }, { data: adminMenuOverrides }, { data: columnistMenuOverrides }, { data: notificationTemplatesData }, { data: seoRunsData }] = await Promise.all([
     client.from("site_config").select("*") as Promise<{ data: SiteConfigRow[] | null }>,
     client.from("categories").select("*").order("name_pt"),
     client.from("articles").select("id, category_id"),
@@ -44,7 +45,32 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
     // (data comes back null, not a thrown rejection) so the rest of the
     // Configurações page still loads fine in the meantime.
     client.from("notification_templates").select("*").order("key"),
+    // Same tolerance — doesn't exist until migration 118 runs.
+    client.from("seo_intelligence_runs").select("*").order("started_at", { ascending: false }).limit(1),
   ]);
+  const latestSeoRun = (seoRunsData ?? [])[0] as
+    | { id: string; started_at: string; finished_at: string | null; status: "running" | "completed" | "failed"; pages_checked: number; issues_found: number; error_message: string | null }
+    | undefined;
+  const { data: seoIssuesData } = latestSeoRun
+    ? await client.from("seo_intelligence_issues").select("page_url,issue_type,severity,description").eq("run_id", latestSeoRun.id)
+    : { data: null };
+  const latestSeoIntelligenceRun: SeoIntelligenceRun | null = latestSeoRun
+    ? {
+        id: latestSeoRun.id,
+        startedAt: latestSeoRun.started_at,
+        finishedAt: latestSeoRun.finished_at,
+        status: latestSeoRun.status,
+        pagesChecked: latestSeoRun.pages_checked,
+        issuesFound: latestSeoRun.issues_found,
+        errorMessage: latestSeoRun.error_message,
+      }
+    : null;
+  const seoIntelligenceIssues: SeoIntelligenceIssue[] = ((seoIssuesData ?? []) as { page_url: string; issue_type: string; severity: string; description: string }[]).map((row) => ({
+    pageUrl: row.page_url,
+    issueType: row.issue_type as SeoIntelligenceIssue["issueType"],
+    severity: row.severity as SeoIntelligenceIssue["severity"],
+    description: row.description,
+  }));
   const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value ?? ""]));
   const categories = (categoriesData ?? []) as Category[];
   const notificationTemplates = (notificationTemplatesData ?? []) as NotificationTemplate[];
@@ -100,6 +126,8 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         adminMenuItems={adminMenuItems}
         columnistMenuItems={columnistMenuItems}
         electionsStatus={electionsStatus}
+        latestSeoIntelligenceRun={latestSeoIntelligenceRun}
+        seoIntelligenceIssues={seoIntelligenceIssues}
       />
     </div>
   );

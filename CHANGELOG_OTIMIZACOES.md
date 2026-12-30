@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.71.1**.
+Versão de `src/lib/version.ts` ao final: **3.72.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -265,3 +265,45 @@ assumia:
   scraper, confirmado nesta rodada. Voltar a tentar quando o `cheerio`
   lançar uma versão nova, ou se `npm audit` reportar um caminho de
   correção diferente no futuro.
+
+## `pendente` — Implementa Fase 1 do módulo Festina SEO Intelligence (3.71.1 → 3.72.0)
+
+- **Migração nova `118_seo_intelligence.sql`** (**ainda não rodada no
+  Supabase** — precisa ser colada no SQL editor antes de a funcionalidade
+  abaixo funcionar de verdade): cria `seo_intelligence_runs` (uma linha
+  por execução da varredura: status, páginas verificadas, problemas
+  encontrados) e `seo_intelligence_issues` (um problema por página, com
+  tipo/severidade/descrição), ambas com RLS restrita a `admin`.
+- **`src/lib/seo-intelligence.ts`**: crawler que lê o próprio
+  `/sitemap.xml` do site (até 250 páginas, 8 em paralelo) e, por página,
+  via regex sobre o HTML cru — deliberadamente sem `cheerio`, por
+  precaução depois do incidente da cadeia `domutils`/`htmlparser2`
+  documentado acima — verifica: status HTTP ≠ 200 (link quebrado,
+  severidade alta), `<link rel="canonical">` ausente (média),
+  `<link rel="alternate" hreflang>` ausente (média), nenhum
+  `<script type="application/ld+json">` (baixa) ou um bloco que falha
+  `JSON.parse` (alta).
+- **`src/app/api/admin/seo-intelligence/run/route.ts`**: rota
+  `POST` restrita a `admin` (`maxDuration = 180`) que roda o crawler,
+  grava os problemas encontrados e atualiza o status da execução
+  (`completed`/`failed` com a mensagem de erro).
+- **Nova aba "Diagnóstico"** em Configurações → SEO, GEO & AEO
+  (`src/app/admin/(dashboard)/seo/SeoIntelligencePanel.tsx`, novo; `SeoTabs.tsx`
+  e `ConfiguracoesTabs.tsx` ajustados para buscar e repassar os dados):
+  mostra a última execução (data, status, páginas verificadas, problemas
+  encontrados), um botão "Rodar verificação agora" e a lista de problemas
+  ordenada por severidade. Renderizada **fora** do `<form>` de
+  Configurações (não é um campo pra salvar, é um botão que dispara a
+  varredura) para não virar um `<form>` aninhado.
+- **`src/types/database.types.ts`**: entradas manuais para as duas
+  tabelas novas, seguindo o mesmo padrão já usado para `error_reports`.
+- Verificado: `tsc --noEmit`, `eslint` e `next build` limpos; servidor de
+  produção real testado ao vivo — página de Configurações redireciona
+  (307) para o login sem sessão e a rota `POST` retorna 403 sem sessão de
+  admin, confirmando que nada quebra mesmo sem a migração rodada (o
+  `Promise.all` da página tolera a tabela inexistente, como já acontece
+  hoje com `notification_templates` antes da migração 067).
+- **Fases 2 e 3 do módulo** (agendamento automático, checagem automática
+  de contraste/heading, integração com Search Console) continuam
+  pendentes de aprovação — ver `ROADMAP_MELHORIAS.md` e
+  `PROPOSTA_SEO_INTELLIGENCE.md`.

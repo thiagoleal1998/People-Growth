@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Field, Input, Textarea, SubmitButton, FieldGrid } from "@/components/admin/ui";
+import { SeoIntelligencePanel, type SeoIntelligenceRun, type SeoIntelligenceIssue } from "./SeoIntelligencePanel";
 
 const seoFields: { key: string; label: string; placeholder?: string; hint?: string }[] = [
   { key: "seo_meta_title_pt", label: "Título SEO (PT)", placeholder: "Festina", hint: "Substitui o título padrão nas buscas. Ideal até 60 caracteres." },
@@ -28,6 +29,7 @@ const tabs = [
   { id: "geo", label: "GEO" },
   { id: "aeo", label: "AEO" },
   { id: "analytics", label: "Analytics" },
+  { id: "diagnostico", label: "Diagnóstico" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -75,37 +77,60 @@ export function SeoTabs({
   values,
   action,
   siteUrl,
+  latestSeoIntelligenceRun,
+  seoIntelligenceIssues,
 }: {
   values: Record<string, string>;
   action: (formData: FormData) => void;
   siteUrl: string;
+  latestSeoIntelligenceRun: SeoIntelligenceRun | null;
+  seoIntelligenceIssues: SeoIntelligenceIssue[];
 }) {
   const [active, setActive] = useState<TabId>("seo");
 
+  const tabBar = (
+    <div style={{ display: "flex", gap: "0.25rem", borderBottom: "1px solid var(--admin-border)", marginBottom: "1.75rem" }}>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => setActive(tab.id)}
+          style={{
+            padding: "0.75rem 1.25rem",
+            fontSize: "0.875rem",
+            fontWeight: 700,
+            color: active === tab.id ? "#315E9C" : "var(--admin-muted)",
+            background: "none",
+            border: "none",
+            borderBottom: active === tab.id ? "2px solid #315E9C" : "2px solid transparent",
+            cursor: "pointer",
+            marginBottom: "-1px",
+          }}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  // "Diagnóstico" isn't a settings form (it triggers a crawl + shows a
+  // report, not fields to save) — kept as a sibling to the <form> below
+  // instead of a tab panel inside it, so its own button isn't a nested
+  // <form>/accidental extra submit for "Salvar alterações".
+  if (active === "diagnostico") {
+    return (
+      <div style={{ maxWidth: "900px" }}>
+        {tabBar}
+        <div style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}>
+          <SeoIntelligencePanel latestRun={latestSeoIntelligenceRun} issues={seoIntelligenceIssues} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form action={action} style={{ maxWidth: "900px" }}>
-      <div style={{ display: "flex", gap: "0.25rem", borderBottom: "1px solid var(--admin-border)", marginBottom: "1.75rem" }}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActive(tab.id)}
-            style={{
-              padding: "0.75rem 1.25rem",
-              fontSize: "0.875rem",
-              fontWeight: 700,
-              color: active === tab.id ? "#315E9C" : "var(--admin-muted)",
-              background: "none",
-              border: "none",
-              borderBottom: active === tab.id ? "2px solid #315E9C" : "2px solid transparent",
-              cursor: "pointer",
-              marginBottom: "-1px",
-            }}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {tabBar}
 
       <div
         style={{ backgroundColor: "var(--admin-surface)", borderRadius: "1rem", border: "1px solid var(--admin-border)", padding: "1.75rem" }}

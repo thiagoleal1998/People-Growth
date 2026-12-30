@@ -205,6 +205,26 @@ type ErrorReportRow = {
   created_at: string;
 };
 
+type SeoIntelligenceRunRow = {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  status: "running" | "completed" | "failed";
+  pages_checked: number;
+  issues_found: number;
+  error_message: string | null;
+};
+
+type SeoIntelligenceIssueRow = {
+  id: string;
+  run_id: string;
+  page_url: string;
+  issue_type: "broken_link" | "missing_canonical" | "missing_hreflang" | "missing_structured_data" | "invalid_json_ld";
+  severity: "high" | "medium" | "low";
+  description: string;
+  created_at: string;
+};
+
 type UserProfileRow = {
   id: string;
   email: string;
@@ -818,6 +838,8 @@ export type Database = {
       site_config: { Row: SiteConfigRow; Insert: Omit<SiteConfigRow, "updated_at">; Update: Partial<Omit<SiteConfigRow, "updated_at">>; Relationships: [] };
       columnists: { Row: ColumnistRow; Insert: Omit<ColumnistRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<ColumnistRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       error_reports: { Row: ErrorReportRow; Insert: Omit<ErrorReportRow, "id" | "created_at">; Update: Partial<Omit<ErrorReportRow, "id" | "created_at">>; Relationships: [] };
+      seo_intelligence_runs: { Row: SeoIntelligenceRunRow; Insert: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Update: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Relationships: [] };
+      seo_intelligence_issues: { Row: SeoIntelligenceIssueRow; Insert: Omit<SeoIntelligenceIssueRow, "id" | "created_at">; Update: Partial<Omit<SeoIntelligenceIssueRow, "id" | "created_at">>; Relationships: [] };
       user_profiles: { Row: UserProfileRow; Insert: Omit<UserProfileRow, "created_at" | "display_id">; Update: Partial<Omit<UserProfileRow, "id" | "created_at" | "display_id">>; Relationships: [] };
       internal_tickets: { Row: InternalTicketRow; Insert: Omit<InternalTicketRow, "id" | "ticket_number" | "created_at" | "updated_at" | "status" | "admin_response" | "assigned_to" | "assigned_to_name">; Update: Partial<Omit<InternalTicketRow, "id" | "ticket_number" | "created_at">>; Relationships: [] };
       ticket_events: { Row: TicketEventRow; Insert: Omit<TicketEventRow, "id" | "created_at">; Update: Partial<Omit<TicketEventRow, "id" | "created_at">>; Relationships: [] };

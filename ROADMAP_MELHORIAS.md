@@ -26,11 +26,21 @@ ponto de bloquear o que já foi corrigido.
   para forçar com segurança agora; revisitar quando houver um release
   novo do `cheerio`.
 
+- **Módulo "Festina SEO Intelligence" — Fase 1 (MVP)**: implementada —
+  ver `CHANGELOG_OTIMIZACOES.md`. **Pendente de ação manual**: a migração
+  `118_seo_intelligence.sql` ainda não foi rodada no SQL editor do
+  Supabase. Até isso acontecer, a nova aba "Diagnóstico" (em
+  Configurações → SEO, GEO & AEO) carrega normalmente mas mostra "nenhuma
+  varredura rodou ainda" e o botão "Rodar verificação agora" retorna erro
+  — o código tolera a ausência das tabelas sem quebrar a página, mas a
+  funcionalidade só fica utilizável depois da migração rodar.
+
 ## Precisa de aprovação explícita antes de mexer
 
-- **Módulo "Festina SEO Intelligence"**: proposto no briefing original
-  como um módulo novo dentro do admin. Usuário pediu a proposta técnica
-  (sem implementar ainda) — ver `PROPOSTA_SEO_INTELLIGENCE.md`.
+- **Módulo "Festina SEO Intelligence" — Fases 2 e 3**: agendamento
+  automático/histórico de execuções, checagem automática de contraste e
+  hierarquia de headings (Fase 2), integração mais profunda com o Search
+  Console e alertas (Fase 3) — ver `PROPOSTA_SEO_INTELLIGENCE.md`.
 
 ## Auditorias ainda não feitas (escopo do briefing original, não começado)
 
