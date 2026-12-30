@@ -457,7 +457,7 @@ assumia:
   aponta para eles corretamente — a mudança é só de dados, sem deploy de
   código necessário para esse efeito.
 
-## `pendente` — Corrige LCP da home e um bug real de contraste nos badges de categoria (3.74.1 → 3.74.2)
+## `3c3e804` — Corrige LCP da home e um bug real de contraste nos badges de categoria (3.74.1 → 3.74.2)
 
 - **LCP da home**: auditado com Lighthouse local (ambiente sandbox sem
   throttling artificial, já que o throttling simulado padrão produzia
