@@ -229,7 +229,7 @@ Decisões do usuário sobre os itens que precisavam de aprovação explícita:
   em produção por um tempo antes de promover para uma política
   bloqueante.
 
-## `pendente` — Resolve parte das vulnerabilidades da cadeia do cheerio (3.71.0 → 3.71.1)
+## `486b94f` — Resolve parte das vulnerabilidades da cadeia do cheerio (3.71.0 → 3.71.1)
 
 **Decisão do usuário**: fazer o upgrade agora, testando o scraper de
 futebol antes/depois. Resultado real, não o que a proposta original
