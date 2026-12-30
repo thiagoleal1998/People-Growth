@@ -373,7 +373,7 @@ assumia:
   separada) — deixada de fora de propósito, como a proposta já sinalizava
   como incerta; ver `PROPOSTA_SEO_INTELLIGENCE.md`.
 
-## `pendente` — Corrige os 104 problemas de SEO encontrados e adiciona exportação do diagnóstico em Word (3.73.0 → 3.74.0)
+## `e6604c7` — Corrige os 104 problemas de SEO encontrados e adiciona exportação do diagnóstico em Word (3.73.0 → 3.74.0)
 
 - **Raiz dos 103 "saltos de heading"**: não eram 103 problemas distintos —
   colapsam em 3 bugs de template:
