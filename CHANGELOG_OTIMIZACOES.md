@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.73.0**.
+Versão de `src/lib/version.ts` ao final: **3.74.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -372,3 +372,69 @@ assumia:
   Coverage/URL Inspection do Search Console, uma chamada por URL, cota
   separada) — deixada de fora de propósito, como a proposta já sinalizava
   como incerta; ver `PROPOSTA_SEO_INTELLIGENCE.md`.
+
+## `pendente` — Corrige os 104 problemas de SEO encontrados e adiciona exportação do diagnóstico em Word (3.73.0 → 3.74.0)
+
+- **Raiz dos 103 "saltos de heading"**: não eram 103 problemas distintos —
+  colapsam em 3 bugs de template:
+  - **Rodapé** (`src/components/layout/FooterSection.tsx`): os títulos das
+    colunas ("Navegação"/"Serviços"/"Recursos") eram `<h4>`, gerando salto
+    em qualquer página cujo conteúdo principal termina em `<h2>`. Trocado
+    para `<h2>` — matematicamente seguro para qualquer nível de heading que
+    o conteúdo principal da página tenha alcançado, e sem nenhuma mudança
+    visual (`.ft-heading` estiliza por classe, não por tag).
+  - **Corpo do artigo** (`src/components/ArticleBody.tsx`): adicionado um
+    `<h2>` visualmente oculto imediatamente antes do corpo renderizado,
+    garantindo H1→H2 mesmo quando o primeiro subtítulo do autor no Markdown
+    já começa em `###` — sem alterar o conteúdo publicado dos artigos.
+  - **Página do colunista, hubs de sub-marca** (`/conteudo/colunista/[slug]`,
+    `/people-growth`, `/mea-sententia`, `/ponto-de-replica`): H1 seguido
+    direto de cards em `<h3>`, sem nenhum `<h2>` entre eles. Adicionado um
+    `<h2>` — visível ("Artigos"/"Projetos") na página do colunista, oculto
+    nos 3 hubs de sub-marca.
+  - **Achado paralelo, não corrigido agora**: 13 dos 48 artigos publicados
+    usam `###` em vez de `##` no primeiro subtítulo do corpo (padrão de
+    autoria, confirmado lendo `content_pt`/`content_en` direto no banco —
+    não é bug do `markdown-lite.ts`, que renderiza ambos corretamente). Isso
+    também zera a lista de "capítulos" desses 13 artigos. Não alterado
+    nesta rodada por tocar conteúdo editorial já publicado — decisão de
+    reescrever ou não fica para o usuário.
+- **Contraste insuficiente**: `--site-muted` no modo claro (`globals.css`),
+  achado pela própria varredura (citado como pendente no commit anterior),
+  ajustado de `#64748b` para `#5f6e84` (`~5.19:1` em branco / `~4.69:1` em
+  `--site-surface-alt`, ambos acima do piso AA de 4.5:1). Modo escuro já
+  passava (7.34:1/6.79:1) e não foi tocado.
+- **Verificado**: varredura completa (208 páginas) contra um build local
+  com as correções, duas rodadas (a segunda depois de um primeiro resultado
+  ainda mostrar os 3 hubs de sub-marca) — resultado final `{}` (zero
+  problemas de qualquer tipo). `tsc --noEmit`, `eslint` e `next build`
+  limpos. A varredura agendada real que rodou contra produção durante esta
+  mesma janela (ver aba Diagnóstico) ainda reporta os 108 problemas
+  antigos — **esperado**, a produção só reflete essas correções depois do
+  deploy deste commit.
+- **Exportação do diagnóstico em Word, com pré-visualização** — mesmo
+  padrão já usado em Relatórios (`documentos/relatorios/WordReportPreview.tsx`
+  → `export-preview`/`export-word`):
+  - `src/lib/seo-intelligence-types.ts` (novo): tipos/rótulos de
+    `SeoIssueType`/`SeoIssueSeverity` isolados num arquivo sem dependência
+    de servidor — `seo-intelligence.ts` importa `search-console.ts`
+    (que puxa `google-auth-library`/`child_process`), então o client
+    component `SeoIntelligencePanel.tsx` não pode importar direto dele sem
+    quebrar o build do Turbopack (erro real encontrado e corrigido nesta
+    mesma rodada).
+  - `src/lib/seo-intelligence-report.ts` (novo): busca a execução (mais
+    recente ou por `runId`) e seus problemas, somente leitura.
+  - `src/app/api/admin/seo-intelligence/export-preview/route.ts` (novo,
+    JSON) e `.../export-word/route.ts` (novo, gera o `.docx` via `docx` +
+    `sharp`, logo/decoração de `site_config`, autor resolvido por
+    `resolveReportAuthor` — mesma lib do export de Relatórios) — gate
+    `profile.role === "admin"`, igual ao resto do módulo SEO Intelligence
+    (não o gate de founder usado em Relatórios).
+  - `src/app/admin/(dashboard)/seo/SeoReportWordPreview.tsx` (novo): modal
+    de pré-visualização com logo, resumo da execução, contagem por
+    severidade e a lista de problemas, com botão "Baixar documento (.docx)".
+  - Verificado lendo os dados reais do banco (sem escritas) e montando o
+    `.docx` fora do servidor HTTP: arquivo válido (assinatura ZIP `PK`,
+    645KB com a execução real de 108 problemas), conteúdo conferido
+    descompactando e lendo `word/document.xml` (título, rótulos de
+    severidade e de tipo de problema presentes).

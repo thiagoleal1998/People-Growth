@@ -264,7 +264,11 @@
   --site-card: #ffffff;
   --site-text: #0d1b2a;
   --site-text-secondary: #475569;
-  --site-muted: #64748b;
+  /* Darkened from #64748b (4.76:1 on white, but only 4.31:1 on
+     --site-surface-alt — just under the 4.5:1 AA floor for normal text;
+     found by the Festina SEO Intelligence module's automated contrast
+     check). Now ~5.19:1 on white and ~4.69:1 on --site-surface-alt. */
+  --site-muted: #5f6e84;
   /* Darkened from the original #94a3b8 (2.56:1 on white — failed even the
      3:1 WCAG floor for large text/UI). This hits ~3.3:1 on white and
      ~3.0:1 on --site-surface-alt — the large-text/non-text minimum, not

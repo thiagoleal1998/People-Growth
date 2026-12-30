@@ -323,6 +323,16 @@ export function ArticleBody({
           </>
         )}
 
+        {/* Screen-reader/SEO-only — the article's own first subtitle (an
+            author-typed "## "/"### " markdown heading) can land at any
+            level, so this guarantees H1 (the title above) is always
+            followed by a real H2 before it, instead of occasionally
+            skipping straight to H3. */}
+        <h2
+          style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0 }}
+        >
+          {locale === "en" ? "Article content" : "Conteúdo do artigo"}
+        </h2>
         <div
           ref={bodyRef}
           style={{ fontSize: "1.0625rem", lineHeight: 1.85, color: "var(--site-text-secondary)", overflowWrap: "anywhere" }}

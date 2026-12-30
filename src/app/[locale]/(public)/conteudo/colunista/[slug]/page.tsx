@@ -259,6 +259,10 @@ export default async function ColumnistPage({
             </div>
           )}
 
+          <h2 style={{ fontSize: "1.375rem", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.25rem" }}>
+            {activeTab === "projetos" ? (locale === "en" ? "Projects" : "Projetos") : locale === "en" ? "Articles" : "Artigos"}
+          </h2>
+
           {activeTab === "projetos" ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))", gap: "1.5rem" }}>
               {[...projects]

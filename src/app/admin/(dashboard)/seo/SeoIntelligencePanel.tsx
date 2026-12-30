@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw, FileText } from "lucide-react";
 import { Badge, EmptyState } from "@/components/admin/ui";
+import { SEO_ISSUE_TYPE_LABELS, SEO_SEVERITY_ORDER, type SeoIssueType, type SeoIssueSeverity } from "@/lib/seo-intelligence-types";
+import { SeoReportWordPreview } from "./SeoReportWordPreview";
 
 export type SeoIntelligenceRun = {
   id: string;
@@ -18,32 +20,9 @@ export type SeoIntelligenceRun = {
 
 export type SeoIntelligenceIssue = {
   pageUrl: string;
-  issueType:
-    | "broken_link"
-    | "missing_canonical"
-    | "missing_hreflang"
-    | "missing_structured_data"
-    | "invalid_json_ld"
-    | "low_contrast"
-    | "missing_h1"
-    | "multiple_h1"
-    | "heading_level_skip"
-    | "search_console_decline";
-  severity: "high" | "medium" | "low";
+  issueType: SeoIssueType;
+  severity: SeoIssueSeverity;
   description: string;
-};
-
-const ISSUE_TYPE_LABELS: Record<SeoIntelligenceIssue["issueType"], string> = {
-  broken_link: "Link quebrado",
-  missing_canonical: "Canonical ausente",
-  missing_hreflang: "Hreflang ausente",
-  missing_structured_data: "Dados estruturados ausentes",
-  invalid_json_ld: "JSON-LD inválido",
-  low_contrast: "Contraste insuficiente",
-  missing_h1: "H1 ausente",
-  multiple_h1: "H1 duplicado",
-  heading_level_skip: "Salto de heading",
-  search_console_decline: "Queda no Search Console",
 };
 
 const SEVERITY_TONE: Record<SeoIntelligenceIssue["severity"], "danger" | "warning" | "neutral"> = {
@@ -51,8 +30,6 @@ const SEVERITY_TONE: Record<SeoIntelligenceIssue["severity"], "danger" | "warnin
   medium: "warning",
   low: "neutral",
 };
-
-const SEVERITY_ORDER: Record<SeoIntelligenceIssue["severity"], number> = { high: 0, medium: 1, low: 2 };
 
 function RunStatusBadge({ status }: { status: SeoIntelligenceRun["status"] }) {
   return (
@@ -73,6 +50,7 @@ export function SeoIntelligencePanel({
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(recentRuns[0]?.id ?? null);
+  const [wordPreviewOpen, setWordPreviewOpen] = useState(false);
 
   async function runCheck() {
     setRunning(true);
@@ -92,7 +70,7 @@ export function SeoIntelligencePanel({
   const latestRun = recentRuns[0] ?? null;
   const selectedRun = recentRuns.find((r) => r.id === selectedRunId) ?? latestRun;
   const selectedIssues = selectedRun ? (issuesByRun[selectedRun.id] ?? []) : [];
-  const sortedIssues = [...selectedIssues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  const sortedIssues = [...selectedIssues].sort((a, b) => SEO_SEVERITY_ORDER[a.severity] - SEO_SEVERITY_ORDER[b.severity]);
 
   return (
     <div>
@@ -129,30 +107,56 @@ export function SeoIntelligencePanel({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={runCheck}
-          disabled={running}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.625rem 1.125rem",
-            borderRadius: "0.625rem",
-            border: "none",
-            backgroundColor: "#315E9C",
-            color: "white",
-            fontWeight: 700,
-            fontSize: "0.8125rem",
-            cursor: running ? "default" : "pointer",
-            opacity: running ? 0.7 : 1,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {running ? <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> : <RefreshCw size={15} />}
-          {running ? "Verificando..." : "Rodar verificação agora"}
-        </button>
+        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          {selectedRun && (
+            <button
+              type="button"
+              onClick={() => setWordPreviewOpen(true)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+                padding: "0.625rem 1.125rem",
+                borderRadius: "0.625rem",
+                border: "1px solid var(--admin-border-strong)",
+                backgroundColor: "var(--admin-surface)",
+                color: "var(--admin-text)",
+                fontWeight: 700,
+                fontSize: "0.8125rem",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <FileText size={15} /> Pré-visualizar e baixar (Word)
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={runCheck}
+            disabled={running}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              padding: "0.625rem 1.125rem",
+              borderRadius: "0.625rem",
+              border: "none",
+              backgroundColor: "#315E9C",
+              color: "white",
+              fontWeight: 700,
+              fontSize: "0.8125rem",
+              cursor: running ? "default" : "pointer",
+              opacity: running ? 0.7 : 1,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {running ? <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> : <RefreshCw size={15} />}
+            {running ? "Verificando..." : "Rodar verificação agora"}
+          </button>
+        </div>
       </div>
+
+      {wordPreviewOpen && selectedRun && <SeoReportWordPreview runId={selectedRun.id} onClose={() => setWordPreviewOpen(false)} />}
 
       {error && <p style={{ color: "#dc2626", fontSize: "0.8125rem", marginBottom: "1.25rem" }}>{error}</p>}
 
@@ -218,7 +222,7 @@ export function SeoIntelligencePanel({
                     minWidth: 0,
                   }}
                 >
-                  <Badge tone={SEVERITY_TONE[issue.severity]}>{ISSUE_TYPE_LABELS[issue.issueType]}</Badge>
+                  <Badge tone={SEVERITY_TONE[issue.severity]}>{SEO_ISSUE_TYPE_LABELS[issue.issueType]}</Badge>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <a
                       href={issue.pageUrl}

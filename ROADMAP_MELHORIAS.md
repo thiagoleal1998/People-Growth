@@ -39,7 +39,10 @@ ponto de bloquear o que já foi corrigido.
   Google vs. apenas no sitemap" (Fase 3) não foi implementada —
   precisaria da API de Index Coverage/URL Inspection do Search Console
   (cota por URL, investigação à parte), como a proposta já sinalizava
-  como incerto.
+  como incerto. **Os 108 problemas encontrados foram corrigidos** (rodada
+  seguinte, ver `CHANGELOG_OTIMIZACOES.md` 3.73.0 → 3.74.0) e o módulo
+  ganhou exportação do diagnóstico em Word com pré-visualização, no mesmo
+  padrão do export de Relatórios.
 
 ## Auditorias ainda não feitas (escopo do briefing original, não começado)
 
@@ -74,10 +77,17 @@ ponto de bloquear o que já foi corrigido.
   tinha H1 duplicado (título da aba + "Esportes") em todas as 5 abas —
   **corrigido** nesta rodada. A home também tem dois H1 (artigo em
   destaque + hero de marketing) — ver "H1 duplicado e reorganização da
-  home" acima, fica pendente de aprovação por ser a própria home. ~10
-  páginas de listagem pulam de H1 para H3 nos títulos de card (sem H2
-  entre eles) — severidade baixa (é estrutura visual, não quebra leitura
-  de fora para dentro), não corrigido ainda. **Navegação por teclado**
+  home" acima, fica pendente de aprovação por ser a própria home. Os saltos
+  de H1 para H3 nos títulos de card (rodapé, corpo do artigo, página do
+  colunista e os 3 hubs de sub-marca) — **corrigidos** (ver
+  `CHANGELOG_OTIMIZACOES.md` 3.73.0 → 3.74.0). Achado paralelo nessa
+  investigação, **ainda pendente de decisão**: 13 dos 48 artigos publicados
+  usam `###` em vez de `##` no primeiro subtítulo do corpo (confirmado
+  direto no banco, é padrão de autoria, não bug do `markdown-lite.ts`) — e
+  isso zera a lista de "capítulos" desses 13 artigos; reescrever o
+  Markdown já publicado desses artigos para `##` restauraria os capítulos,
+  mas é uma mudança em conteúdo editorial já publicado, não feita sem
+  aprovação explícita. **Navegação por teclado**
   (auditada e corrigida nesta rodada): faltava skip-to-content (agora
   existe); 5 campos perdiam o anel de foco por `outline:none` sem
   substituto (corrigido); o lightbox de imagem do artigo só abria com
@@ -105,14 +115,12 @@ ponto de bloquear o que já foi corrigido.
     precisaria ser promovido para `--site-muted` para cumprir 4.5:1 de
     verdade; isso exigiria revisar as ~92 ocorrências uma a uma (tamanho
     de fonte e função de cada uma), não foi feito nesta rodada.
-  - `--site-muted` sobre `--site-surface-alt` no modo claro fica em
-    4.31:1 — levemente abaixo dos 4.5:1 (passa só para texto grande). Não
-    alterado por ser uma diferença pequena e por já passar normalmente
-    (4.76:1) sobre `--site-bg`/`--site-card`, que são os fundos mais
-    comuns onde esse tom aparece. Esse é exatamente o achado que a
-    checagem automática de contraste do módulo Festina SEO Intelligence
-    (Fase 2) reporta a cada varredura — fica registrado ali para decisão
-    futura, não é um problema novo.
+  - `--site-muted` sobre `--site-surface-alt` no modo claro ficava em
+    4.31:1 — levemente abaixo dos 4.5:1 (este era exatamente o achado que
+    a checagem automática de contraste do módulo Festina SEO Intelligence
+    reportava a cada varredura). **Corrigido**: `#64748b` → `#5f6e84`
+    (~5.19:1 sobre branco / ~4.69:1 sobre `--site-surface-alt`, ambos acima
+    do piso); ver `CHANGELOG_OTIMIZACOES.md` 3.73.0 → 3.74.0.
   - Azul de marca (`#315E9C`) como cor de texto: 6.54:1 sobre branco (ok),
     mas só 2.66–2.93:1 sobre os fundos escuros usados nos heróis/seções
     com gradiente (`#0d1b2a`/`#0b0f17`) — **se houver algum texto/link

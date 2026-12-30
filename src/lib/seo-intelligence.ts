@@ -5,19 +5,9 @@
 
 import { getPagePositionChanges } from "@/lib/search-console";
 
-export type SeoIssueType =
-  | "broken_link"
-  | "missing_canonical"
-  | "missing_hreflang"
-  | "missing_structured_data"
-  | "invalid_json_ld"
-  | "low_contrast"
-  | "missing_h1"
-  | "multiple_h1"
-  | "heading_level_skip"
-  | "search_console_decline";
-export type SeoIssueSeverity = "high" | "medium" | "low";
-export type SeoIssue = { pageUrl: string; issueType: SeoIssueType; severity: SeoIssueSeverity; description: string };
+export type { SeoIssueType, SeoIssueSeverity, SeoIssue } from "@/lib/seo-intelligence-types";
+export { SEO_ISSUE_TYPE_LABELS, SEO_SEVERITY_LABELS, SEO_SEVERITY_ORDER } from "@/lib/seo-intelligence-types";
+import type { SeoIssueSeverity, SeoIssueType, SeoIssue } from "@/lib/seo-intelligence-types";
 
 // A sample cap, not the full site — keeps a single run bounded in duration
 // regardless of how large the sitemap grows (see "Riscos" in the proposta).

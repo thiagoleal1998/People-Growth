@@ -98,6 +98,12 @@ export default async function MeaSententiaPage({ params }: { params: Promise<{ l
 
       <section className="section-padding" style={{ backgroundColor: "var(--site-surface)" }}>
         <div className="container-xl" style={{ maxWidth: "800px" }}>
+          {/* Screen-reader/SEO-only — guarantees a real H2 between this
+              page's H1 and the article cards below, which render as H3. */}
+          <h2 style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0 }}>
+            {locale === "en" ? "Articles" : "Artigos"}
+          </h2>
+
           {articles.length === 0 ? (
             <div style={{ textAlign: "center", padding: "3rem 1rem", color: "var(--site-faint)" }}>
               {locale === "en" ? "No articles published here yet." : "Nenhum artigo publicado aqui ainda."}
