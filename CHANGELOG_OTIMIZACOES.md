@@ -597,7 +597,7 @@ assumia:
   presente) continua vendo os scripts carregarem normalmente desde o
   início da visita.
 
-## `pendente` — Auditoria de CRO focada em geração de leads: WhatsApp direto e notificação de novo lead por e-mail (3.75.1 → 3.76.0)
+## `7abd873` — Auditoria de CRO focada em geração de leads: WhatsApp direto e notificação de novo lead por e-mail (3.75.1 → 3.76.0)
 
 - **Decisão explícita do usuário**: focar a auditoria de CRO/growth em
   geração de leads (contato + diagnóstico de liderança).
