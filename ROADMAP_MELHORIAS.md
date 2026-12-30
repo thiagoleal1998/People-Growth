@@ -44,7 +44,7 @@ ponto de bloquear o que já foi corrigido.
   ganhou exportação do diagnóstico em Word com pré-visualização, no mesmo
   padrão do export de Relatórios.
 
-## Auditorias ainda não feitas (escopo do briefing original, não começado)
+## Auditorias do escopo original do briefing (concluídas — título desatualizado, mantido por histórico)
 
 - **AEO/GEO mais a fundo**: além do `WebSite`/`SearchAction` e do
   `FAQPage` já existentes, `llms.txt` continua fora do escopo (ver seção
@@ -183,9 +183,9 @@ ponto de bloquear o que já foi corrigido.
   SEO Intelligence (`src/lib/pagespeed-insights.ts`), que agora mede
   Core Web Vitals reais (CrUX) da home PT/EN em toda varredura. Ver
   changelog "Integra o Google PageSpeed Insights ao Festina SEO
-  Intelligence". **Falta**: adicionar `PAGESPEED_INSIGHTS_API_KEY` nas
-  Environment Variables da Vercel (só está no `.env.local`) para passar a
-  valer em produção.
+  Intelligence". `PAGESPEED_INSIGHTS_API_KEY` também cadastrada direto
+  via API da Vercel (Production + Preview) — vale a partir do próximo
+  deploy.
 - **E-E-A-T dos perfis de colunista**: o schema `Person` já inclui
   `sameAs` (LinkedIn/Instagram/site), `jobTitle`, `worksFor`, `email`,
   `image` — nada faltava no código. Lacuna real é de dados: 4 dos 17
