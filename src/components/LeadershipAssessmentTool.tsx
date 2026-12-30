@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Loader2, Printer } from "lucide-react";
 import { COMPETENCIES, computeAssessment, type CompetencyRatings, type CompetencyRating } from "@/lib/leadership-assessment";
 import { LeadershipNineBox } from "@/components/LeadershipNineBox";
+import { trackConversion } from "@/lib/analytics-events";
 
 type Status = "idle" | "loading" | "error" | "rate-limited";
 type ApiResult = ReturnType<typeof computeAssessment>;
@@ -104,6 +105,7 @@ export function LeadershipAssessmentTool() {
         setResult(data);
         setStatus("idle");
         setStep(5);
+        trackConversion("leadership_assessment");
       } else if (res.status === 429) {
         setStatus("rate-limited");
       } else {

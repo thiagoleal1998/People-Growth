@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { trackConversion } from "@/lib/analytics-events";
 
 export function NewsletterForm({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
   const [email, setEmail] = useState("");
@@ -22,6 +23,7 @@ export function NewsletterForm({ compact = false, light = false }: { compact?: b
       });
       if (res.ok) {
         setStatus("success");
+        trackConversion("newsletter_signup");
         setEmail("");
       } else if (res.status === 429) {
         setStatus("rate-limited");

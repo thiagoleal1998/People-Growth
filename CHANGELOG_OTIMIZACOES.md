@@ -1,7 +1,7 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.74.2**.
+Versão de `src/lib/version.ts` ao final: **3.75.0**.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 
@@ -519,3 +519,51 @@ assumia:
   corrigido aqui (exigiria preencher dados reais dos colunistas, fora do
   escopo técnico).
 - Verificado: `tsc --noEmit`, `eslint` e `next build` limpos.
+
+## `pendente` — Adiciona rastreamento de conversão (GA4/Meta Pixel) nos pontos reais de captação de lead (3.74.2 → 3.75.0)
+
+- **Achado da auditoria de analytics/eventos**: `src/app/[locale]/layout.tsx`
+  carrega GA4 (`gtag.js`), Meta Pixel e LinkedIn Insight Tag, mas só dispara
+  o evento automático de `PageView` — nenhum dos 4 pontos reais de captação
+  de lead do site público (`ContactForm`, `NewsletterForm`,
+  `ResourceDownloadButton` quando `leadRequired`, `LeadershipAssessmentTool`)
+  disparava qualquer evento de conversão. Na prática, qualquer campanha paga
+  (Google Ads via GA4, Meta/Instagram Ads) não tinha como otimizar para leads
+  reais — só para visualizações de página.
+- **Corrigido**: novo helper client-safe `src/lib/analytics-events.ts`
+  (`trackConversion()`), defensivo quanto a `window.gtag`/`window.fbq` não
+  existirem ainda (scripts carregam com `strategy="afterInteractive"`),
+  chamado logo após o sucesso real de cada ação:
+  - `ContactForm` → evento `contact_form` (GA4) / `Contact` (Meta Pixel).
+  - `NewsletterForm` → `newsletter_signup` / `Lead`.
+  - `ResourceDownloadButton` → `resource_download` / `Lead`, **só** quando o
+    download exige e-mail (`leadRequired`) — um download aberto sem captar
+    e-mail não é um lead de verdade, e marcá-lo como `Lead` para as
+    plataformas de anúncio poluiria os públicos de lookalike construídos
+    em cima desse evento.
+  - `LeadershipAssessmentTool` → `leadership_assessment` / `Lead`.
+  - LinkedIn Insight Tag (`lintrk`) **não** foi incluído de propósito: um
+    evento de conversão nele exige um `conversion_id` numérico configurado
+    antes no LinkedIn Campaign Manager, que não existe hoje em
+    `site_config` — fica para quando o usuário criar um lá.
+- **Verificado**: `tsc --noEmit`, `eslint` e `next build` limpos. Rodado um
+  servidor local (`next start`) apontando para a mesma `site_config` real de
+  produção e automatizado via Playwright (instalado temporariamente,
+  `--no-save`, sem tocar `package.json`/`package-lock.json`) com a API de
+  `/api/contact` e `/api/newsletter` mockada (sem gravar nada real no
+  banco): confirmado que o `ContactForm` e o `NewsletterForm` realmente
+  empurram `["event","contact_form",...]`/`["event","newsletter_signup",...]`
+  para `window.dataLayer` (o script **real** do GA4 de produção, não um
+  mock) e chamam `fbq("track","Contact"/"Lead")` — confirmando de quebra que
+  GA4 e Meta Pixel já estão configurados e ativos em produção.
+  `ResourceDownloadButton`/`LeadershipAssessmentTool` seguem exatamente o
+  mesmo padrão de chamada (mesma função, mesmo ponto — logo após
+  `res.ok`), mas não foram verificados pelo mesmo teste de navegador real:
+  a automação do fluxo de 4 etapas do diagnóstico de liderança esbarrou em
+  algo no próprio GTM/Enhanced Measurement do Google (que instrumenta
+  formulários automaticamente, visto no atributo `data-gtm-form-interact-id`
+  que ele injeta) interceptando o `submit` simulado antes de chegar ao
+  React — não reproduzido com um clique real de usuário, mas que impediu
+  terminar esse teste automatizado especificamente; cobertos por
+  revisão de código (mesmo padrão, `tsc`/`eslint`/build limpos) em vez de
+  teste de navegador ponta a ponta.

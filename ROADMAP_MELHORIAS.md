@@ -61,8 +61,6 @@ ponto de bloquear o que já foi corrigido.
   páginas internas com hierarquia (ex. `/conteudo/categoria/[slug]` já
   tem, mas `/curriculo`, `/na-midia` etc. são páginas de nível único, sem
   necessidade real de breadcrumb).
-- **CRO/growth**: nenhuma análise de funil, CTAs ou pontos de conversão
-  foi feita.
 - **Acessibilidade (WCAG 2.2 AA)**: auditados os elementos ícone-only
   (botões/links cujo único conteúdo é um ícone, sem texto) em todo o site
   público (`(public)/`, `cartao/[slug]`, `components/`) — **nenhum
@@ -148,7 +146,21 @@ ponto de bloquear o que já foi corrigido.
   já existe: `CookieBanner.tsx` grava `localStorage["cookie-consent"]`, só
   falta o layout checar esse valor antes de renderizar os `<Script>` de
   analytics.
-- **Auditoria de analytics/eventos**: não feita.
+- **Auditoria de analytics/eventos**: feita — GA4/Meta Pixel/LinkedIn
+  Insight só disparavam `PageView`, nenhum evento de conversão. **Corrigido**:
+  os 4 pontos reais de captação de lead (`ContactForm`, `NewsletterForm`,
+  `ResourceDownloadButton` com `leadRequired`, `LeadershipAssessmentTool`)
+  agora disparam um evento GA4 + Meta Pixel próprio via novo
+  `src/lib/analytics-events.ts`; ver `CHANGELOG_OTIMIZACOES.md` 3.74.2 →
+  3.75.0. LinkedIn Insight (`lintrk`) ficou de fora de propósito — precisa
+  de um `conversion_id` do LinkedIn Campaign Manager que ainda não existe.
+  Próximo passo (ação do usuário, não técnica): marcar `contact_form` /
+  `newsletter_signup` / `resource_download` / `leadership_assessment` como
+  "Eventos principais" (key events) no GA4 e criar os eventos
+  correspondentes em Gerenciador de Eventos do Meta, para que apareçam
+  como conversões otimizáveis nas campanhas.
+- **CRO/growth (funil, CTAs)**: não feito — depende de metas de conversão
+  que são decisão de negócio do usuário, não algo a inventar unilateralmente.
 - **Core Web Vitals**: medido com Lighthouse local contra produção real
   (sem throttling artificial, que distorcia os números no ambiente
   sandbox) — home: LCP 3.9s, CLS 0, TBT 20ms; artigo: LCP 2.2s, CLS 0,

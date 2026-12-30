@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { trackConversion } from "@/lib/analytics-events";
 
 interface ContactFormProps {
   serviceDefault?: string;
@@ -48,6 +49,7 @@ export function ContactForm({ serviceDefault = "", compact = false }: ContactFor
       });
       if (res.ok) {
         setStatus("success");
+        trackConversion("contact_form");
         setForm({ name: "", email: "", phone: "", service: "", message: "" });
       } else if (res.status === 429) {
         setStatus("rate-limited");

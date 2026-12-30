@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
+import { trackConversion } from "@/lib/analytics-events";
 
 export function ResourceDownloadButton({
   resourceId,
@@ -47,6 +48,10 @@ export function ResourceDownloadButton({
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) {
         window.open(data.url, "_blank", "noopener,noreferrer");
+        // Only a gated download actually collected a lead (name+email) — an
+        // open download is real engagement, but reporting it as "Lead" to
+        // ad platforms would pollute lookalike audiences built off that event.
+        if (extra) trackConversion("resource_download", { resourceId });
         setStatus("idle");
         setOpen(false);
       } else if (res.status === 429) {
