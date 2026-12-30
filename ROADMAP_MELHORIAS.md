@@ -177,11 +177,15 @@ ponto de bloquear o que já foi corrigido.
   TBT 0ms (ambos excelentes em CLS/TBT, LCP da home na faixa "precisa
   melhorar"). **Achado e corrigido**: a imagem do "Destaque especial" da
   home não tinha `fetchpriority="high"` — ver `CHANGELOG_OTIMIZACOES.md`
-  3.74.1 → 3.74.2. **Ainda bloqueado**: confirmar o número real de
-  produção (CrUX/campo, não lab) via PageSpeed Insights — a API pública
-  sem chave está com cota diária esgotada neste ambiente; precisa de uma
-  API key própria (gratuita, Google Cloud Console) ou checagem manual em
-  pagespeed.web.dev.
+  3.74.1 → 3.74.2. ~~**Bloqueado**: confirmar o número real de produção
+  (CrUX/campo, não lab) via PageSpeed Insights — sem API key própria.~~
+  **Feito** — Gustavo forneceu uma API key própria; integrada ao Festina
+  SEO Intelligence (`src/lib/pagespeed-insights.ts`), que agora mede
+  Core Web Vitals reais (CrUX) da home PT/EN em toda varredura. Ver
+  changelog "Integra o Google PageSpeed Insights ao Festina SEO
+  Intelligence". **Falta**: adicionar `PAGESPEED_INSIGHTS_API_KEY` nas
+  Environment Variables da Vercel (só está no `.env.local`) para passar a
+  valer em produção.
 - **E-E-A-T dos perfis de colunista**: o schema `Person` já inclui
   `sameAs` (LinkedIn/Instagram/site), `jobTitle`, `worksFor`, `email`,
   `image` — nada faltava no código. Lacuna real é de dados: 4 dos 17

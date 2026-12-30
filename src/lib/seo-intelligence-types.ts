@@ -14,7 +14,11 @@ export type SeoIssueType =
   | "missing_h1"
   | "multiple_h1"
   | "heading_level_skip"
-  | "search_console_decline";
+  | "search_console_decline"
+  | "poor_performance_score"
+  | "poor_lcp"
+  | "poor_cls"
+  | "poor_inp";
 export type SeoIssueSeverity = "high" | "medium" | "low";
 export type SeoIssue = { pageUrl: string; issueType: SeoIssueType; severity: SeoIssueSeverity; description: string };
 
@@ -29,6 +33,10 @@ export const SEO_ISSUE_TYPE_LABELS: Record<SeoIssueType, string> = {
   multiple_h1: "H1 duplicado",
   heading_level_skip: "Salto de heading",
   search_console_decline: "Queda no Search Console",
+  poor_performance_score: "Performance baixa (PageSpeed)",
+  poor_lcp: "LCP ruim (PageSpeed)",
+  poor_cls: "CLS ruim (PageSpeed)",
+  poor_inp: "INP ruim (PageSpeed)",
 };
 
 export const SEO_SEVERITY_LABELS: Record<SeoIssueSeverity, string> = { high: "Alta", medium: "Média", low: "Baixa" };

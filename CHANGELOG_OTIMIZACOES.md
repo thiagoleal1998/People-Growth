@@ -1,7 +1,34 @@
 # Changelog de Otimizações — Auditoria Técnica Grupo Festina
 
 Lotes de commits desta rodada de auditoria, do mais antigo ao mais recente.
-Versão de `src/lib/version.ts` ao final: **3.76.2**.
+Versão de `src/lib/version.ts` ao final: **3.77.0**.
+
+## Integra o Google PageSpeed Insights ao Festina SEO Intelligence (3.76.2 → 3.77.0)
+
+- Chave de API fornecida pelo Gustavo (Google Cloud, "PageSpeed Insights
+  API"), guardada em `PAGESPEED_INSIGHTS_API_KEY` no `.env.local` — nunca
+  no banco, mesmo padrão já usado por `GOOGLE_SEARCH_CONSOLE_*` em
+  `src/lib/search-console.ts`. **Falta adicionar a mesma variável nas
+  Environment Variables do projeto na Vercel** para funcionar em produção
+  (a varredura semanal via cron e o botão "Rodar verificação agora" do
+  admin rodam em produção, não local).
+- **`src/lib/pagespeed-insights.ts`** (novo): chama a API do PageSpeed
+  Insights para uma URL, prioriza dados reais de campo (CrUX) sobre a
+  simulação de laboratório (Lighthouse) quando a página já tem tráfego
+  suficiente para o Google reportar CrUX.
+- **`src/lib/seo-intelligence.ts`**: nova `getPageSpeedIssues()` — roda o
+  PageSpeed Insights (estratégia mobile) só na home PT e EN, comparando
+  contra os limiares oficiais do Google de Core Web Vitals (LCP, CLS,
+  INP) e nota de performance. Chamada em toda varredura (manual ou
+  agendada), não só na semanal — ao contrário do Search Console, o custo
+  aqui é só alguns segundos extra de Lighthouse, não cota de API.
+- Resolve o item que ficava bloqueado no roadmap desde a Fase 1 desta
+  auditoria: confirmar o número real de produção (CrUX/campo, não lab) do
+  LCP da home, até então preso por falta de API key própria.
+- 4 novos tipos de problema (`poor_performance_score`, `poor_lcp`,
+  `poor_cls`, `poor_inp`) — migração `120_seo_intelligence_pagespeed.sql`
+  amplia o `CHECK` de `seo_intelligence_issues.issue_type`.
+- Verificado: `tsc --noEmit`, `eslint` e `next build` limpos.
 
 ## `28a8a54` — Aplica correções seguras da auditoria técnica (3.65.2 → 3.66.0)
 

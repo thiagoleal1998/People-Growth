@@ -230,7 +230,11 @@ type SeoIntelligenceIssueRow = {
     | "missing_h1"
     | "multiple_h1"
     | "heading_level_skip"
-    | "search_console_decline";
+    | "search_console_decline"
+    | "poor_performance_score"
+    | "poor_lcp"
+    | "poor_cls"
+    | "poor_inp";
   severity: "high" | "medium" | "low";
   description: string;
   created_at: string;

@@ -4,6 +4,7 @@
 // <head> e validade do JSON-LD). Ver PROPOSTA_SEO_INTELLIGENCE.md.
 
 import { getPagePositionChanges } from "@/lib/search-console";
+import { getPageSpeedMetrics } from "@/lib/pagespeed-insights";
 
 export type { SeoIssueType, SeoIssueSeverity, SeoIssue } from "@/lib/seo-intelligence-types";
 export { SEO_ISSUE_TYPE_LABELS, SEO_SEVERITY_LABELS, SEO_SEVERITY_ORDER } from "@/lib/seo-intelligence-types";
@@ -221,4 +222,74 @@ export async function getSearchConsoleDeclineIssues(): Promise<SeoIssue[]> {
     severity: "medium",
     description: `Posição média caiu de ${change.previousPosition.toFixed(1)} para ${change.currentPosition.toFixed(1)} e o CTR foi de ${(change.previousCtr * 100).toFixed(1)}% para ${(change.currentCtr * 100).toFixed(1)}% nos últimos 28 dias (Search Console).`,
   }));
+}
+
+// Core Web Vitals thresholds, straight from Google's own "good / needs
+// improvement / poor" breakpoints (web.dev/articles/defining-core-web-vitals-thresholds)
+// — not a value tuned for this site. "Needs improvement" is reported as
+// medium severity, "poor" as high; "good" isn't an issue at all.
+const LCP_POOR_MS = 4000;
+const LCP_NEEDS_IMPROVEMENT_MS = 2500;
+const CLS_POOR = 0.25;
+const CLS_NEEDS_IMPROVEMENT = 0.1;
+const INP_POOR_MS = 500;
+const INP_NEEDS_IMPROVEMENT_MS = 200;
+const PERFORMANCE_SCORE_POOR = 50;
+const PERFORMANCE_SCORE_NEEDS_IMPROVEMENT = 90;
+
+// Checked pages — just the home page per locale, mobile strategy (Google's
+// mobile-first indexing makes it the stricter, more representative number).
+// Deliberately not every sitemap URL: each PageSpeed Insights call runs a
+// full Lighthouse pass server-side (several seconds), so this stays a
+// small, fixed set rather than scaling with site size like the rest of
+// the crawl. Was originally a manual pagespeed.web.dev spot-check blocked
+// on a free API key (see ROADMAP_MELHORIAS.md) — now automated here.
+function pageSpeedUrls(baseUrl: string): { url: string; label: string }[] {
+  return [
+    { url: `${baseUrl}/pt`, label: "Home (PT)" },
+    { url: `${baseUrl}/en`, label: "Home (EN)" },
+  ];
+}
+
+export async function getPageSpeedIssues(baseUrl: string): Promise<SeoIssue[]> {
+  const issues: SeoIssue[] = [];
+  for (const { url, label } of pageSpeedUrls(baseUrl)) {
+    const result = await getPageSpeedMetrics(url, "mobile");
+    if (result.status !== "ok") continue;
+    const source = result.fieldDataAvailable ? "dados reais de usuários (CrUX)" : "simulação de laboratório (Lighthouse)";
+
+    if (result.performanceScore !== null && result.performanceScore < PERFORMANCE_SCORE_NEEDS_IMPROVEMENT) {
+      issues.push({
+        pageUrl: url,
+        issueType: "poor_performance_score",
+        severity: result.performanceScore < PERFORMANCE_SCORE_POOR ? "high" : "medium",
+        description: `${label}: nota de performance mobile ${result.performanceScore}/100 (PageSpeed Insights, ${source}).`,
+      });
+    }
+    if (result.lcpMs !== null && result.lcpMs > LCP_NEEDS_IMPROVEMENT_MS) {
+      issues.push({
+        pageUrl: url,
+        issueType: "poor_lcp",
+        severity: result.lcpMs > LCP_POOR_MS ? "high" : "medium",
+        description: `${label}: LCP de ${(result.lcpMs / 1000).toFixed(1)}s, acima dos 2,5s recomendados (PageSpeed Insights, ${source}).`,
+      });
+    }
+    if (result.cls !== null && result.cls > CLS_NEEDS_IMPROVEMENT) {
+      issues.push({
+        pageUrl: url,
+        issueType: "poor_cls",
+        severity: result.cls > CLS_POOR ? "high" : "medium",
+        description: `${label}: CLS de ${result.cls.toFixed(2)}, acima dos 0,1 recomendados (PageSpeed Insights, ${source}).`,
+      });
+    }
+    if (result.inpMs !== null && result.inpMs > INP_NEEDS_IMPROVEMENT_MS) {
+      issues.push({
+        pageUrl: url,
+        issueType: "poor_inp",
+        severity: result.inpMs > INP_POOR_MS ? "high" : "medium",
+        description: `${label}: INP de ${result.inpMs}ms, acima dos 200ms recomendados (PageSpeed Insights, dados reais de usuários).`,
+      });
+    }
+  }
+  return issues;
 }

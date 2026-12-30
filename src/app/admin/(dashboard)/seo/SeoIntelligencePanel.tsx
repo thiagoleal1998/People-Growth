@@ -76,9 +76,9 @@ export function SeoIntelligencePanel({
     <div>
       <p style={{ fontSize: "0.8125rem", color: "var(--admin-muted)", marginBottom: "1.375rem" }}>
         Varredura técnica do site público (a partir do sitemap) checando canonical, hreflang, dados
-        estruturados, links quebrados, contraste de cores e hierarquia de headings — roda sob demanda
-        ou automaticamente toda segunda-feira (que também compara posição/CTR no Search Console).
-        Não mede tráfego, só saúde técnica de SEO.
+        estruturados, links quebrados, contraste de cores, hierarquia de headings e Core Web Vitals
+        da home (PageSpeed Insights) — roda sob demanda ou automaticamente toda segunda-feira (que
+        também compara posição/CTR no Search Console). Não mede tráfego, só saúde técnica de SEO.
       </p>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>

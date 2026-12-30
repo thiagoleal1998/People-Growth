@@ -5,7 +5,7 @@
 // either way, only the trigger_type and whether Search Console's slower
 // check runs differ.
 import { createAdminClient } from "@/lib/supabase/server";
-import { runSeoIntelligenceCrawl, getSearchConsoleDeclineIssues, type SeoIssue } from "@/lib/seo-intelligence";
+import { runSeoIntelligenceCrawl, getSearchConsoleDeclineIssues, getPageSpeedIssues, type SeoIssue } from "@/lib/seo-intelligence";
 import { insertNotification } from "@/lib/notify";
 
 type AdminClient = Awaited<ReturnType<typeof createAdminClient>>;
@@ -67,6 +67,12 @@ export async function runAndRecordSeoIntelligence(opts: {
     if (opts.includeSearchConsole) {
       issues.push(...(await getSearchConsoleDeclineIssues()));
     }
+    // Unlike Search Console's decline check, not gated behind triggerType —
+    // PageSpeed Insights' free quota is generous enough (25k/day) that the
+    // only cost is the few extra seconds of the Lighthouse runs themselves
+    // (just 2 fixed URLs, see pageSpeedUrls() in seo-intelligence.ts), which
+    // the manual button's existing 180s budget absorbs fine.
+    issues.push(...(await getPageSpeedIssues(opts.baseUrl)));
 
     if (issues.length > 0) {
       const { error: issuesError } = await client.from("seo_intelligence_issues").insert(
