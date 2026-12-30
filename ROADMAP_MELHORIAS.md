@@ -26,31 +26,20 @@ ponto de bloquear o que já foi corrigido.
   para forçar com segurança agora; revisitar quando houver um release
   novo do `cheerio`.
 
-- **Módulo "Festina SEO Intelligence" — Fase 1 (MVP)**: implementada —
-  ver `CHANGELOG_OTIMIZACOES.md`. **Pendente de ação manual**: a migração
-  `118_seo_intelligence.sql` ainda não foi rodada no SQL editor do
-  Supabase. Até isso acontecer, a nova aba "Diagnóstico" (em
-  Configurações → SEO, GEO & AEO) carrega normalmente mas mostra "nenhuma
-  varredura rodou ainda" e o botão "Rodar verificação agora" retorna erro
-  — o código tolera a ausência das tabelas sem quebrar a página, mas a
-  funcionalidade só fica utilizável depois da migração rodar.
-
-- **Módulo "Festina SEO Intelligence" — Fases 2 e 3**: implementadas —
-  ver `CHANGELOG_OTIMIZACOES.md`. **Pendente de ação manual**: a migração
-  `119_seo_intelligence_fase2.sql` ainda não foi rodada no SQL editor do
-  Supabase (precisa rodar depois da 118, se ainda não tiver rodado). Até
-  lá, o botão "Rodar verificação agora" e a varredura semanal automática
-  vão falhar ao tentar gravar um `trigger_type`/tipo de problema novo que
-  o banco ainda não aceita.
-- **Achado real da checagem automática de contraste, ainda não
-  corrigido**: `--site-muted` sobre `--site-surface-alt` no modo claro
-  está em 4.31:1 (mínimo WCAG AA de 4.5:1 para texto normal) — não fazia
-  parte do que foi medido/corrigido nesta auditoria (só `--site-faint`
-  tinha sido verificado). Fica registrado para decisão futura.
-- A parte de "páginas indexadas no Google vs. apenas no sitemap" (Fase 3)
-  não foi implementada — precisaria da API de Index Coverage/URL
-  Inspection do Search Console (cota por URL, investigação à parte), como
-  a proposta já sinalizava como incerto.
+- **Módulo "Festina SEO Intelligence" — Fases 1, 2 e 3**: implementado e
+  **em produção, funcionando de ponta a ponta** — ver
+  `CHANGELOG_OTIMIZACOES.md`. Migrações `118`/`119` rodadas pelo usuário e
+  confirmadas (inserção real testada com `trigger_type` e os 5 tipos de
+  problema novos). Rodado um ciclo completo real contra produção
+  (208 páginas, 108 problemas, incluindo a comparação real do Search
+  Console) pelo caminho exato que a varredura agendada usa — a execução
+  ficou salva no histórico, e o alerta de severidade alta disparou de
+  verdade para os admins (achado real: `--site-muted` sobre
+  `--site-surface-alt`, ver abaixo). A parte de "páginas indexadas no
+  Google vs. apenas no sitemap" (Fase 3) não foi implementada —
+  precisaria da API de Index Coverage/URL Inspection do Search Console
+  (cota por URL, investigação à parte), como a proposta já sinalizava
+  como incerto.
 
 ## Auditorias ainda não feitas (escopo do briefing original, não começado)
 
@@ -120,7 +109,10 @@ ponto de bloquear o que já foi corrigido.
     4.31:1 — levemente abaixo dos 4.5:1 (passa só para texto grande). Não
     alterado por ser uma diferença pequena e por já passar normalmente
     (4.76:1) sobre `--site-bg`/`--site-card`, que são os fundos mais
-    comuns onde esse tom aparece.
+    comuns onde esse tom aparece. Esse é exatamente o achado que a
+    checagem automática de contraste do módulo Festina SEO Intelligence
+    (Fase 2) reporta a cada varredura — fica registrado ali para decisão
+    futura, não é um problema novo.
   - Azul de marca (`#315E9C`) como cor de texto: 6.54:1 sobre branco (ok),
     mas só 2.66–2.93:1 sobre os fundos escuros usados nos heróis/seções
     com gradiente (`#0d1b2a`/`#0b0f17`) — **se houver algum texto/link
