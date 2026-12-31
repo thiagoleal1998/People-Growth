@@ -156,11 +156,266 @@
     "noCourses": "No courses registered at the moment."
   },
   "aiLab": {
-    "title": "AI Laboratory",
-    "subtitle": "Exploring the future with Artificial Intelligence applied to business.",
-    "agents": "GPT Agents",
+    "title": "Festina AI Lab",
+    "subtitle": "Free AI tools for professionals and businesses — ready-made prompts, an AI maturity diagnostic and an ROI calculator, right in your browser.",
+    "slogan": "Experiment. Learn. Transform.",
+    "toolsTitle": "Free tools",
+    "useNow": "Use now",
+    "faqTitle": "Frequently asked questions",
+    "agents": "GPT agents",
     "automations": "Automations",
-    "useCases": "Use cases"
+    "useCases": "Use cases",
+    "businessCta": {
+      "title": "Want to bring AI into your business?",
+      "description": "Grupo Festina helps companies apply artificial intelligence in practice, with consulting, automations and team training.",
+      "button": "Talk to the team"
+    },
+    "leadCta": {
+      "openButton": "I want a personalized review",
+      "description": "Leave your details and our team will reach out — no commitment.",
+      "name": "Name",
+      "email": "Email",
+      "phone": "WhatsApp (optional)",
+      "submit": "Send",
+      "sending": "Sending...",
+      "success": "We've received your message — someone from the team will reach out soon.",
+      "error": "Couldn't send it right now. Please try again shortly."
+    },
+    "categories": {
+      "marketing": "Marketing",
+      "sales": "Sales",
+      "hr": "HR",
+      "finance": "Finance",
+      "softwareDev": "Software development",
+      "design": "Design",
+      "support": "Support",
+      "education": "Education",
+      "productivity": "Productivity",
+      "entrepreneurship": "Entrepreneurship"
+    },
+    "tools": {
+      "promptStudio": {
+        "name": "Festina Prompt Studio",
+        "description": "Build complete, professional prompts by filling out a guided form — no prompt engineering knowledge required.",
+        "form": {
+          "category": "Category",
+          "categoryPlaceholder": "Select a category",
+          "aiPersona": "AI persona",
+          "aiPersonaPlaceholder": "E.g.: a senior copywriter",
+          "role": "Your role",
+          "rolePlaceholder": "E.g.: marketing manager",
+          "goal": "Goal",
+          "goalPlaceholder": "What do you want the AI to produce?",
+          "audience": "Target audience",
+          "audiencePlaceholder": "E.g.: B2B clients in the financial sector",
+          "context": "Context",
+          "contextPlaceholder": "Relevant information for the task",
+          "tone": "Tone of voice",
+          "tonePlaceholder": "E.g.: formal, casual, technical",
+          "outputFormat": "Output format",
+          "outputFormatPlaceholder": "E.g.: list, table, email, post",
+          "constraints": "Constraints",
+          "constraintsPlaceholder": "What the AI should not do",
+          "qualityCriteria": "Quality criteria",
+          "qualityCriteriaPlaceholder": "How to tell if the result is good",
+          "targetTool": "Target AI tool",
+          "targetToolPlaceholder": "E.g.: ChatGPT, Claude, Gemini",
+          "previewTitle": "Generated prompt",
+          "previewEmpty": "Fill in the fields to generate your prompt.",
+          "copy": "Copy prompt",
+          "copied": "Copied!",
+          "download": "Download .txt",
+          "disclaimer": "The prompt is just text — nothing is sent to any AI automatically. Copy it and use it in the AI tool of your choice."
+        },
+        "faq": {
+          "howItWorks": {
+            "q": "Does this tool use AI to write the prompt?",
+            "a": "No. Prompt Studio assembles the text from a template — everything runs in your browser, with no AI call involved. The finished prompt is meant to be pasted into the AI tool of your choice."
+          },
+          "export": {
+            "q": "Can I download the generated prompt?",
+            "a": "Yes — use the \"Copy prompt\" or \"Download .txt\" button in the preview."
+          },
+          "data": {
+            "q": "Do I need to sign up to use it?",
+            "a": "No sign-up or login needed. Nothing you type is sent to any server."
+          }
+        }
+      },
+      "bibliotecaPrompts": {
+        "name": "Prompt Library",
+        "description": "A catalog of ready-to-use prompts, organized by category, to use directly or customize in Prompt Studio.",
+        "ui": {
+          "searchPlaceholder": "Search prompts...",
+          "allCategories": "All categories",
+          "favoritesOnly": "Favorites",
+          "loading": "Loading prompts...",
+          "empty": "No prompts found.",
+          "favorite": "Favorite",
+          "copy": "Copy",
+          "copied": "Copied!",
+          "useInStudio": "Use in Prompt Studio"
+        },
+        "faq": {
+          "source": {
+            "q": "Who writes the prompts in this library?",
+            "a": "They're original prompts, written and reviewed by the Grupo Festina team, organized by use-case category."
+          },
+          "favorites": {
+            "q": "Are my favorites saved?",
+            "a": "Yes, only in this browser — no account or login needed. On another device or browser, the list starts empty."
+          },
+          "data": {
+            "q": "Do I need to sign up to use it?",
+            "a": "No. Search, filters and favorites all work without any sign-up."
+          }
+        }
+      },
+      "diagnosticoMaturidade": {
+        "name": "AI Maturity Diagnostic",
+        "description": "Answer a quick questionnaire and find out your company's AI-readiness level — free, no sign-up required.",
+        "intro": "Rate each statement about your company from 0 (strongly disagree) to 4 (strongly agree).",
+        "dimensions": {
+          "processes": {
+            "label": "Defined processes",
+            "description": "Our work processes are clear, documented and followed by the team.",
+            "tip": "Mapping and documenting your main processes is a prerequisite for any automation — start with the most repetitive workflows."
+          },
+          "repetitiveTasks": {
+            "label": "Repetitive tasks mapped",
+            "description": "We can identify which day-to-day tasks are repetitive and consume the team's time.",
+            "tip": "List the team's manual, repetitive tasks — they're the first candidates for an AI agent or automation."
+          },
+          "digitalMaturity": {
+            "label": "Digital maturity",
+            "description": "The company already uses digital tools (spreadsheets, systems, software) in daily operations.",
+            "tip": "Basic digital tools (spreadsheets, CRM, ERP) are the foundation any AI solution builds on."
+          },
+          "dataQuality": {
+            "label": "Data quality",
+            "description": "The company's data (sales, customers, operations) is organized, up to date and reliable.",
+            "tip": "Invest in organizing and cleaning your data before any AI project — bad data produces bad results, no matter the technology."
+          },
+          "systemsIntegration": {
+            "label": "Systems integration",
+            "description": "The systems we use talk to each other (or can easily be connected) without manual rework.",
+            "tip": "Isolated systems are the biggest practical obstacle to automation — look into integration tools (e.g. APIs, n8n, Make)."
+          },
+          "teamCapability": {
+            "label": "Team capability",
+            "description": "The team already has some familiarity with AI tools at work.",
+            "tip": "Basic AI-usage training for the team tends to pay off quickly before investing in more complex automations."
+          },
+          "governance": {
+            "label": "Governance and ownership",
+            "description": "It's clear who is responsible for deciding on and overseeing AI use at the company.",
+            "tip": "Define owners and simple rules for AI use (what's allowed and what isn't) before scaling usage across the company."
+          },
+          "security": {
+            "label": "Security and privacy",
+            "description": "We have clear rules on what data can be shared with external AI tools.",
+            "tip": "Set clear rules on what kind of data (never sensitive customer data) can be sent to external AI tools."
+          },
+          "automationPotential": {
+            "label": "Automation potential",
+            "description": "We can clearly see where AI could generate real productivity gains today.",
+            "tip": "Start small: pick one isolated, low-risk process for your first AI pilot, and measure the result before expanding."
+          }
+        },
+        "levels": {
+          "initial": {
+            "label": "Initial",
+            "description": "The company is still in its early steps — the focus now is organizing processes and data before thinking about AI."
+          },
+          "emerging": {
+            "label": "Emerging",
+            "description": "There's some digital foundation already, but processes and data still need more structure to make consistent use of AI."
+          },
+          "developing": {
+            "label": "Developing",
+            "description": "The company has most of the conditions needed to adopt AI in practice — worth focusing on the weakest points identified."
+          },
+          "advanced": {
+            "label": "Advanced",
+            "description": "The company is well positioned to adopt or scale AI solutions safely and with proper governance."
+          }
+        },
+        "ui": {
+          "scale": {
+            "0": "Strongly disagree",
+            "1": "Disagree",
+            "2": "Neutral",
+            "3": "Agree",
+            "4": "Strongly agree"
+          },
+          "resultTitle": "Your result",
+          "answeredProgress": "{answered} of {total} answered",
+          "recommendationsTitle": "Points of attention",
+          "exportLabel": "Download diagnostic (PDF)",
+          "incomplete": "Answer every statement on the left to see the full result.",
+          "noSignupDisclaimer": "Free, no sign-up — the result appears as soon as you answer."
+        },
+        "faq": {
+          "free": {
+            "q": "Is this diagnostic really free?",
+            "a": "Yes, and it doesn't require any sign-up to see the result. The business contact at the end is entirely optional."
+          },
+          "methodology": {
+            "q": "How is the score calculated?",
+            "a": "It's the average of your answers (0 to 4) across 9 maturity dimensions — a simple, transparent self-assessment, not an in-depth technical audit."
+          },
+          "data": {
+            "q": "Are my answers stored anywhere?",
+            "a": "No. The calculation happens in your browser — nothing is sent to any server, unless you choose to fill in the optional business contact form."
+          }
+        }
+      },
+      "calculadoraRoi": {
+        "name": "AI Productivity & ROI Calculator",
+        "description": "Estimate how many hours your team could free up with AI and the possible financial return — a simple simulation, right in your browser.",
+        "intro": "Fill in the fields with approximate numbers from your operation.",
+        "form": {
+          "headcount": "Employees involved",
+          "hoursSavedPerDay": "Hours saved per person/day",
+          "businessDays": "Business days considered/month",
+          "hourlyCost": "Average hourly cost ($)",
+          "implementationCost": "One-time implementation cost ($)",
+          "maintenanceCost": "Monthly maintenance ($)",
+          "capacityUtilization": "% of freed capacity actually usable",
+          "capacityUtilizationHint": "Not every freed hour turns into real financial value — adjust to match your reality."
+        },
+        "ui": {
+          "resultTitle": "Estimated result",
+          "hoursFreedGross": "Hours freed/month (gross)",
+          "hoursFreedUsable": "Actually usable hours/month",
+          "annualValue": "Estimated value/year",
+          "payback": "Estimated payback",
+          "paybackMonths": "{months} months",
+          "chart": {
+            "grossValue": "Estimated value/month",
+            "maintenance": "Maintenance/month",
+            "netBenefit": "Net benefit/month"
+          },
+          "exportLabel": "Download report (PDF)",
+          "incomplete": "Fill in headcount, hours saved and hourly cost to see the result.",
+          "disclaimer": "Estimate based on the values you entered — it does not constitute a guarantee of profit, savings or financial return."
+        },
+        "faq": {
+          "accuracy": {
+            "q": "Are these numbers guaranteed?",
+            "a": "No — it's an estimate based solely on what you entered. Real results depend on factors like team adoption, implementation quality and business context."
+          },
+          "export": {
+            "q": "Can I download a report with these numbers?",
+            "a": "Yes — use the \"Download report (PDF)\" button after filling in the main fields."
+          },
+          "data": {
+            "q": "Do I need to sign up to use it?",
+            "a": "No. The whole calculation happens in your browser, with no sign-up required."
+          }
+        }
+      }
+    }
   },
   "resources": {
     "title": "Resources",

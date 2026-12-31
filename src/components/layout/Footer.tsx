@@ -24,9 +24,10 @@ type FooterProps = {
   coursesEnabled?: boolean;
   institucionalEnabled?: boolean;
   festinaToolsEnabled?: boolean;
+  aiLabEnabled?: boolean;
 };
 
-export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, youtube, tiktok, x, mediaEnabled = true, sportsEnabled = true, portfolioEnabled = true, coursesEnabled = true, institucionalEnabled = true, festinaToolsEnabled = true }: FooterProps) {
+export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, youtube, tiktok, x, mediaEnabled = true, sportsEnabled = true, portfolioEnabled = true, coursesEnabled = true, institucionalEnabled = true, festinaToolsEnabled = true, aiLabEnabled = true }: FooterProps) {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
   const year = new Date().getFullYear();
@@ -228,6 +229,7 @@ export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, y
               ]
                 .filter((l) => coursesEnabled || l.key !== "courses")
                 .filter((l) => festinaToolsEnabled || l.key !== "festinaTools")
+                .filter((l) => aiLabEnabled || l.key !== "aiLab")
                 .map(({ label, href }) => (
                 <li key={label}>
                   <Link href={href} style={{ fontSize: "0.875rem", transition: "color 0.2s" }}>

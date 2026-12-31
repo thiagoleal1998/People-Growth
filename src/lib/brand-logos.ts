@@ -31,3 +31,7 @@ export const MEA_SENTENTIA_LOGO_URL = `${BRAND_LOGO_BASE}/mea-sententia-v3.png`;
 // URL (confirmed via `x-cache: HIT` serving stale bytes after upsert) —
 // same reasoning as the other -v2/-v3 files above.
 export const FESTINA_TOOLS_LOGO_URL = `${BRAND_LOGO_BASE}/festina-tools-v2.png`;
+
+// Festina AI Lab — segundo produto digital gratuito do grupo (src/lib/ai-lab/),
+// mesmo tratamento do Festina Tools: re-hospedado no bucket, não a logo original.
+export const AI_LAB_LOGO_URL = `${BRAND_LOGO_BASE}/ai-lab.png`;
