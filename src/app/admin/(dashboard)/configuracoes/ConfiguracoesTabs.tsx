@@ -388,6 +388,12 @@ export function ConfiguracoesTabs({
                 Sim, mostrar o Festina AI Lab
               </label>
             </Field>
+            <Field label="Mostrar a Festina Academy?" hint="Desative para tirar a Festina Academy do menu e fazer /academy (e os cursos) retornarem 404 — kill-switch, sem apagar nada.">
+              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "var(--admin-text-secondary)" }}>
+                <input type="checkbox" name="academy_enabled" defaultChecked={values.academy_enabled !== "false"} />
+                Sim, mostrar a Festina Academy
+              </label>
+            </Field>
           </div>
         </div>
 

@@ -25,9 +25,10 @@ type FooterProps = {
   institucionalEnabled?: boolean;
   festinaToolsEnabled?: boolean;
   aiLabEnabled?: boolean;
+  academyEnabled?: boolean;
 };
 
-export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, youtube, tiktok, x, mediaEnabled = true, sportsEnabled = true, portfolioEnabled = true, coursesEnabled = true, institucionalEnabled = true, festinaToolsEnabled = true, aiLabEnabled = true }: FooterProps) {
+export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, youtube, tiktok, x, mediaEnabled = true, sportsEnabled = true, portfolioEnabled = true, coursesEnabled = true, institucionalEnabled = true, festinaToolsEnabled = true, aiLabEnabled = true, academyEnabled = true }: FooterProps) {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
   const year = new Date().getFullYear();
@@ -223,6 +224,7 @@ export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, y
                 { key: "freeResources", label: t("freeResources"), href: "/recursos" as const },
                 { key: "courses", label: nav("courses"), href: "/cursos" as const },
                 { key: "aiLab", label: nav("aiLab"), href: "/laboratorio-ia" as const },
+                { key: "academy", label: nav("academy"), href: "/academy" as const },
                 { key: "tools", label: nav("tools"), href: "/ferramentas" as const },
                 { key: "festinaTools", label: nav("festinaTools"), href: "/festina-tools" as const },
                 { key: "faq", label: "FAQ", href: "/faq" as const },
@@ -230,6 +232,7 @@ export function Footer({ logoUrl, contactEmail, linkedin, instagram, whatsapp, y
                 .filter((l) => coursesEnabled || l.key !== "courses")
                 .filter((l) => festinaToolsEnabled || l.key !== "festinaTools")
                 .filter((l) => aiLabEnabled || l.key !== "aiLab")
+                .filter((l) => academyEnabled || l.key !== "academy")
                 .map(({ label, href }) => (
                 <li key={label}>
                   <Link href={href} style={{ fontSize: "0.875rem", transition: "color 0.2s" }}>

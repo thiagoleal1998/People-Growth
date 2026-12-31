@@ -1,0 +1,140 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
+import { jsonLdString } from "@/lib/json-ld";
+import { renderMarkdownLite } from "@/lib/markdown-lite";
+import { isAcademyEnabled } from "@/lib/academy/config";
+import { getPublicLesson } from "@/lib/academy/queries";
+import { pickLocale } from "@/lib/locale-content";
+import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
+import { QuizBlock } from "@/components/academy/QuizBlock";
+import { LessonCompleteButton } from "@/components/academy/LessonCompleteButton";
+
+export const revalidate = 300;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string; aula: string }> }): Promise<Metadata> {
+  const { locale, slug, aula } = await params;
+  const data = await getPublicLesson(slug, aula);
+  if (!data) return {};
+  const title = pickLocale(locale, data.lesson.title_pt, data.lesson.title_en) ?? data.lesson.title_pt;
+  return { title, alternates: hreflangAlternates("/academy/cursos/[slug]/aulas/[aula]", locale === "en" ? "en" : "pt", { slug, aula }) };
+}
+
+export default async function AcademyLessonPage({ params }: { params: Promise<{ locale: string; slug: string; aula: string }> }) {
+  const { locale, slug, aula } = await params;
+  if (!(await isAcademyEnabled())) notFound();
+
+  const data = await getPublicLesson(slug, aula);
+  if (!data) notFound();
+
+  const t = await getTranslations("academy");
+  const localeKey = locale === "en" ? "en" : "pt";
+  const { course, lesson, quizQuestions, prevLesson, nextLesson } = data;
+  const courseTitle = pickLocale(localeKey, course.title_pt, course.title_en) ?? course.title_pt;
+  const lessonTitle = pickLocale(localeKey, lesson.title_pt, lesson.title_en) ?? lesson.title_pt;
+  const content = pickLocale(localeKey, lesson.content_pt, lesson.content_en);
+  const transcript = pickLocale(localeKey, lesson.transcript_pt, lesson.transcript_en);
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Início", item: localizedUrl("/", localeKey) },
+      { "@type": "ListItem", position: 2, name: t("title"), item: localizedUrl("/academy", localeKey) },
+      { "@type": "ListItem", position: 3, name: courseTitle, item: localizedUrl("/academy/cursos/[slug]", localeKey, { slug }) },
+      { "@type": "ListItem", position: 4, name: lessonTitle, item: localizedUrl("/academy/cursos/[slug]/aulas/[aula]", localeKey, { slug, aula }) },
+    ],
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }} />
+
+      <section className="section-padding" style={{ backgroundColor: "var(--site-bg)" }}>
+        <div className="container-xl" style={{ maxWidth: "760px", margin: "0 auto" }}>
+          <Link href={{ pathname: "/academy/cursos/[slug]", params: { slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-muted)", textDecoration: "none", fontSize: "0.875rem", marginBottom: "1.25rem" }}>
+            <ChevronLeft size={16} /> {t("lesson.backToCourse")}
+          </Link>
+          <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>{courseTitle}</div>
+          <h1 style={{ fontSize: "clamp(1.5rem, 3.5vw, 2.25rem)", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>{lessonTitle}</h1>
+
+          <LessonVideoPlayer
+            videoUrl={lesson.video_url}
+            posterUrl={lesson.video_poster_url}
+            vttUrl={lesson.video_vtt_url}
+            transcript={transcript}
+            title={lessonTitle}
+            locale={localeKey}
+            transcriptLabel={t("lesson.transcript")}
+            noVideoLabel={t("lesson.noVideo")}
+          />
+
+          {content && (
+            <div
+              style={{ color: "var(--site-text)", fontSize: "1rem", lineHeight: 1.8, marginTop: "2rem" }}
+              dangerouslySetInnerHTML={{ __html: renderMarkdownLite(content, { anchorHeadings: true }) }}
+            />
+          )}
+
+          {lesson.materials.length > 0 && (
+            <div style={{ marginTop: "2rem" }}>
+              <h2 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--site-text)", marginBottom: "0.75rem" }}>{t("lesson.materialsTitle")}</h2>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                {lesson.materials.map((mat, i) => (
+                  <a
+                    key={i}
+                    href={mat.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#315E9C", textDecoration: "none", fontSize: "0.9375rem", fontWeight: 600 }}
+                  >
+                    <FileText size={16} /> {pickLocale(localeKey, mat.label_pt, mat.label_en) ?? mat.label_pt}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {quizQuestions.length > 0 && (
+            <div style={{ marginTop: "2.5rem" }}>
+              <QuizBlock
+                lessonId={lesson.id}
+                courseSlug={slug}
+                lessonSlug={aula}
+                locale={localeKey}
+                questions={quizQuestions}
+                labels={{
+                  title: t("lesson.quizTitle"),
+                  submit: t("lesson.quizSubmit"),
+                  sending: t("lesson.quizSending"),
+                  retry: t("lesson.quizRetry"),
+                  scorePrefix: t("lesson.quizScorePrefix"),
+                  selectAllWarning: t("lesson.quizSelectAllWarning"),
+                }}
+              />
+            </div>
+          )}
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "2.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--site-border)", flexWrap: "wrap", gap: "1rem" }}>
+            <LessonCompleteButton courseSlug={slug} lessonSlug={aula} locale={localeKey} label={t("lesson.markComplete")} completedLabel={t("lesson.completed")} />
+            <div style={{ display: "flex", gap: "1rem" }}>
+              {prevLesson && (
+                <Link href={{ pathname: "/academy/cursos/[slug]/aulas/[aula]", params: { slug, aula: prevLesson.slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-text)", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 }}>
+                  <ChevronLeft size={16} /> {t("lesson.prevLesson")}
+                </Link>
+              )}
+              {nextLesson && (
+                <Link href={{ pathname: "/academy/cursos/[slug]/aulas/[aula]", params: { slug, aula: nextLesson.slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-text)", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 }}>
+                  {t("lesson.nextLesson")} <ChevronRight size={16} />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -14,6 +14,7 @@
     "newsletter": "Content",
     "courses": "Courses",
     "aiLab": "Festina AI Lab",
+    "academy": "Festina Academy",
     "resources": "Resources",
     "media": "In the Media",
     "sports": "Sports",
@@ -622,5 +623,121 @@
     "in": "in",
     "minutes": "min read",
     "siteSearchPlaceholder": "Search the site"
+  },
+  "academy": {
+    "title": "Festina Academy",
+    "subtitle": "Free, original courses to apply to your professional day-to-day — produced by Grupo Festina.",
+    "slogan": "Knowledge that transforms.",
+    "exploreCta": "Explore free courses",
+    "catalogTitle": "Free courses",
+    "howItWorksTitle": "How it works",
+    "howItWorks": {
+      "step1Title": "Choose a course",
+      "step1Desc": "Browse the catalog, filter by category or level, and pick what matters to you right now.",
+      "step2Title": "Learn at your pace",
+      "step2Desc": "Text and video lessons with practical examples and support materials — no deadline, no sign-up required.",
+      "step3Title": "Practice with activities",
+      "step3Desc": "Every lesson has a quiz with instant feedback to reinforce what you learned.",
+      "step4Title": "Finish and move on",
+      "step4Desc": "Your progress is saved in this browser — pick up right where you left off."
+    },
+    "benefitsTitle": "Why learn with Festina Academy",
+    "benefits": {
+      "benefit1Title": "100% free",
+      "benefit1Desc": "No essential course is paid, and none sits behind mandatory sign-up.",
+      "benefit2Title": "Original content",
+      "benefit2Desc": "Produced by Grupo Festina, with examples applied to real businesses.",
+      "benefit3Title": "At your own pace",
+      "benefit3Desc": "No class, no start date — begin and pause whenever you like.",
+      "benefit4Title": "Practical, not just theory",
+      "benefit4Desc": "Every module has activities to apply the content right away."
+    },
+    "businessCta": {
+      "title": "Training for your team",
+      "description": "We also bring Festina Academy's courses into your company, with tracks adapted to your team.",
+      "button": "Request a training proposal"
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "free": {
+        "q": "Are the courses really free?",
+        "a": "Yes. No essential course in the catalog is paid or requires sign-up to study."
+      },
+      "duration": {
+        "q": "How long does it take to finish a course?",
+        "a": "Each course shows an estimated study load (lessons, readings and activities). You study at your own pace, with no deadline."
+      },
+      "certificate": {
+        "q": "Do the courses issue a certificate?",
+        "a": "Not yet. At this stage the focus is the content itself and tracking your progress in this browser — a verifiable certificate is a future feature, and will only ship once it can be issued securely."
+      },
+      "access": {
+        "q": "Do I need to create an account to study?",
+        "a": "No. You can study any lesson without signing up. Your progress is saved only in this browser."
+      }
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "catalog": {
+      "title": "Course catalog",
+      "subtitle": "Filter by category, level, or search for what you need to learn right now.",
+      "searchPlaceholder": "Search courses...",
+      "categoryAll": "All categories",
+      "levelAll": "All levels",
+      "comingSoon": "Coming soon",
+      "hoursLabel": "{h}h of study",
+      "viewCourse": "View course",
+      "noResults": "No courses found with these filters."
+    },
+    "course": {
+      "objectivesTitle": "What you'll learn",
+      "audienceTitle": "Who this course is for",
+      "prerequisitesTitle": "Prerequisites",
+      "curriculumTitle": "Course content",
+      "authorLabel": "Author",
+      "reviewedLabel": "Reviewed on",
+      "startCourse": "Start course",
+      "continueCourse": "Continue course",
+      "backToCatalog": "Back to catalog",
+      "comingSoonNotice": "This course is in production and will launch soon.",
+      "lessonsCountLabel": "{n} lessons"
+    },
+    "lesson": {
+      "materialsTitle": "Downloadable materials",
+      "markComplete": "Mark lesson as complete",
+      "completed": "Lesson completed",
+      "prevLesson": "Previous lesson",
+      "nextLesson": "Next lesson",
+      "backToCourse": "Back to course",
+      "noVideo": "The video for this lesson is still in production — for now, the content below covers everything you need.",
+      "transcript": "View text transcript",
+      "quizTitle": "Test what you learned",
+      "quizSubmit": "Submit answers",
+      "quizSending": "Grading...",
+      "quizRetry": "Try again",
+      "quizScorePrefix": "Your score:",
+      "quizSelectAllWarning": "Answer every question before submitting."
+    },
+    "myCourses": {
+      "title": "My courses",
+      "subtitle": "Your progress is saved in this browser — pick up where you left off.",
+      "noCourses": "You haven't started any course yet.",
+      "exploreCatalog": "Explore catalog",
+      "continueButton": "Continue",
+      "lessonsCompletedLabel": "{n} lessons completed"
+    },
+    "business": {
+      "title": "Festina Academy for Business",
+      "subtitle": "Custom corporate training, with the same Festina Academy content adapted to your team's reality.",
+      "benefitsTitle": "What we include",
+      "benefit1": "Tracks adapted to each team's role and maturity level",
+      "benefit2": "Hands-on workshops, with real case studies from your company",
+      "benefit3": "Onboarding for new teams with ready-made content",
+      "benefit4": "Progress tracking and reporting for managers",
+      "formTitle": "Request a proposal"
+    }
   }
 }

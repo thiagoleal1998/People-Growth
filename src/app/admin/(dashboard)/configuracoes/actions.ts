@@ -45,6 +45,7 @@ export async function updateSiteConfig(formData: FormData) {
       key !== "institucional_enabled" &&
       key !== "festina_tools_enabled" &&
       key !== "ai_lab_enabled" &&
+      key !== "academy_enabled" &&
       key !== "logo_file" &&
       key !== "favicon_file" &&
       key !== "logo_document_file"
@@ -60,6 +61,7 @@ export async function updateSiteConfig(formData: FormData) {
   await client.from("site_config").upsert({ key: "institucional_enabled", value: formData.get("institucional_enabled") === "on" ? "true" : "false" });
   await client.from("site_config").upsert({ key: "festina_tools_enabled", value: formData.get("festina_tools_enabled") === "on" ? "true" : "false" });
   await client.from("site_config").upsert({ key: "ai_lab_enabled", value: formData.get("ai_lab_enabled") === "on" ? "true" : "false" });
+  await client.from("site_config").upsert({ key: "academy_enabled", value: formData.get("academy_enabled") === "on" ? "true" : "false" });
 
   for (const [key, value] of entries) {
     await client.from("site_config").upsert({ key, value: String(value) });

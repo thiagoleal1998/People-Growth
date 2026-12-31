@@ -17,7 +17,7 @@ const courseStatusTone: Record<Course["status"], "success" | "warning" | "neutra
 const outerTabs = [
   { id: "servicos", label: "Serviços" },
   { id: "portfolio", label: "Portfólio" },
-  { id: "cursos", label: "Cursos" },
+  { id: "cursos", label: "Cursos (pagos)" },
   { id: "recursos", label: "Recursos" },
 ] as const;
 
