@@ -45,6 +45,11 @@ export const routing = defineRouting({
     "/recursos/diagnostico-lideranca": { pt: "/recursos/diagnostico-lideranca", en: "/resources/leadership-assessment" },
     "/na-midia": { pt: "/na-midia", en: "/in-the-media" },
     "/ferramentas": { pt: "/ferramentas", en: "/tools" },
+    // Produto novo (piloto), não a mesma coisa que "/ferramentas" acima
+    // (aquela é a lista de ferramentas externas que a equipe usa) — slug
+    // fixo nos dois idiomas, mesmo padrão de /people-growth etc.
+    "/festina-tools": { pt: "/festina-tools", en: "/festina-tools" },
+    "/festina-tools/[slug]": { pt: "/festina-tools/[slug]", en: "/festina-tools/[slug]" },
     "/depoimentos": { pt: "/depoimentos", en: "/testimonials" },
     "/esportes": { pt: "/esportes", en: "/sports" },
     "/nfl": { pt: "/nfl", en: "/nfl" },

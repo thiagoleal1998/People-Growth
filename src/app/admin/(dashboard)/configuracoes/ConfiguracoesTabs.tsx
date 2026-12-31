@@ -376,6 +376,12 @@ export function ConfiguracoesTabs({
                 Sim, mostrar Institucional
               </label>
             </Field>
+            <Field label="Mostrar o Festina Tools?" hint="Desative para tirar o Festina Tools do menu e fazer /festina-tools (e as 3 ferramentas) retornarem 404 — kill-switch do piloto, sem apagar nada.">
+              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "var(--admin-text-secondary)" }}>
+                <input type="checkbox" name="festina_tools_enabled" defaultChecked={values.festina_tools_enabled !== "false"} />
+                Sim, mostrar o Festina Tools
+              </label>
+            </Field>
           </div>
         </div>
 

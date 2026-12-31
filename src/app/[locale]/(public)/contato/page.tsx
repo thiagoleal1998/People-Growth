@@ -26,9 +26,10 @@ async function getWhatsappNumber() {
   return (data?.value as string | null) || null;
 }
 
-export default async function ContatoPage() {
+export default async function ContatoPage({ searchParams }: { searchParams: Promise<{ assunto?: string }> }) {
   const t = await getTranslations("contact");
   const whatsapp = await getWhatsappNumber();
+  const { assunto } = await searchParams;
 
   return (
     <>
@@ -68,7 +69,7 @@ export default async function ContatoPage() {
             <p style={{ color: "var(--site-muted)", fontSize: "0.9rem", marginBottom: "1.75rem" }}>
               Respondemos em até 24 horas úteis.
             </p>
-            <ContactForm />
+            <ContactForm serviceDefault={assunto ?? ""} />
           </div>
         </div>
       </section>

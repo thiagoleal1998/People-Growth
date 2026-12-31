@@ -18,3 +18,16 @@ export const PONTO_DE_REPLICA_LOGO_URL = `${BRAND_LOGO_BASE}/ponto-de-replica-v2
 // transparency issue like the other two. Already a true transparent PNG,
 // no alpha-matte recut needed this time.
 export const MEA_SENTENTIA_LOGO_URL = `${BRAND_LOGO_BASE}/mea-sententia-v3.png`;
+
+// Not one of the three editorial sub-brands above — Festina Tools is a
+// separate product (see src/lib/festina-tools/) — but re-hosted the same
+// way, in the same bucket, so it belongs alongside them.
+// -v2: the file as originally uploaded was ~1MB (a detailed illustration
+// at full resolution), which got embedded at that size into every single
+// generated PDF just for a ~48x36pt header logo. Re-exported at 500px
+// wide (39KB) — plenty for both the PDF header and the small hero chip.
+// Kept at a new path rather than overwriting festina-tools.png because
+// Supabase Storage's CDN had already cached the 1MB file at that exact
+// URL (confirmed via `x-cache: HIT` serving stale bytes after upsert) —
+// same reasoning as the other -v2/-v3 files above.
+export const FESTINA_TOOLS_LOGO_URL = `${BRAND_LOGO_BASE}/festina-tools-v2.png`;
