@@ -73,6 +73,7 @@ export default async function PublicLayout({
         portfolioEnabled={portfolioEnabled}
         coursesEnabled={coursesEnabled}
         institucionalEnabled={institucionalEnabled}
+        festinaToolsEnabled={festinaToolsEnabled}
       />
       <SocialSidebar
         instagram={config.instagram || undefined}
