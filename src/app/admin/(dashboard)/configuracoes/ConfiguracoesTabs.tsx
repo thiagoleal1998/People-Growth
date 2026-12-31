@@ -382,6 +382,12 @@ export function ConfiguracoesTabs({
                 Sim, mostrar o Festina Tools
               </label>
             </Field>
+            <Field label="Mostrar o Festina AI Lab?" hint="Desative para tirar o Festina AI Lab do menu e fazer /laboratorio-ia (e as 4 ferramentas) retornarem 404 — kill-switch, sem apagar nada.">
+              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "var(--admin-text-secondary)" }}>
+                <input type="checkbox" name="ai_lab_enabled" defaultChecked={values.ai_lab_enabled !== "false"} />
+                Sim, mostrar o Festina AI Lab
+              </label>
+            </Field>
           </div>
         </div>
 

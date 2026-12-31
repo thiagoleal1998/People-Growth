@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { localizedUrl } from "@/lib/seo-url";
 import { isColumnistPubliclyVisible } from "@/lib/founder-data";
 import { FESTINA_TOOLS } from "@/lib/festina-tools/registry";
+import { AI_LAB_TOOLS } from "@/lib/ai-lab/registry";
 import type { Article, Columnist, InstitutionalPost } from "@/types/database.types";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
@@ -41,13 +42,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
-  const { data: configRows } = await client.from("site_config").select("key,value").in("key", ["media_enabled", "portfolio_enabled", "courses_enabled", "institucional_enabled", "festina_tools_enabled"]);
+  const { data: configRows } = await client.from("site_config").select("key,value").in("key", ["media_enabled", "portfolio_enabled", "courses_enabled", "institucional_enabled", "festina_tools_enabled", "ai_lab_enabled"]);
   const configByKey = Object.fromEntries(((configRows ?? []) as { key: string; value: string | null }[]).map((c) => [c.key, c.value]));
   const mediaEnabled = configByKey.media_enabled !== "false";
   const portfolioEnabled = configByKey.portfolio_enabled !== "false";
   const coursesEnabled = configByKey.courses_enabled !== "false";
   const institucionalEnabled = configByKey.institucional_enabled !== "false";
   const festinaToolsEnabled = configByKey.festina_tools_enabled !== "false";
+  const aiLabEnabled = configByKey.ai_lab_enabled !== "false";
 
   // Static marketing pages have no backing row to date, so there is no real
   // "last modified" to report — omitting it (rather than always claiming
@@ -59,7 +61,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         (portfolioEnabled || key !== "/portfolio") &&
         (coursesEnabled || key !== "/cursos") &&
         (institucionalEnabled || key !== "/institucional") &&
-        (festinaToolsEnabled || key !== "/festina-tools")
+        (festinaToolsEnabled || key !== "/festina-tools") &&
+        (aiLabEnabled || key !== "/laboratorio-ia")
     )
     .flatMap(({ key, priority }) =>
       locales.map((locale) => ({
@@ -150,5 +153,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       )
     : [];
 
-  return [...staticEntries, ...articleEntries, ...institutionalEntries, ...servicesEntries, ...portfolioEntries, ...columnistEntries, ...columnistContentEntries, ...festinaToolsEntries];
+  const aiLabEntries: MetadataRoute.Sitemap = aiLabEnabled
+    ? AI_LAB_TOOLS.flatMap((tool) =>
+        locales.map((locale) => ({
+          url: localizedUrl("/laboratorio-ia/[slug]", locale, { slug: tool.slug }),
+          changeFrequency: "monthly" as const,
+          priority: 0.7,
+        }))
+      )
+    : [];
+
+  return [...staticEntries, ...articleEntries, ...institutionalEntries, ...servicesEntries, ...portfolioEntries, ...columnistEntries, ...columnistContentEntries, ...festinaToolsEntries, ...aiLabEntries];
 }

@@ -41,6 +41,7 @@ export const routing = defineRouting({
     },
     "/cursos": { pt: "/cursos", en: "/courses" },
     "/laboratorio-ia": { pt: "/laboratorio-ia", en: "/ai-lab" },
+    "/laboratorio-ia/[slug]": { pt: "/laboratorio-ia/[slug]", en: "/ai-lab/[slug]" },
     "/recursos": { pt: "/recursos", en: "/resources" },
     "/recursos/diagnostico-lideranca": { pt: "/recursos/diagnostico-lideranca", en: "/resources/leadership-assessment" },
     "/na-midia": { pt: "/na-midia", en: "/in-the-media" },

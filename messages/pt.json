@@ -156,11 +156,266 @@
     "noCourses": "Nenhum curso cadastrado no momento."
   },
   "aiLab": {
-    "title": "Laboratório de IA",
-    "subtitle": "Explorando o futuro com Inteligência Artificial aplicada a negócios.",
+    "title": "Festina AI Lab",
+    "subtitle": "Ferramentas gratuitas de inteligência artificial para profissionais e empresas — prompts prontos, diagnóstico de maturidade e calculadora de ROI, direto no seu navegador.",
+    "slogan": "Experimente. Aprenda. Transforme.",
+    "toolsTitle": "Ferramentas gratuitas",
+    "useNow": "Usar agora",
+    "faqTitle": "Perguntas frequentes",
     "agents": "Agentes GPT",
     "automations": "Automações",
-    "useCases": "Casos de uso"
+    "useCases": "Casos de uso",
+    "businessCta": {
+      "title": "Quer levar IA para o seu negócio?",
+      "description": "O Grupo Festina ajuda empresas a aplicar inteligência artificial de forma prática, com consultoria, automações e treinamento de equipes.",
+      "button": "Falar com o time"
+    },
+    "leadCta": {
+      "openButton": "Quero uma avaliação personalizada",
+      "description": "Deixe seus dados e nosso time entra em contato — sem compromisso.",
+      "name": "Nome",
+      "email": "E-mail",
+      "phone": "WhatsApp (opcional)",
+      "submit": "Enviar",
+      "sending": "Enviando...",
+      "success": "Recebemos seu contato — em breve alguém do time fala com você.",
+      "error": "Não foi possível enviar agora. Tente novamente em instantes."
+    },
+    "categories": {
+      "marketing": "Marketing",
+      "sales": "Vendas",
+      "hr": "RH",
+      "finance": "Financeiro",
+      "softwareDev": "Desenvolvimento de software",
+      "design": "Design",
+      "support": "Suporte",
+      "education": "Educação",
+      "productivity": "Produtividade",
+      "entrepreneurship": "Empreendedorismo"
+    },
+    "tools": {
+      "promptStudio": {
+        "name": "Festina Prompt Studio",
+        "description": "Monte prompts profissionais e completos preenchendo um formulário guiado — sem precisar saber técnicas de prompt engineering.",
+        "form": {
+          "category": "Categoria",
+          "categoryPlaceholder": "Selecione uma categoria",
+          "aiPersona": "Persona da IA",
+          "aiPersonaPlaceholder": "Ex: um redator publicitário sênior",
+          "role": "Seu papel",
+          "rolePlaceholder": "Ex: gerente de marketing",
+          "goal": "Objetivo",
+          "goalPlaceholder": "O que você quer que a IA produza?",
+          "audience": "Público-alvo",
+          "audiencePlaceholder": "Ex: clientes B2B do setor financeiro",
+          "context": "Contexto",
+          "contextPlaceholder": "Informações relevantes para a tarefa",
+          "tone": "Tom de voz",
+          "tonePlaceholder": "Ex: formal, descontraído, técnico",
+          "outputFormat": "Formato de saída",
+          "outputFormatPlaceholder": "Ex: lista, tabela, e-mail, post",
+          "constraints": "Restrições",
+          "constraintsPlaceholder": "O que a IA não deve fazer",
+          "qualityCriteria": "Critérios de qualidade",
+          "qualityCriteriaPlaceholder": "Como saber se o resultado é bom",
+          "targetTool": "Ferramenta de IA de destino",
+          "targetToolPlaceholder": "Ex: ChatGPT, Claude, Gemini",
+          "previewTitle": "Prompt gerado",
+          "previewEmpty": "Preencha os campos ao lado para gerar seu prompt.",
+          "copy": "Copiar prompt",
+          "copied": "Copiado!",
+          "download": "Baixar .txt",
+          "disclaimer": "O prompt é só texto — nada é enviado a nenhuma IA automaticamente. Copie e use na ferramenta de sua preferência."
+        },
+        "faq": {
+          "howItWorks": {
+            "q": "Esta ferramenta usa inteligência artificial para escrever o prompt?",
+            "a": "Não. O Prompt Studio monta o texto a partir de um template — tudo roda no seu navegador, sem chamar nenhuma IA. O prompt pronto é para você colar na ferramenta de IA de sua escolha."
+          },
+          "export": {
+            "q": "Posso baixar o prompt gerado?",
+            "a": "Sim — use o botão \"Copiar prompt\" ou \"Baixar .txt\" na pré-visualização."
+          },
+          "data": {
+            "q": "Preciso me cadastrar para usar?",
+            "a": "Não precisa de cadastro nem login. Nada do que você digita é enviado a nenhum servidor."
+          }
+        }
+      },
+      "bibliotecaPrompts": {
+        "name": "Biblioteca de Prompts",
+        "description": "Catálogo de prompts prontos, organizados por categoria, para usar direto ou personalizar no Prompt Studio.",
+        "ui": {
+          "searchPlaceholder": "Buscar prompts...",
+          "allCategories": "Todas as categorias",
+          "favoritesOnly": "Favoritos",
+          "loading": "Carregando prompts...",
+          "empty": "Nenhum prompt encontrado.",
+          "favorite": "Favoritar",
+          "copy": "Copiar",
+          "copied": "Copiado!",
+          "useInStudio": "Usar no Prompt Studio"
+        },
+        "faq": {
+          "source": {
+            "q": "Quem escreve os prompts desta biblioteca?",
+            "a": "São prompts originais, escritos e revisados pela equipe do Grupo Festina, organizados por categoria de uso."
+          },
+          "favorites": {
+            "q": "Meus favoritos ficam salvos?",
+            "a": "Sim, só neste navegador — não é preciso conta nem login. Em outro dispositivo ou navegador, a lista começa vazia."
+          },
+          "data": {
+            "q": "Preciso me cadastrar para usar?",
+            "a": "Não. A busca, os filtros e os favoritos funcionam sem nenhum cadastro."
+          }
+        }
+      },
+      "diagnosticoMaturidade": {
+        "name": "Diagnóstico de Maturidade em IA",
+        "description": "Responda um questionário rápido e descubra o nível de maturidade da sua empresa para adotar inteligência artificial — grátis, sem cadastro.",
+        "intro": "Avalie de 0 (discordo totalmente) a 4 (concordo totalmente) cada afirmação sobre a sua empresa.",
+        "dimensions": {
+          "processes": {
+            "label": "Processos definidos",
+            "description": "Nossos processos de trabalho são claros, documentados e seguidos pela equipe.",
+            "tip": "Mapear e documentar os principais processos é um pré-requisito para qualquer automação — comece pelos fluxos mais repetitivos."
+          },
+          "repetitiveTasks": {
+            "label": "Tarefas repetitivas mapeadas",
+            "description": "Sabemos identificar quais tarefas do dia a dia são repetitivas e consomem tempo da equipe.",
+            "tip": "Liste as tarefas manuais e repetitivas da equipe — elas são as primeiras candidatas a ganhar um agente ou automação de IA."
+          },
+          "digitalMaturity": {
+            "label": "Maturidade digital",
+            "description": "A empresa já usa ferramentas digitais (planilhas, sistemas, softwares) no dia a dia operacional.",
+            "tip": "Ferramentas digitais básicas (planilhas, CRM, ERP) são a base sobre a qual qualquer solução de IA se apoia."
+          },
+          "dataQuality": {
+            "label": "Qualidade dos dados",
+            "description": "Os dados da empresa (vendas, clientes, operações) são organizados, atualizados e confiáveis.",
+            "tip": "Invista em organizar e limpar seus dados antes de qualquer projeto de IA — dado ruim produz resultado ruim, não importa a tecnologia."
+          },
+          "systemsIntegration": {
+            "label": "Integração entre sistemas",
+            "description": "Os sistemas que usamos conversam entre si (ou é fácil conectá-los) sem retrabalho manual.",
+            "tip": "Sistemas isolados são o maior obstáculo prático para automação — avalie ferramentas de integração (ex: APIs, n8n, Make)."
+          },
+          "teamCapability": {
+            "label": "Capacitação da equipe",
+            "description": "A equipe já tem alguma familiaridade com ferramentas de IA no trabalho.",
+            "tip": "Treinamentos básicos de uso de IA para a equipe costumam ter retorno rápido antes de investir em automações mais complexas."
+          },
+          "governance": {
+            "label": "Governança e responsabilidades",
+            "description": "Está claro quem é responsável por decidir e supervisionar o uso de IA na empresa.",
+            "tip": "Defina responsáveis e regras simples de uso de IA (o que pode e não pode ser feito) antes de escalar o uso na empresa."
+          },
+          "security": {
+            "label": "Segurança e privacidade",
+            "description": "Temos cuidado definido sobre quais dados podem ser compartilhados com ferramentas externas de IA.",
+            "tip": "Estabeleça regras claras sobre que tipo de dado (nunca dados sensíveis de clientes) pode ser enviado a ferramentas de IA externas."
+          },
+          "automationPotential": {
+            "label": "Potencial de automação",
+            "description": "Conseguimos enxergar com clareza onde a IA poderia gerar ganho real de produtividade hoje.",
+            "tip": "Comece pequeno: escolha um processo isolado e de baixo risco para o primeiro piloto de IA, e meça o resultado antes de expandir."
+          }
+        },
+        "levels": {
+          "initial": {
+            "label": "Inicial",
+            "description": "A empresa ainda está nos primeiros passos — o foco agora é organizar processos e dados antes de pensar em IA."
+          },
+          "emerging": {
+            "label": "Emergente",
+            "description": "Já existe alguma base digital, mas faltam processos e dados mais estruturados para aproveitar IA com consistência."
+          },
+          "developing": {
+            "label": "Em desenvolvimento",
+            "description": "A empresa reúne boa parte das condições para adotar IA de forma prática — vale focar nos pontos mais fracos identificados."
+          },
+          "advanced": {
+            "label": "Avançado",
+            "description": "A empresa está bem posicionada para adotar ou escalar soluções de IA com segurança e governança."
+          }
+        },
+        "ui": {
+          "scale": {
+            "0": "Discordo totalmente",
+            "1": "Discordo",
+            "2": "Neutro",
+            "3": "Concordo",
+            "4": "Concordo totalmente"
+          },
+          "resultTitle": "Seu resultado",
+          "answeredProgress": "{answered} de {total} respondidas",
+          "recommendationsTitle": "Pontos de atenção",
+          "exportLabel": "Baixar diagnóstico (PDF)",
+          "incomplete": "Responda todas as afirmações ao lado para ver o resultado completo.",
+          "noSignupDisclaimer": "Gratuito, sem cadastro — o resultado aparece assim que você responde."
+        },
+        "faq": {
+          "free": {
+            "q": "Esse diagnóstico é realmente gratuito?",
+            "a": "Sim, e não exige nenhum cadastro para ver o resultado. O contato comercial ao final é totalmente opcional."
+          },
+          "methodology": {
+            "q": "Como a pontuação é calculada?",
+            "a": "É a média das suas respostas (de 0 a 4) em 9 dimensões de maturidade — uma autoavaliação simples e transparente, não um diagnóstico técnico aprofundado."
+          },
+          "data": {
+            "q": "Minhas respostas ficam salvas em algum lugar?",
+            "a": "Não. O cálculo acontece no seu navegador — nada é enviado a nenhum servidor, a menos que você opte por preencher o contato comercial opcional."
+          }
+        }
+      },
+      "calculadoraRoi": {
+        "name": "Calculadora de Produtividade e ROI em IA",
+        "description": "Estime quantas horas sua equipe pode liberar com IA e qual o possível retorno financeiro — simulação simples, direto no navegador.",
+        "intro": "Preencha os campos com números aproximados da sua operação.",
+        "form": {
+          "headcount": "Colaboradores envolvidos",
+          "hoursSavedPerDay": "Horas economizadas por pessoa/dia",
+          "businessDays": "Dias úteis considerados/mês",
+          "hourlyCost": "Custo-hora médio (R$)",
+          "implementationCost": "Custo de implantação, único (R$)",
+          "maintenanceCost": "Manutenção mensal (R$)",
+          "capacityUtilization": "% da capacidade liberada realmente aproveitável",
+          "capacityUtilizationHint": "Nem toda hora liberada vira valor financeiro de fato — ajuste conforme sua realidade."
+        },
+        "ui": {
+          "resultTitle": "Resultado estimado",
+          "hoursFreedGross": "Horas liberadas/mês (bruto)",
+          "hoursFreedUsable": "Horas realmente aproveitáveis/mês",
+          "annualValue": "Valor estimado/ano",
+          "payback": "Payback estimado",
+          "paybackMonths": "{months} meses",
+          "chart": {
+            "grossValue": "Valor estimado/mês",
+            "maintenance": "Manutenção/mês",
+            "netBenefit": "Benefício líquido/mês"
+          },
+          "exportLabel": "Baixar relatório (PDF)",
+          "incomplete": "Preencha colaboradores, horas economizadas e custo-hora para ver o resultado.",
+          "disclaimer": "Estimativa baseada nos valores informados — não constitui garantia de lucro, economia ou retorno financeiro."
+        },
+        "faq": {
+          "accuracy": {
+            "q": "Esses números são garantidos?",
+            "a": "Não — é uma estimativa baseada exclusivamente no que você informou. Resultados reais dependem de fatores como adoção da equipe, qualidade da implementação e contexto do negócio."
+          },
+          "export": {
+            "q": "Posso baixar um relatório com esses números?",
+            "a": "Sim — use o botão \"Baixar relatório (PDF)\" depois de preencher os campos principais."
+          },
+          "data": {
+            "q": "Preciso me cadastrar para usar?",
+            "a": "Não. Todo o cálculo acontece no seu navegador, sem necessidade de cadastro."
+          }
+        }
+      }
+    }
   },
   "resources": {
     "title": "Recursos",
