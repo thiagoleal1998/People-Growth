@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PEOPLE_GROWTH_LOGO_URL, PONTO_DE_REPLICA_LOGO_URL, MEA_SENTENTIA_LOGO_URL, FESTINA_TOOLS_LOGO_URL } from "@/lib/brand-logos";
+import { PEOPLE_GROWTH_LOGO_URL, PONTO_DE_REPLICA_LOGO_URL, MEA_SENTENTIA_LOGO_URL, FESTINA_TOOLS_LOGO_URL, AI_LAB_LOGO_URL } from "@/lib/brand-logos";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Lightbulb } from "lucide-react";
@@ -36,6 +36,9 @@ export default async function SobrePage() {
 
   const { data: festinaToolsConfig } = await client.from("site_config").select("value").eq("key", "festina_tools_enabled").maybeSingle();
   const festinaToolsEnabled = festinaToolsConfig?.value !== "false";
+
+  const { data: aiLabConfig } = await client.from("site_config").select("value").eq("key", "ai_lab_enabled").maybeSingle();
+  const aiLabEnabled = aiLabConfig?.value !== "false";
 
   // The four levels come from the "O que é" text, so this section always matches
   // that page; the built-in wording is only a fallback if the text can't be read.
@@ -211,6 +214,16 @@ export default async function SobrePage() {
                     },
                   ]
                 : []),
+              ...(aiLabEnabled
+                ? [
+                    {
+                      name: "Festina AI Lab",
+                      description: locale === "en" ? "Free AI tools and resources — prompt builder, prompt library, AI maturity diagnostic and ROI calculator, built to run in the visitor's browser." : "Ferramentas e recursos gratuitos de IA — construtor de prompts, biblioteca de prompts, diagnóstico de maturidade em IA e calculadora de ROI, feitos para rodar no navegador do visitante.",
+                      logo: AI_LAB_LOGO_URL,
+                      href: "/laboratorio-ia" as const,
+                    },
+                  ]
+                : []),
             ].map(({ name, description, logo, href }) => (
               <Link
                 key={name}
@@ -321,6 +334,21 @@ export default async function SobrePage() {
                         : "Nossa frente de ferramentas gratuitas — geradores de PDF de orçamento, ordem de serviço e relatório fotográfico, feitos para autônomos e pequenas empresas, que rodam inteiramente no navegador do visitante, sem cadastro e sem custo.",
                     cta: locale === "en" ? "Visit Festina Tools" : "Conhecer o Festina Tools",
                     href: "/festina-tools" as const,
+                  },
+                ]
+              : []),
+            ...(aiLabEnabled
+              ? [
+                  {
+                    name: "Festina AI Lab",
+                    color: "#315E9C",
+                    logo: AI_LAB_LOGO_URL,
+                    body:
+                      locale === "en"
+                        ? "Our free AI tools arm — prompt builder, prompt library, AI maturity diagnostic and ROI calculator, running entirely in the visitor's browser, with no paid AI APIs and no sign-up required."
+                        : "Nossa frente de ferramentas gratuitas de IA — construtor de prompts, biblioteca de prompts, diagnóstico de maturidade em IA e calculadora de ROI, que rodam inteiramente no navegador do visitante, sem APIs pagas de IA e sem cadastro obrigatório.",
+                    cta: locale === "en" ? "Visit Festina AI Lab" : "Conhecer o Festina AI Lab",
+                    href: "/laboratorio-ia" as const,
                   },
                 ]
               : []),
