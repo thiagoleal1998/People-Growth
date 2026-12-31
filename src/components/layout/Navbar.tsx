@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
@@ -327,17 +328,22 @@ export function Navbar({
 // "@/i18n/navigation" already returns the locale-agnostic internal
 // pathname (e.g. "/servicos" even while on /en/services), which
 // next-intl's Link then re-localizes for the target locale.
+//
+// usePathname() returns the union of every known pathname, including
+// dynamic ones (e.g. "/sobre/[slug]", "/festina-tools/[slug]") — those
+// need their params passed alongside, or next-intl throws "Insufficient
+// params provided for localized pathname" and the whole page 500s (hit
+// this for real on every /festina-tools/[slug] page and on the
+// pre-existing /sobre/[slug]). useParams() from next/navigation supplies
+// them; it's harmless to pass extra keys next-intl's template doesn't use.
 function LocaleSwitcher() {
   const pathname = usePathname();
+  const params = useParams();
   const locale = useLocale();
   return (
     <div style={{ display: "flex", gap: "0.25rem", marginLeft: "0.5rem" }}>
       <Link
-        // usePathname() returns the union of every known pathname, including
-        // dynamic ones (e.g. "/sobre/[slug]") that Link's typed href only
-        // accepts together with their params — which aren't known here.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        href={pathname as any}
+        href={{ pathname: pathname as any, params: params as any }}
         locale="pt"
         style={{
           padding: "0.25rem 0.5rem",
@@ -351,8 +357,7 @@ function LocaleSwitcher() {
         PT
       </Link>
       <Link
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        href={pathname as any}
+        href={{ pathname: pathname as any, params: params as any }}
         locale="en"
         style={{
           padding: "0.25rem 0.5rem",
