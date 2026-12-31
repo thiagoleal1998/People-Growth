@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PEOPLE_GROWTH_LOGO_URL, PONTO_DE_REPLICA_LOGO_URL, MEA_SENTENTIA_LOGO_URL } from "@/lib/brand-logos";
+import { PEOPLE_GROWTH_LOGO_URL, PONTO_DE_REPLICA_LOGO_URL, MEA_SENTENTIA_LOGO_URL, FESTINA_TOOLS_LOGO_URL } from "@/lib/brand-logos";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Lightbulb } from "lucide-react";
@@ -33,6 +33,9 @@ export default async function SobrePage() {
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
+
+  const { data: festinaToolsConfig } = await client.from("site_config").select("value").eq("key", "festina_tools_enabled").maybeSingle();
+  const festinaToolsEnabled = festinaToolsConfig?.value !== "false";
 
   // The four levels come from the "O que é" text, so this section always matches
   // that page; the built-in wording is only a fallback if the text can't be read.
@@ -198,6 +201,16 @@ export default async function SobrePage() {
                 logo: MEA_SENTENTIA_LOGO_URL,
                 href: "/mea-sententia" as const,
               },
+              ...(festinaToolsEnabled
+                ? [
+                    {
+                      name: "Festina Tools",
+                      description: locale === "en" ? "Free PDF tools for quotes, work orders and photo reports, built for freelancers and small businesses." : "Ferramentas gratuitas de PDF para orçamento, ordem de serviço e relatório fotográfico, feitas para autônomos e pequenas empresas.",
+                      logo: FESTINA_TOOLS_LOGO_URL,
+                      href: "/festina-tools" as const,
+                    },
+                  ]
+                : []),
             ].map(({ name, description, logo, href }) => (
               <Link
                 key={name}
@@ -296,6 +309,21 @@ export default async function SobrePage() {
               cta: locale === "en" ? "Visit Mea Sententia" : "Conhecer a Mea Sententia",
               href: "/mea-sententia" as const,
             },
+            ...(festinaToolsEnabled
+              ? [
+                  {
+                    name: "Festina Tools",
+                    color: "#2F7A52",
+                    logo: FESTINA_TOOLS_LOGO_URL,
+                    body:
+                      locale === "en"
+                        ? "Our free tools arm — quote, work order and photo report PDF generators built for freelancers and small businesses, running entirely in the visitor's browser, with no sign-up and no cost."
+                        : "Nossa frente de ferramentas gratuitas — geradores de PDF de orçamento, ordem de serviço e relatório fotográfico, feitos para autônomos e pequenas empresas, que rodam inteiramente no navegador do visitante, sem cadastro e sem custo.",
+                    cta: locale === "en" ? "Visit Festina Tools" : "Conhecer o Festina Tools",
+                    href: "/festina-tools" as const,
+                  },
+                ]
+              : []),
           ].map(({ name, color, logo, body, cta, href }) => (
             <div key={name} style={{ display: "flex", gap: "1.5rem", alignItems: "flex-start" }}>
               <div
