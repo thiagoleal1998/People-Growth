@@ -4,6 +4,8 @@ import { useEffect, useId, useState } from "react";
 import { useLocale } from "next-intl";
 import { Trash2, Upload } from "lucide-react";
 import { ExportPdfButton } from "../ExportPdfButton";
+import { PdfPreview } from "../PdfPreview";
+import { useDebouncedValue } from "../use-debounced-value";
 import { CompanyProfileFields } from "../CompanyProfileFields";
 import { loadCompanyProfile, saveCompanyProfile, EMPTY_COMPANY_PROFILE, type CompanyProfile } from "../company-profile";
 import { resizeImageFile } from "../image-resize";
@@ -72,6 +74,8 @@ export function RelatorioFotograficoTool() {
   }
 
   const canExport = data.photos.length > 0;
+  const debouncedCompany = useDebouncedValue(company);
+  const debouncedData = useDebouncedValue(data);
 
   return (
     <div style={{ display: "grid", gap: "2rem" }} className="festina-tools-grid">
@@ -139,10 +143,13 @@ export function RelatorioFotograficoTool() {
 
       <div style={{ minWidth: 0 }}>
         <div style={{ position: "sticky", top: "1.5rem", backgroundColor: "var(--site-card)", border: "1px solid var(--site-border)", borderRadius: "1rem", padding: "1.5rem" }}>
-          <h2 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--site-text)", marginBottom: "1rem" }}>Resumo</h2>
-          <p style={{ fontSize: "0.875rem", color: "var(--site-text-secondary)", marginBottom: "1.5rem" }}>
+          <h2 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--site-text)", marginBottom: "0.5rem" }}>Pré-visualização</h2>
+          <p style={{ fontSize: "0.8125rem", color: "var(--site-text-secondary)", marginBottom: "0.875rem" }}>
             {data.photos.length} foto(s) adicionada(s).
           </p>
+          <div style={{ marginBottom: "1.5rem" }}>
+            <PdfPreview document={<RelatorioFotograficoPdf company={debouncedCompany} data={debouncedData} />} />
+          </div>
 
           {canExport ? (
             <ExportPdfButton document={<RelatorioFotograficoPdf company={company} data={data} />} fileName="relatorio-fotografico.pdf" toolSlug="relatorio-fotografico" locale={locale} label="Baixar relatório (PDF)" />

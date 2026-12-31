@@ -4,6 +4,8 @@ import { useEffect, useId, useState } from "react";
 import { useLocale } from "next-intl";
 import { ArrowDownToLine } from "lucide-react";
 import { ExportPdfButton } from "../ExportPdfButton";
+import { PdfPreview } from "../PdfPreview";
+import { useDebouncedValue } from "../use-debounced-value";
 import { CompanyProfileFields } from "../CompanyProfileFields";
 import { loadCompanyProfile, saveCompanyProfile, EMPTY_COMPANY_PROFILE, type CompanyProfile } from "../company-profile";
 import { LAST_ORCAMENTO_KEY } from "../orcamento/OrcamentoTool";
@@ -73,6 +75,8 @@ export function OrdemServicoTool() {
   }
 
   const canExport = data.clientName.trim() && data.serviceDescription.trim();
+  const debouncedCompany = useDebouncedValue(company);
+  const debouncedData = useDebouncedValue(data);
 
   return (
     <div style={{ display: "grid", gap: "2rem" }} className="festina-tools-grid">
@@ -128,10 +132,10 @@ export function OrdemServicoTool() {
 
       <div style={{ minWidth: 0 }}>
         <div style={{ position: "sticky", top: "1.5rem", backgroundColor: "var(--site-card)", border: "1px solid var(--site-border)", borderRadius: "1rem", padding: "1.5rem" }}>
-          <h2 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--site-text)", marginBottom: "1rem" }}>Prévia</h2>
-          <p style={{ fontSize: "0.875rem", color: "var(--site-text-secondary)", marginBottom: "1.5rem", whiteSpace: "pre-wrap" }}>
-            {data.serviceDescription || "Preencha a descrição do serviço para ver o resumo aqui."}
-          </p>
+          <h2 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--site-text)", marginBottom: "0.875rem" }}>Pré-visualização</h2>
+          <div style={{ marginBottom: "1.5rem" }}>
+            <PdfPreview document={<OrdemServicoPdf company={debouncedCompany} data={debouncedData} />} />
+          </div>
 
           {canExport ? (
             <ExportPdfButton document={<OrdemServicoPdf company={company} data={data} />} fileName="ordem-de-servico.pdf" toolSlug="ordem-de-servico" locale={locale} label="Baixar ordem de serviço (PDF)" />
