@@ -4,6 +4,8 @@ import { useEffect, useId, useState } from "react";
 import { useLocale } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 import { ExportPdfButton } from "../ExportPdfButton";
+import { PdfPreview } from "../PdfPreview";
+import { useDebouncedValue } from "../use-debounced-value";
 import { CompanyProfileFields } from "../CompanyProfileFields";
 import { loadCompanyProfile, saveCompanyProfile, EMPTY_COMPANY_PROFILE, type CompanyProfile } from "../company-profile";
 import { EMPTY_ORCAMENTO, orcamentoSubtotal, orcamentoTotal, type OrcamentoData, type OrcamentoItem } from "./types";
@@ -81,6 +83,8 @@ export function OrcamentoTool() {
   const subtotal = orcamentoSubtotal(data.items);
   const total = orcamentoTotal(data);
   const canExport = data.items.length > 0 && data.items.some((i) => i.description.trim());
+  const debouncedCompany = useDebouncedValue(company);
+  const debouncedData = useDebouncedValue(data);
 
   return (
     <div style={{ display: "grid", gap: "2rem" }} className="festina-tools-grid">
@@ -164,6 +168,11 @@ export function OrcamentoTool() {
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "1.125rem", fontWeight: 800, color: "var(--site-text)", borderTop: "1px solid var(--site-border)", paddingTop: "0.75rem", marginTop: "0.5rem", marginBottom: "1.5rem" }}>
             <span>Total</span>
             <span>{formatCurrencyBRL(total)}</span>
+          </div>
+
+          <h3 style={{ fontSize: "0.8125rem", fontWeight: 700, color: "var(--site-text-secondary)", marginBottom: "0.625rem" }}>Pré-visualização</h3>
+          <div style={{ marginBottom: "1.5rem" }}>
+            <PdfPreview document={<OrcamentoPdf company={debouncedCompany} data={debouncedData} />} />
           </div>
 
           {canExport ? (
