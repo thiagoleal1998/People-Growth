@@ -35,3 +35,7 @@ export const FESTINA_TOOLS_LOGO_URL = `${BRAND_LOGO_BASE}/festina-tools-v2.png`;
 // Festina AI Lab — segundo produto digital gratuito do grupo (src/lib/ai-lab/),
 // mesmo tratamento do Festina Tools: re-hospedado no bucket, não a logo original.
 export const AI_LAB_LOGO_URL = `${BRAND_LOGO_BASE}/ai-lab.png`;
+
+// Festina Academy — terceiro produto digital gratuito do grupo
+// (src/lib/academy/), mesmo tratamento dos dois anteriores.
+export const ACADEMY_LOGO_URL = `${BRAND_LOGO_BASE}/academy.png`;

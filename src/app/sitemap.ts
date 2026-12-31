@@ -9,6 +9,10 @@ import { FESTINA_TOOLS } from "@/lib/festina-tools/registry";
 import { AI_LAB_TOOLS } from "@/lib/ai-lab/registry";
 import type { Article, Columnist, InstitutionalPost } from "@/types/database.types";
 
+type AcademySitemapCourse = { slug: string; updated_at: string | null };
+type AcademySitemapLesson = { slug: string; module_id: string; status: string; updated_at: string | null };
+type AcademySitemapModule = { id: string; course_id: string };
+
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://grupofestina.com.br";
 
 // Keys into routing.ts's own pathnames map — resolving through it (instead of
@@ -28,6 +32,8 @@ const routes: { key: keyof typeof routing.pathnames; priority: number }[] = [
   { key: "/conteudo", priority: 0.9 },
   { key: "/cursos", priority: 0.7 },
   { key: "/laboratorio-ia", priority: 0.8 },
+  { key: "/academy", priority: 0.8 },
+  { key: "/academy/cursos", priority: 0.7 },
   { key: "/recursos", priority: 0.8 },
   { key: "/na-midia", priority: 0.6 },
   { key: "/ferramentas", priority: 0.6 },
@@ -42,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
-  const { data: configRows } = await client.from("site_config").select("key,value").in("key", ["media_enabled", "portfolio_enabled", "courses_enabled", "institucional_enabled", "festina_tools_enabled", "ai_lab_enabled"]);
+  const { data: configRows } = await client.from("site_config").select("key,value").in("key", ["media_enabled", "portfolio_enabled", "courses_enabled", "institucional_enabled", "festina_tools_enabled", "ai_lab_enabled", "academy_enabled"]);
   const configByKey = Object.fromEntries(((configRows ?? []) as { key: string; value: string | null }[]).map((c) => [c.key, c.value]));
   const mediaEnabled = configByKey.media_enabled !== "false";
   const portfolioEnabled = configByKey.portfolio_enabled !== "false";
@@ -50,6 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const institucionalEnabled = configByKey.institucional_enabled !== "false";
   const festinaToolsEnabled = configByKey.festina_tools_enabled !== "false";
   const aiLabEnabled = configByKey.ai_lab_enabled !== "false";
+  const academyEnabled = configByKey.academy_enabled !== "false";
 
   // Static marketing pages have no backing row to date, so there is no real
   // "last modified" to report — omitting it (rather than always claiming
@@ -62,7 +69,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         (coursesEnabled || key !== "/cursos") &&
         (institucionalEnabled || key !== "/institucional") &&
         (festinaToolsEnabled || key !== "/festina-tools") &&
-        (aiLabEnabled || key !== "/laboratorio-ia")
+        (aiLabEnabled || key !== "/laboratorio-ia") &&
+        (academyEnabled || (key !== "/academy" && key !== "/academy/cursos"))
     )
     .flatMap(({ key, priority }) =>
       locales.map((locale) => ({
@@ -163,5 +171,45 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       )
     : [];
 
-  return [...staticEntries, ...articleEntries, ...institutionalEntries, ...servicesEntries, ...portfolioEntries, ...columnistEntries, ...columnistContentEntries, ...festinaToolsEntries, ...aiLabEntries];
+  let academyEntries: MetadataRoute.Sitemap = [];
+  if (academyEnabled) {
+    const { data: coursesData } = await client.from("academy_courses").select("id, slug, updated_at").eq("status", "active");
+    const courses = (coursesData ?? []) as (AcademySitemapCourse & { id: string })[];
+    const courseIdToSlug = new Map(courses.map((c) => [c.id, c.slug]));
+
+    const courseEntries: MetadataRoute.Sitemap = courses.flatMap((c) =>
+      locales.map((locale) => ({
+        url: localizedUrl("/academy/cursos/[slug]", locale, { slug: c.slug }),
+        lastModified: c.updated_at ? new Date(c.updated_at) : undefined,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      }))
+    );
+
+    const { data: modulesData } = await client.from("academy_modules").select("id, course_id").in("course_id", courses.map((c) => c.id));
+    const modules = (modulesData ?? []) as AcademySitemapModule[];
+    const moduleIdToCourseSlug = new Map(modules.map((m) => [m.id, courseIdToSlug.get(m.course_id)]));
+
+    const { data: lessonsData } = await client
+      .from("academy_lessons")
+      .select("slug, module_id, status, updated_at")
+      .eq("status", "published")
+      .in("module_id", modules.map((m) => m.id));
+    const lessons = (lessonsData ?? []) as AcademySitemapLesson[];
+
+    const lessonEntries: MetadataRoute.Sitemap = lessons.flatMap((l) => {
+      const courseSlug = moduleIdToCourseSlug.get(l.module_id);
+      if (!courseSlug) return [];
+      return locales.map((locale) => ({
+        url: localizedUrl("/academy/cursos/[slug]/aulas/[aula]", locale, { slug: courseSlug, aula: l.slug }),
+        lastModified: l.updated_at ? new Date(l.updated_at) : undefined,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      }));
+    });
+
+    academyEntries = [...courseEntries, ...lessonEntries];
+  }
+
+  return [...staticEntries, ...articleEntries, ...institutionalEntries, ...servicesEntries, ...portfolioEntries, ...columnistEntries, ...columnistContentEntries, ...festinaToolsEntries, ...aiLabEntries, ...academyEntries];
 }

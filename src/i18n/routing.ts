@@ -51,6 +51,15 @@ export const routing = defineRouting({
     // fixo nos dois idiomas, mesmo padrão de /people-growth etc.
     "/festina-tools": { pt: "/festina-tools", en: "/festina-tools" },
     "/festina-tools/[slug]": { pt: "/festina-tools/[slug]", en: "/festina-tools/[slug]" },
+    // Terceiro produto digital gratuito do grupo — "academy" é a marca,
+    // fixo nos dois idiomas (como /festina-tools acima); os sub-caminhos
+    // (cursos/aulas/empresas/meus-cursos) traduzem normalmente.
+    "/academy": { pt: "/academy", en: "/academy" },
+    "/academy/cursos": { pt: "/academy/cursos", en: "/academy/courses" },
+    "/academy/cursos/[slug]": { pt: "/academy/cursos/[slug]", en: "/academy/courses/[slug]" },
+    "/academy/cursos/[slug]/aulas/[aula]": { pt: "/academy/cursos/[slug]/aulas/[aula]", en: "/academy/courses/[slug]/lessons/[aula]" },
+    "/academy/empresas": { pt: "/academy/empresas", en: "/academy/business" },
+    "/academy/meus-cursos": { pt: "/academy/meus-cursos", en: "/academy/my-courses" },
     "/depoimentos": { pt: "/depoimentos", en: "/testimonials" },
     "/esportes": { pt: "/esportes", en: "/sports" },
     "/nfl": { pt: "/nfl", en: "/nfl" },

@@ -20,6 +20,7 @@ const navLinks = [
   { key: "newsletter", href: "/conteudo" as const },
   { key: "festinaTools", href: "/festina-tools" as const },
   { key: "aiLab", href: "/laboratorio-ia" as const },
+  { key: "academy", href: "/academy" as const },
   { key: "contact", href: "/contato" as const },
 ];
 
@@ -52,6 +53,7 @@ export function Navbar({
   institucionalEnabled = true,
   festinaToolsEnabled = true,
   aiLabEnabled = true,
+  academyEnabled = true,
 }: {
   logoUrl?: string | null;
   mediaEnabled?: boolean;
@@ -60,6 +62,7 @@ export function Navbar({
   institucionalEnabled?: boolean;
   festinaToolsEnabled?: boolean;
   aiLabEnabled?: boolean;
+  academyEnabled?: boolean;
 }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -69,7 +72,8 @@ export function Navbar({
     (l) =>
       (institucionalEnabled || l.key !== "institucional") &&
       (festinaToolsEnabled || l.key !== "festinaTools") &&
-      (aiLabEnabled || l.key !== "aiLab")
+      (aiLabEnabled || l.key !== "aiLab") &&
+      (academyEnabled || l.key !== "academy")
   );
   const visibleNavGroups = navGroups
     .map((g) => ({

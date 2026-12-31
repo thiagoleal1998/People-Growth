@@ -238,6 +238,95 @@ type AiLabToolEventRow = {
   created_at: string;
 };
 
+type AcademyCourseRow = {
+  id: string;
+  slug: string;
+  title_pt: string;
+  title_en: string | null;
+  subtitle_pt: string | null;
+  subtitle_en: string | null;
+  description_pt: string | null;
+  description_en: string | null;
+  category: string;
+  level: "beginner" | "intermediate" | "advanced";
+  objectives_pt: string | null;
+  objectives_en: string | null;
+  audience_pt: string | null;
+  audience_en: string | null;
+  prerequisites_pt: string | null;
+  prerequisites_en: string | null;
+  estimated_hours: number | null;
+  author_pt: string | null;
+  author_en: string | null;
+  reviewed_at: string | null;
+  cover_image: string | null;
+  status: "draft" | "coming_soon" | "active";
+  order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+type AcademyModuleRow = {
+  id: string;
+  course_id: string;
+  title_pt: string;
+  title_en: string | null;
+  objectives_pt: string | null;
+  objectives_en: string | null;
+  order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AcademyMaterial = { label_pt: string; label_en: string | null; url: string };
+
+type AcademyLessonRow = {
+  id: string;
+  module_id: string;
+  slug: string;
+  title_pt: string;
+  title_en: string | null;
+  content_pt: string | null;
+  content_en: string | null;
+  video_url: string | null;
+  video_poster_url: string | null;
+  video_vtt_url: string | null;
+  video_duration_seconds: number | null;
+  transcript_pt: string | null;
+  transcript_en: string | null;
+  materials: AcademyMaterial[];
+  production_notes: string | null;
+  status: "draft" | "published";
+  order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AcademyQuizOption = { id: string; text_pt: string; text_en: string | null };
+
+type AcademyQuizQuestionRow = {
+  id: string;
+  course_id: string;
+  lesson_id: string | null;
+  question_pt: string;
+  question_en: string | null;
+  options: AcademyQuizOption[];
+  correct_option_id: string;
+  explanation_pt: string | null;
+  explanation_en: string | null;
+  order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+type AcademyEventRow = {
+  id: string;
+  course_slug: string;
+  event_type: "course_view" | "course_start" | "lesson_complete" | "quiz_complete" | "course_complete" | "business_lead_submit" | "related_tool_click";
+  locale: "pt" | "en";
+  created_at: string;
+};
+
 type SeoIntelligenceRunRow = {
   id: string;
   started_at: string;
@@ -889,6 +978,11 @@ export type Database = {
       festina_tools_pdf_events: { Row: FestinaToolsPdfEventRow; Insert: Omit<FestinaToolsPdfEventRow, "id" | "created_at">; Update: Partial<Omit<FestinaToolsPdfEventRow, "id" | "created_at">>; Relationships: [] };
       ai_lab_prompts: { Row: AiLabPromptRow; Insert: Omit<AiLabPromptRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AiLabPromptRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       ai_lab_tool_events: { Row: AiLabToolEventRow; Insert: Omit<AiLabToolEventRow, "id" | "created_at">; Update: Partial<Omit<AiLabToolEventRow, "id" | "created_at">>; Relationships: [] };
+      academy_courses: { Row: AcademyCourseRow; Insert: Omit<AcademyCourseRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyCourseRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
+      academy_modules: { Row: AcademyModuleRow; Insert: Omit<AcademyModuleRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyModuleRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
+      academy_lessons: { Row: AcademyLessonRow; Insert: Omit<AcademyLessonRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyLessonRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
+      academy_quiz_questions: { Row: AcademyQuizQuestionRow; Insert: Omit<AcademyQuizQuestionRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyQuizQuestionRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
+      academy_events: { Row: AcademyEventRow; Insert: Omit<AcademyEventRow, "id" | "created_at">; Update: Partial<Omit<AcademyEventRow, "id" | "created_at">>; Relationships: [] };
       seo_intelligence_runs: { Row: SeoIntelligenceRunRow; Insert: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Update: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Relationships: [] };
       seo_intelligence_issues: { Row: SeoIntelligenceIssueRow; Insert: Omit<SeoIntelligenceIssueRow, "id" | "created_at">; Update: Partial<Omit<SeoIntelligenceIssueRow, "id" | "created_at">>; Relationships: [] };
       user_profiles: { Row: UserProfileRow; Insert: Omit<UserProfileRow, "created_at" | "display_id">; Update: Partial<Omit<UserProfileRow, "id" | "created_at" | "display_id">>; Relationships: [] };
@@ -970,6 +1064,11 @@ export type InstitutionalPostAuthor = InstitutionalPostAuthorRow;
 export type ErrorReport = ErrorReportRow;
 export type AiLabPrompt = AiLabPromptRow;
 export type AiLabToolEvent = AiLabToolEventRow;
+export type AcademyCourse = AcademyCourseRow;
+export type AcademyModule = AcademyModuleRow;
+export type AcademyLesson = AcademyLessonRow;
+export type AcademyQuizQuestion = AcademyQuizQuestionRow;
+export type AcademyEvent = AcademyEventRow;
 export type UserProfile = UserProfileRow;
 export type InternalTicket = InternalTicketRow;
 export type TicketEvent = TicketEventRow;

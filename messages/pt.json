@@ -14,6 +14,7 @@
     "newsletter": "Conteúdo",
     "courses": "Cursos",
     "aiLab": "Festina AI Lab",
+    "academy": "Festina Academy",
     "resources": "Recursos",
     "media": "Na Mídia",
     "sports": "Esportes",
@@ -622,5 +623,121 @@
     "in": "em",
     "minutes": "min de leitura",
     "siteSearchPlaceholder": "Buscar no site"
+  },
+  "academy": {
+    "title": "Festina Academy",
+    "subtitle": "Cursos gratuitos e originais para aplicar no seu dia a dia profissional — produzidos pelo Grupo Festina.",
+    "slogan": "Conhecimento que transforma.",
+    "exploreCta": "Explorar cursos gratuitos",
+    "catalogTitle": "Cursos gratuitos",
+    "howItWorksTitle": "Como funciona",
+    "howItWorks": {
+      "step1Title": "Escolha um curso",
+      "step1Desc": "Veja o catálogo, filtre por categoria ou nível e escolha o que faz sentido para você agora.",
+      "step2Title": "Estude no seu ritmo",
+      "step2Desc": "Aulas em texto e vídeo, com exemplos práticos e materiais de apoio — sem prazo nem cadastro obrigatório.",
+      "step3Title": "Pratique com atividades",
+      "step3Desc": "Cada aula tem um quiz com feedback imediato para reforçar o que você aprendeu.",
+      "step4Title": "Conclua e avance",
+      "step4Desc": "Seu progresso fica salvo neste navegador — continue de onde parou quando quiser."
+    },
+    "benefitsTitle": "Por que aprender na Festina Academy",
+    "benefits": {
+      "benefit1Title": "100% gratuito",
+      "benefit1Desc": "Nenhum curso essencial é pago, nem fica atrás de cadastro obrigatório.",
+      "benefit2Title": "Conteúdo original",
+      "benefit2Desc": "Produzido pelo Grupo Festina, com exemplos aplicados a negócios reais.",
+      "benefit3Title": "No seu tempo",
+      "benefit3Desc": "Sem turma, sem data de início — comece e pause quando quiser.",
+      "benefit4Title": "Prático, não só teórico",
+      "benefit4Desc": "Cada módulo tem atividades para aplicar o conteúdo imediatamente."
+    },
+    "businessCta": {
+      "title": "Treinamento para o seu time",
+      "description": "Também levamos os cursos da Festina Academy para dentro da sua empresa, com trilhas adaptadas à sua equipe.",
+      "button": "Solicitar uma proposta de treinamento"
+    },
+    "faqTitle": "Perguntas frequentes",
+    "faq": {
+      "free": {
+        "q": "Os cursos são realmente gratuitos?",
+        "a": "Sim. Nenhum curso essencial do catálogo é pago nem exige cadastro para ser estudado."
+      },
+      "duration": {
+        "q": "Quanto tempo leva para concluir um curso?",
+        "a": "Cada curso mostra uma carga horária estimada de estudo (aulas, leituras e atividades). Você estuda no seu próprio ritmo, sem prazo."
+      },
+      "certificate": {
+        "q": "Os cursos emitem certificado?",
+        "a": "Ainda não. Nesta fase, o foco é o conteúdo e o acompanhamento do seu progresso neste navegador — certificado verificável é um recurso futuro, e só será liberado quando puder ser emitido com segurança."
+      },
+      "access": {
+        "q": "Preciso criar uma conta para estudar?",
+        "a": "Não. Você pode estudar qualquer aula sem cadastro. Seu progresso é salvo apenas neste navegador."
+      }
+    },
+    "levels": {
+      "beginner": "Iniciante",
+      "intermediate": "Intermediário",
+      "advanced": "Avançado"
+    },
+    "catalog": {
+      "title": "Catálogo de cursos",
+      "subtitle": "Filtre por categoria, nível ou busque pelo que você precisa aprender agora.",
+      "searchPlaceholder": "Buscar curso...",
+      "categoryAll": "Todas as categorias",
+      "levelAll": "Todos os níveis",
+      "comingSoon": "Em breve",
+      "hoursLabel": "{h}h de estudo",
+      "viewCourse": "Ver curso",
+      "noResults": "Nenhum curso encontrado com esses filtros."
+    },
+    "course": {
+      "objectivesTitle": "O que você vai aprender",
+      "audienceTitle": "Para quem é este curso",
+      "prerequisitesTitle": "Pré-requisitos",
+      "curriculumTitle": "Conteúdo do curso",
+      "authorLabel": "Autoria",
+      "reviewedLabel": "Revisado em",
+      "startCourse": "Começar curso",
+      "continueCourse": "Continuar curso",
+      "backToCatalog": "Voltar ao catálogo",
+      "comingSoonNotice": "Este curso está em produção e será lançado em breve.",
+      "lessonsCountLabel": "{n} aulas"
+    },
+    "lesson": {
+      "materialsTitle": "Materiais para download",
+      "markComplete": "Marcar aula como concluída",
+      "completed": "Aula concluída",
+      "prevLesson": "Aula anterior",
+      "nextLesson": "Próxima aula",
+      "backToCourse": "Voltar ao curso",
+      "noVideo": "A videoaula desta lição ainda está em produção — por enquanto, o conteúdo abaixo cobre tudo que você precisa.",
+      "transcript": "Ver transcrição em texto",
+      "quizTitle": "Teste o que você aprendeu",
+      "quizSubmit": "Enviar respostas",
+      "quizSending": "Corrigindo...",
+      "quizRetry": "Tentar novamente",
+      "quizScorePrefix": "Seu resultado:",
+      "quizSelectAllWarning": "Responda todas as perguntas antes de enviar."
+    },
+    "myCourses": {
+      "title": "Meus cursos",
+      "subtitle": "Seu progresso é salvo neste navegador — continue de onde parou.",
+      "noCourses": "Você ainda não começou nenhum curso.",
+      "exploreCatalog": "Explorar catálogo",
+      "continueButton": "Continuar",
+      "lessonsCompletedLabel": "{n} aulas concluídas"
+    },
+    "business": {
+      "title": "Festina Academy for Business",
+      "subtitle": "Treinamentos corporativos sob medida, com os mesmos conteúdos da Festina Academy adaptados à realidade da sua equipe.",
+      "benefitsTitle": "O que incluímos",
+      "benefit1": "Trilhas adaptadas à função e ao nível de maturidade de cada equipe",
+      "benefit2": "Workshops práticos, com estudo de casos reais da sua empresa",
+      "benefit3": "Onboarding de novos times com conteúdo já pronto",
+      "benefit4": "Acompanhamento e relatório de progresso para gestores",
+      "formTitle": "Solicitar uma proposta"
+    }
   }
 }

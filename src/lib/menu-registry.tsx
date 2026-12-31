@@ -26,6 +26,7 @@ import {
   FolderLock,
   Wrench,
   FlaskConical,
+  GraduationCap,
 } from "lucide-react";
 
 export type CountKey = "comentarios" | "leads" | "chamados" | "resetRequests" | "mensagens";
@@ -65,6 +66,7 @@ export const ADMIN_MENU_DEFAULTS: MenuEntry[] = [
   { id: "tarefas", href: "/admin/tarefas", label: "Tarefas", icon: <Kanban size={17} /> },
   { id: "festina-tools", href: "/admin/festina-tools", label: "Festina Tools", icon: <Wrench size={17} /> },
   { id: "laboratorio-ia", href: "/admin/laboratorio-ia", label: "Festina AI Lab", icon: <FlaskConical size={17} />, activeMatch: ["/admin/laboratorio-ia/prompts"] },
+  { id: "academy", href: "/admin/academy", label: "Festina Academy", icon: <GraduationCap size={17} />, activeMatch: ["/admin/academy/cursos"] },
   {
     id: "marketing",
     label: "Marketing",
