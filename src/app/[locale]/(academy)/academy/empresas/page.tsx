@@ -18,7 +18,7 @@ export default async function AcademyBusinessPage() {
 
   return (
     <>
-      <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "6rem", paddingBottom: "4rem", color: "white", textAlign: "center" }}>
+      <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "3.5rem", paddingBottom: "3.5rem", color: "white", textAlign: "center" }}>
         <div className="container-xl" style={{ maxWidth: "640px", margin: "0 auto" }}>
           <h1 style={{ fontSize: "clamp(2rem, 5vw, 3rem)", fontWeight: 800, marginBottom: "1rem" }}>{t("title")}</h1>
           <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "1.0625rem", lineHeight: 1.7 }}>{t("subtitle")}</p>

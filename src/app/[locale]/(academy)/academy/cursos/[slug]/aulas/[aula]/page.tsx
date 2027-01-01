@@ -10,6 +10,7 @@ import { isAcademyEnabled } from "@/lib/academy/config";
 import { getPublicLesson } from "@/lib/academy/queries";
 import { pickLocale } from "@/lib/locale-content";
 import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
+import { LessonSidebarNav } from "@/components/academy/LessonSidebarNav";
 import { QuizBlock } from "@/components/academy/QuizBlock";
 import { LessonCompleteButton } from "@/components/academy/LessonCompleteButton";
 
@@ -32,7 +33,7 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
 
   const t = await getTranslations("academy");
   const localeKey = locale === "en" ? "en" : "pt";
-  const { course, lesson, quizQuestions, prevLesson, nextLesson } = data;
+  const { course, lesson, quizQuestions, prevLesson, nextLesson, courseModules } = data;
   const courseTitle = pickLocale(localeKey, course.title_pt, course.title_en) ?? course.title_pt;
   const lessonTitle = pickLocale(localeKey, lesson.title_pt, lesson.title_en) ?? lesson.title_pt;
   const content = pickLocale(localeKey, lesson.content_pt, lesson.content_en);
@@ -53,11 +54,14 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }} />
 
-      <section className="section-padding" style={{ backgroundColor: "var(--site-bg)" }}>
-        <div className="container-xl" style={{ maxWidth: "760px", margin: "0 auto" }}>
-          <Link href={{ pathname: "/academy/cursos/[slug]", params: { slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-muted)", textDecoration: "none", fontSize: "0.875rem", marginBottom: "1.25rem" }}>
-            <ChevronLeft size={16} /> {t("lesson.backToCourse")}
-          </Link>
+      <div className="container-xl" style={{ paddingTop: "1.5rem", paddingBottom: "0.75rem" }}>
+        <Link href={{ pathname: "/academy/cursos/[slug]", params: { slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-muted)", textDecoration: "none", fontSize: "0.875rem" }}>
+          <ChevronLeft size={16} /> {t("lesson.backToCourse")}
+        </Link>
+      </div>
+
+      <div className="container-xl academy-lesson-layout" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "2rem", paddingBottom: "4rem" }}>
+        <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>{courseTitle}</div>
           <h1 style={{ fontSize: "clamp(1.5rem, 3.5vw, 2.25rem)", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>{lessonTitle}</h1>
 
@@ -134,7 +138,18 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
             </div>
           </div>
         </div>
-      </section>
+
+        <div className="academy-lesson-sidebar" style={{ minWidth: 0 }}>
+          <LessonSidebarNav courseSlug={slug} currentLessonSlug={aula} modules={courseModules} locale={localeKey} title={courseTitle} />
+        </div>
+      </div>
+
+      <style>{`
+        @media (min-width: 960px) {
+          .academy-lesson-layout { grid-template-columns: 1fr 320px !important; }
+          .academy-lesson-sidebar { order: 2; }
+        }
+      `}</style>
     </>
   );
 }

@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import { jsonLdString } from "@/lib/json-ld";
 import { isAcademyEnabled } from "@/lib/academy/config";
-import { ACADEMY_LOGO_URL } from "@/lib/brand-logos";
 import { CourseCard } from "@/components/academy/CourseCard";
 import type { AcademyCourse } from "@/types/database.types";
 
@@ -61,24 +60,8 @@ export default async function AcademyPage({ params }: { params: Promise<{ locale
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqSchema) }} />
 
-      <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "6rem", paddingBottom: "5rem", color: "white", textAlign: "center" }}>
+      <section style={{ background: "linear-gradient(135deg, #0d1b2a, #1a1f3e)", paddingTop: "4.5rem", paddingBottom: "5rem", color: "white", textAlign: "center" }}>
         <div className="container-xl" style={{ maxWidth: "720px", margin: "0 auto" }}>
-          <div
-            style={{
-              height: "3.5rem",
-              margin: "0 auto 1.5rem",
-              backgroundColor: "white",
-              borderRadius: "1rem",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "0.625rem 1.25rem",
-              width: "fit-content",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ACADEMY_LOGO_URL} alt="Festina Academy" style={{ height: "100%", width: "auto", objectFit: "contain" }} />
-          </div>
           <h1 style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 800, marginBottom: "0.75rem" }}>{t("title")}</h1>
           <p style={{ color: "#C89A4A", fontWeight: 700, fontSize: "1.0625rem", marginBottom: "1rem" }}>{t("slogan")}</p>
           <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "1.125rem", lineHeight: 1.7, marginBottom: "2rem" }}>{t("subtitle")}</p>

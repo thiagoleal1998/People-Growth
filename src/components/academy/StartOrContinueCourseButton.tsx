@@ -13,6 +13,7 @@ export function StartOrContinueCourseButton({
   locale,
   startLabel,
   continueLabel,
+  fullWidth = false,
 }: {
   courseSlug: string;
   firstLessonSlug: string;
@@ -20,6 +21,7 @@ export function StartOrContinueCourseButton({
   locale: "pt" | "en";
   startLabel: string;
   continueLabel: string;
+  fullWidth?: boolean;
 }) {
   const [targetSlug, setTargetSlug] = useState(firstLessonSlug);
   const [started, setStarted] = useState(false);
@@ -37,7 +39,20 @@ export function StartOrContinueCourseButton({
       href={{ pathname: "/academy/cursos/[slug]/aulas/[aula]", params: { slug: courseSlug, aula: targetSlug } }}
       onClick={() => trackAcademyEvent(courseSlug, "course_start", locale)}
       className="hover-cta"
-      style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", backgroundColor: "#315E9C", color: "white", padding: "0.875rem 1.75rem", borderRadius: "0.75rem", fontWeight: 700, textDecoration: "none" }}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "0.5rem",
+        backgroundColor: "#315E9C",
+        color: "white",
+        padding: "0.875rem 1.75rem",
+        borderRadius: "0.75rem",
+        fontWeight: 700,
+        textDecoration: "none",
+        width: fullWidth ? "100%" : undefined,
+        boxSizing: "border-box",
+      }}
     >
       {started ? continueLabel : startLabel} <ArrowRight size={18} />
     </Link>
