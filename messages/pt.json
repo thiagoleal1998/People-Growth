@@ -761,6 +761,15 @@
       "benefit3": "Onboarding de novos times com conteúdo já pronto",
       "benefit4": "Acompanhamento e relatório de progresso para gestores",
       "formTitle": "Solicitar uma proposta"
+    },
+    "certificate": {
+      "downloadButton": "Baixar certificado",
+      "generating": "Gerando certificado...",
+      "notEligibleTitle": "Certificado ainda não liberado",
+      "reasonNotEnrolled": "Informe seu nome e e-mail no curso para liberar o certificado.",
+      "reasonLessonsIncomplete": "Conclua todas as aulas do curso para liberar o certificado.",
+      "reasonQuizScoreLow": "Atinja a nota mínima nos questionários das aulas para liberar o certificado.",
+      "errorGeneric": "Não foi possível gerar o certificado agora. Tente novamente em instantes."
     }
   }
 }

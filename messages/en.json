@@ -761,6 +761,15 @@
       "benefit3": "Onboarding for new teams with ready-made content",
       "benefit4": "Progress tracking and reporting for managers",
       "formTitle": "Request a proposal"
+    },
+    "certificate": {
+      "downloadButton": "Download certificate",
+      "generating": "Generating certificate...",
+      "notEligibleTitle": "Certificate not yet available",
+      "reasonNotEnrolled": "Enter your name and email on the course to unlock the certificate.",
+      "reasonLessonsIncomplete": "Complete all lessons in the course to unlock the certificate.",
+      "reasonQuizScoreLow": "Reach the minimum score on the lesson quizzes to unlock the certificate.",
+      "errorGeneric": "Could not generate the certificate right now. Please try again shortly."
     }
   }
 }

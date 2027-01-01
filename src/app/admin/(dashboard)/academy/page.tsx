@@ -4,7 +4,6 @@ import type { AcademyCourse } from "@/types/database.types";
 
 export default async function AcademyAdminPage() {
   const supabase = await createClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
 
   // eslint-disable-next-line react-hooks/purity -- Server Component, não renderização de cliente
@@ -32,7 +31,12 @@ export default async function AcademyAdminPage() {
       <PageHeader
         title="Festina Academy"
         subtitle="Eventos de uso (visualizações, início, aulas/quiz concluídos, leads) por curso, últimos 30 dias."
-        action={<PrimaryLinkButton href="/admin/academy/cursos">Gerenciar cursos</PrimaryLinkButton>}
+        action={
+          <div style={{ display: "flex", gap: "0.75rem" }}>
+            <PrimaryLinkButton href="/admin/academy/certificados">Certificados</PrimaryLinkButton>
+            <PrimaryLinkButton href="/admin/academy/cursos">Gerenciar cursos</PrimaryLinkButton>
+          </div>
+        }
       />
       <Card>
         {courses.length === 0 ? (

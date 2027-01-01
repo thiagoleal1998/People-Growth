@@ -262,6 +262,8 @@ type AcademyCourseRow = {
   cover_image: string | null;
   status: "draft" | "coming_soon" | "active";
   order: number;
+  instructor_columnist_id: string | null;
+  certificate_min_quiz_score: number;
   created_at: string;
   updated_at: string;
 };
@@ -335,6 +337,21 @@ type AcademyEnrollmentRow = {
   completed_lessons: string[];
   quiz_scores: Record<string, number>;
   last_lesson_slug: string | null;
+  certificate_issued_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type AcademyCertificateTemplateRow = {
+  id: string;
+  kind: "free" | "paid";
+  title_pt: string;
+  title_en: string | null;
+  body_pt: string;
+  body_en: string | null;
+  accent_color: string;
+  ccao_label_pt: string | null;
+  ccao_label_en: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -504,6 +521,7 @@ type ColumnistRow = {
   milestones_pt: string | null;
   milestones_en: string | null;
   photo_url: string | null;
+  signature_url: string | null;
   email: string | null;
   linkedin_url: string | null;
   instagram_url: string | null;
@@ -996,6 +1014,7 @@ export type Database = {
       academy_quiz_questions: { Row: AcademyQuizQuestionRow; Insert: Omit<AcademyQuizQuestionRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyQuizQuestionRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       academy_events: { Row: AcademyEventRow; Insert: Omit<AcademyEventRow, "id" | "created_at">; Update: Partial<Omit<AcademyEventRow, "id" | "created_at">>; Relationships: [] };
       academy_enrollments: { Row: AcademyEnrollmentRow; Insert: Omit<AcademyEnrollmentRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyEnrollmentRow, "id" | "created_at">>; Relationships: [] };
+      academy_certificate_templates: { Row: AcademyCertificateTemplateRow; Insert: Omit<AcademyCertificateTemplateRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyCertificateTemplateRow, "id" | "created_at">>; Relationships: [] };
       seo_intelligence_runs: { Row: SeoIntelligenceRunRow; Insert: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Update: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Relationships: [] };
       seo_intelligence_issues: { Row: SeoIntelligenceIssueRow; Insert: Omit<SeoIntelligenceIssueRow, "id" | "created_at">; Update: Partial<Omit<SeoIntelligenceIssueRow, "id" | "created_at">>; Relationships: [] };
       user_profiles: { Row: UserProfileRow; Insert: Omit<UserProfileRow, "created_at" | "display_id">; Update: Partial<Omit<UserProfileRow, "id" | "created_at" | "display_id">>; Relationships: [] };
@@ -1083,6 +1102,7 @@ export type AcademyLesson = AcademyLessonRow;
 export type AcademyQuizQuestion = AcademyQuizQuestionRow;
 export type AcademyEvent = AcademyEventRow;
 export type AcademyEnrollment = AcademyEnrollmentRow;
+export type AcademyCertificateTemplate = AcademyCertificateTemplateRow;
 export type UserProfile = UserProfileRow;
 export type InternalTicket = InternalTicketRow;
 export type TicketEvent = TicketEventRow;

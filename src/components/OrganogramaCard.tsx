@@ -1,5 +1,6 @@
 import { Network } from "lucide-react";
 import { OrgChartConnectorLines } from "@/components/OrgChartConnectorLines";
+import { shortColumnistRole as shortRole } from "@/lib/columnist-role";
 import type { Columnist } from "@/types/database.types";
 
 const CLEVEL_WRAP_ID = "org-chart-clevel";
@@ -15,24 +16,6 @@ const FOUNDER_CHIP_PHOTO_SIZE = "2.25rem";
 // consecutive pair of a manager's 2+ reports when they're stacked evenly
 // under that manager's own column — see stackedReportsByManager below.
 const STACKED_STEP_REM = 6.25;
-
-// org_chart_role is the manual override (set in the columnist's edit form,
-// "Organograma" field) — anyone can have one, not just founders. Falls back
-// to sniffing role_pt/role_en for the three-letter title when it's empty,
-// same as before, so existing founders keep working unchanged without
-// having to re-enter anything. Checks both languages rather than only
-// role_pt: an edit can rephrase the Portuguese text without the acronym
-// (e.g. role_pt spelling out "Diretor de Assuntos Corporativos" instead of
-// "CCAO") while role_en keeps it, so relying on a single field silently
-// drops the badge.
-function shortRole(columnist: Pick<Columnist, "role_pt" | "role_en" | "org_chart_role">): string | null {
-  if (columnist.org_chart_role?.trim()) return columnist.org_chart_role.trim();
-  const text = `${columnist.role_pt ?? ""} ${columnist.role_en ?? ""}`;
-  if (text.includes("CEO")) return "CEO";
-  if (text.includes("CCAO")) return "CCAO";
-  if (text.includes("CMO")) return "CMO";
-  return null;
-}
 
 function NameChip({ columnist, index }: { columnist: Columnist; index: number }) {
   return (

@@ -357,6 +357,19 @@ export function ColumnistForm({ item, allColumnists, projects, instagramPostsTex
                 </Select>
               </Field>
             </FieldGrid>
+            <Field
+              label="Assinatura (para certificados)"
+              hint="Imagem da assinatura (PNG com fundo transparente, recomendado) — usada quando esta pessoa assina um certificado da Festina Academy, como instrutor do curso ou como CCAO."
+            >
+              {item?.signature_url && (
+                <div style={{ marginBottom: "0.625rem" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.signature_url} alt="Assinatura atual" style={{ height: "2.5rem", display: "block" }} />
+                </div>
+              )}
+              <input className="admin-file-input" type="file" name="signature_file" accept="image/png,image/jpeg,image/webp" />
+              <input type="hidden" name="current_signature_url" value={item?.signature_url ?? ""} />
+            </Field>
             {item && <TermsAcceptanceStatus columnist={item} />}
           </div>
         </div>

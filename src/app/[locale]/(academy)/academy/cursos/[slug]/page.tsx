@@ -9,6 +9,7 @@ import { isAcademyEnabled } from "@/lib/academy/config";
 import { getPublicCourseDetail } from "@/lib/academy/queries";
 import { pickLocale } from "@/lib/locale-content";
 import { StartOrContinueCourseButton } from "@/components/academy/StartOrContinueCourseButton";
+import { CertificateDownloadButton } from "@/components/academy/certificate/CertificateDownloadButton";
 import { TrackCourseView } from "@/components/academy/TrackCourseView";
 
 export const revalidate = 300;
@@ -174,6 +175,21 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
                     startLabel={t("course.startCourse")}
                     continueLabel={t("course.continueCourse")}
                     fullWidth
+                  />
+                  <CertificateDownloadButton
+                    courseId={course.id}
+                    courseSlug={slug}
+                    allLessonSlugs={allLessonSlugs}
+                    locale={localeKey}
+                    labels={{
+                      downloadButton: t("certificate.downloadButton"),
+                      generating: t("certificate.generating"),
+                      notEligibleTitle: t("certificate.notEligibleTitle"),
+                      reasonNotEnrolled: t("certificate.reasonNotEnrolled"),
+                      reasonLessonsIncomplete: t("certificate.reasonLessonsIncomplete"),
+                      reasonQuizScoreLow: t("certificate.reasonQuizScoreLow"),
+                      errorGeneric: t("certificate.errorGeneric"),
+                    }}
                   />
                   <div style={{ display: "grid", gap: "0.75rem", fontSize: "0.875rem", color: "var(--site-muted)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
