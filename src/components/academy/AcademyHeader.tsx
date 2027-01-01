@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { ACADEMY_LOGO_URL } from "@/lib/brand-logos";
+import { ACADEMY_LOGO_LIGHT_URL } from "@/lib/brand-logos";
 
 const navLinkStyle: React.CSSProperties = {
   color: "rgba(255,255,255,0.82)",
@@ -21,7 +21,7 @@ export async function AcademyHeader() {
       <div className="container-xl" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1.5rem", padding: "0.75rem 1.5rem", flexWrap: "wrap" }}>
         <Link href="/academy" style={{ display: "flex", alignItems: "center", height: "2.25rem" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ACADEMY_LOGO_URL} alt="Festina Academy" style={{ height: "100%", width: "auto", objectFit: "contain" }} />
+          <img src={ACADEMY_LOGO_LIGHT_URL} alt="Festina Academy" style={{ height: "100%", width: "auto", objectFit: "contain" }} />
         </Link>
         <nav style={{ display: "flex", alignItems: "center", gap: "1.75rem", flexWrap: "wrap" }}>
           <Link href="/academy/cursos" style={navLinkStyle}>
@@ -35,7 +35,18 @@ export async function AcademyHeader() {
           </Link>
           <Link
             href="/"
-            style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", color: "#C89A4A", fontWeight: 700, fontSize: "0.8125rem", textDecoration: "none", borderLeft: "1px solid rgba(255,255,255,0.15)", paddingLeft: "1.25rem" }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              color: "#0d1b2a",
+              backgroundColor: "#C89A4A",
+              fontWeight: 700,
+              fontSize: "0.8125rem",
+              textDecoration: "none",
+              padding: "0.5rem 0.9rem",
+              borderRadius: "999px",
+            }}
           >
             {t("headerNav.backToSite")} <ArrowUpRight size={14} />
           </Link>
