@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/admin/ui";
-import { CertificateTemplateForm } from "@/components/academy/certificate/CertificateTemplateForm";
+import { CertificateTemplatesManager } from "@/components/academy/certificate/CertificateTemplatesManager";
 import { shortColumnistRole } from "@/lib/columnist-role";
 import { updateCertificateTemplate } from "./actions";
 import type { AcademyCertificateTemplate } from "@/types/database.types";
@@ -28,18 +28,11 @@ export default async function AcademyCertificateTemplatesPage() {
         title="Certificados da Festina Academy"
         subtitle='Quem assina é decidido por curso (aba "Certificado" no formulário do curso) e pelo cargo de CCAO cadastrado em Colunistas — aqui só o texto/visual do certificado em si.'
       />
-      <div style={{ display: "grid", gap: "1.25rem" }}>
-        {templates.map((t) => (
-          <CertificateTemplateForm
-            key={t.id}
-            template={t}
-            kindLabel={KIND_LABEL[t.kind]}
-            action={updateCertificateTemplate.bind(null, t.id)}
-            ccaoName={ccao?.name ?? null}
-            ccaoSignatureUrl={ccao?.signature_url ?? null}
-          />
-        ))}
-      </div>
+      <CertificateTemplatesManager
+        items={templates.map((t) => ({ template: t, kindLabel: KIND_LABEL[t.kind], action: updateCertificateTemplate.bind(null, t.id) }))}
+        ccaoName={ccao?.name ?? null}
+        ccaoSignatureUrl={ccao?.signature_url ?? null}
+      />
     </div>
   );
 }

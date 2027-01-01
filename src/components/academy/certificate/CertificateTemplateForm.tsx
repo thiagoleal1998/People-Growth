@@ -30,12 +30,21 @@ export function CertificateTemplateForm({
   action,
   ccaoName,
   ccaoSignatureUrl,
+  isPreviewActive,
+  onTogglePreview,
 }: {
   template: AcademyCertificateTemplate;
   kindLabel: string;
   action: (formData: FormData) => void;
   ccaoName: string | null;
   ccaoSignatureUrl: string | null;
+  // Controlado pelo componente pai (CertificateTemplatesManager) em vez de
+  // estado local — garante no máximo uma pré-visualização montada ao
+  // mesmo tempo na página. Duas instâncias de <PDFViewer> (uma por
+  // modelo) simultâneas faziam a segunda renderizar como um retângulo
+  // preto, em vez do PDF.
+  isPreviewActive: boolean;
+  onTogglePreview: () => void;
 }) {
   const [titlePt, setTitlePt] = useState(template.title_pt);
   const [titleEn, setTitleEn] = useState(template.title_en ?? "");
@@ -44,7 +53,6 @@ export function CertificateTemplateForm({
   const [accentColor, setAccentColor] = useState(template.accent_color);
   const [ccaoLabelPt, setCcaoLabelPt] = useState(template.ccao_label_pt ?? "");
   const [ccaoLabelEn, setCcaoLabelEn] = useState(template.ccao_label_en ?? "");
-  const [showPreview, setShowPreview] = useState(false);
 
   const dateLabel = new Date().toLocaleDateString("pt-BR");
   const values = { ...PREVIEW_VALUES, date: dateLabel };
@@ -95,7 +103,7 @@ export function CertificateTemplateForm({
           <SubmitButton>Salvar modelo</SubmitButton>
           <button
             type="button"
-            onClick={() => setShowPreview((v) => !v)}
+            onClick={onTogglePreview}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -110,12 +118,12 @@ export function CertificateTemplateForm({
               cursor: "pointer",
             }}
           >
-            {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
-            {showPreview ? "Ocultar pré-visualização" : "Pré-visualizar certificado"}
+            {isPreviewActive ? <EyeOff size={16} /> : <Eye size={16} />}
+            {isPreviewActive ? "Ocultar pré-visualização" : "Pré-visualizar certificado"}
           </button>
         </div>
       </form>
-      {showPreview && (
+      {isPreviewActive && (
         <div style={{ marginTop: "1.25rem", border: "1px solid var(--admin-border)", borderRadius: "0.75rem", overflow: "hidden" }}>
           <CertificatePreviewPane certificate={certificate} />
         </div>
