@@ -7,11 +7,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { shortColumnistRole } from "@/lib/columnist-role";
 import { pickLocale } from "@/lib/locale-content";
 import type { AcademyCertificateTemplate } from "@/types/database.types";
+import { interpolateCertificateTemplate as interpolate } from "./certificate-types";
 import type { CertificateSigner, CertificateResult } from "./certificate-types";
-
-function interpolate(template: string, values: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => values[key] ?? "");
-}
 
 const ROLE_LABELS = {
   pt: { instructor: "Instrutor(a) do curso", student: "Aluno(a)" },
