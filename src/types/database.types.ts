@@ -327,6 +327,18 @@ type AcademyEventRow = {
   created_at: string;
 };
 
+type AcademyEnrollmentRow = {
+  id: string;
+  email: string;
+  name: string;
+  course_id: string;
+  completed_lessons: string[];
+  quiz_scores: Record<string, number>;
+  last_lesson_slug: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 type SeoIntelligenceRunRow = {
   id: string;
   started_at: string;
@@ -983,6 +995,7 @@ export type Database = {
       academy_lessons: { Row: AcademyLessonRow; Insert: Omit<AcademyLessonRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyLessonRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       academy_quiz_questions: { Row: AcademyQuizQuestionRow; Insert: Omit<AcademyQuizQuestionRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyQuizQuestionRow, "id" | "created_at" | "updated_at">>; Relationships: [] };
       academy_events: { Row: AcademyEventRow; Insert: Omit<AcademyEventRow, "id" | "created_at">; Update: Partial<Omit<AcademyEventRow, "id" | "created_at">>; Relationships: [] };
+      academy_enrollments: { Row: AcademyEnrollmentRow; Insert: Omit<AcademyEnrollmentRow, "id" | "created_at" | "updated_at">; Update: Partial<Omit<AcademyEnrollmentRow, "id" | "created_at">>; Relationships: [] };
       seo_intelligence_runs: { Row: SeoIntelligenceRunRow; Insert: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Update: Partial<Omit<SeoIntelligenceRunRow, "id" | "started_at">>; Relationships: [] };
       seo_intelligence_issues: { Row: SeoIntelligenceIssueRow; Insert: Omit<SeoIntelligenceIssueRow, "id" | "created_at">; Update: Partial<Omit<SeoIntelligenceIssueRow, "id" | "created_at">>; Relationships: [] };
       user_profiles: { Row: UserProfileRow; Insert: Omit<UserProfileRow, "created_at" | "display_id">; Update: Partial<Omit<UserProfileRow, "id" | "created_at" | "display_id">>; Relationships: [] };
@@ -1069,6 +1082,7 @@ export type AcademyModule = AcademyModuleRow;
 export type AcademyLesson = AcademyLessonRow;
 export type AcademyQuizQuestion = AcademyQuizQuestionRow;
 export type AcademyEvent = AcademyEventRow;
+export type AcademyEnrollment = AcademyEnrollmentRow;
 export type UserProfile = UserProfileRow;
 export type InternalTicket = InternalTicketRow;
 export type TicketEvent = TicketEventRow;

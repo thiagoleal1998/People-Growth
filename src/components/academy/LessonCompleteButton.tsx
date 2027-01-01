@@ -3,15 +3,18 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { loadCourseProgress, markLessonComplete } from "@/lib/academy/progress";
+import { syncProgressToServer } from "@/lib/academy/enroll-client";
 import { trackAcademyEvent } from "@/lib/academy/track";
 
 export function LessonCompleteButton({
+  courseId,
   courseSlug,
   lessonSlug,
   locale,
   label,
   completedLabel,
 }: {
+  courseId: string;
   courseSlug: string;
   lessonSlug: string;
   locale: "pt" | "en";
@@ -27,6 +30,7 @@ export function LessonCompleteButton({
 
   function handleClick() {
     markLessonComplete(courseSlug, lessonSlug);
+    syncProgressToServer(courseId, lessonSlug, "lesson_complete");
     trackAcademyEvent(courseSlug, "lesson_complete", locale);
     setCompleted(true);
   }
