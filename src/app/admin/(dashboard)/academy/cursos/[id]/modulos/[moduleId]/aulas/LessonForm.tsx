@@ -51,7 +51,7 @@ export function LessonForm({
 
         <FormSection icon={<Video size={16} />} title="Vídeo" hint="Deixe em branco até o arquivo real estar pronto — a aula funciona só com o texto acima">
           <FieldGrid>
-            <Field label="URL do vídeo (MP4)">
+            <Field label="URL do vídeo" hint="Arquivo MP4 direto ou link do YouTube">
               <Input name="video_url" defaultValue={item?.video_url ?? ""} />
             </Field>
             <Field label="URL do poster (capa do player)">
