@@ -722,6 +722,8 @@
       "prevLesson": "Aula anterior",
       "nextLesson": "Próxima aula",
       "backToCourse": "Voltar ao curso",
+      "tabContent": "Conteúdo",
+      "tabQuiz": "Questionário",
       "noVideo": "A videoaula desta lição ainda está em produção — por enquanto, o conteúdo abaixo cobre tudo que você precisa.",
       "transcript": "Ver transcrição em texto",
       "quizTitle": "Teste o que você aprendeu",
