@@ -20,6 +20,7 @@ export async function upsertColumnist(id: string | null, formData: FormData) {
   const actor = await getCurrentProfile();
 
   const { url: uploadedPhotoUrl, error: photoError } = await uploadPublicImage(formData.get("photo_file"), "columnists");
+  const { url: uploadedSignatureUrl } = await uploadPublicImage(formData.get("signature_file"), "columnist-signatures");
   const name = String(formData.get("name") ?? "");
   const slugInput = String(formData.get("slug") ?? "").trim();
 
@@ -39,6 +40,7 @@ export async function upsertColumnist(id: string | null, formData: FormData) {
     milestones_pt: String(formData.get("milestones_pt") ?? "") || null,
     milestones_en: String(formData.get("milestones_en") ?? "") || null,
     photo_url: uploadedPhotoUrl || String(formData.get("photo_url") ?? "").trim() || String(formData.get("current_photo_url") ?? "") || null,
+    signature_url: uploadedSignatureUrl || String(formData.get("current_signature_url") ?? "") || null,
     email: String(formData.get("email") ?? "") || null,
     linkedin_url: String(formData.get("linkedin_url") ?? "") || null,
     instagram_url: String(formData.get("instagram_url") ?? "") || null,
@@ -54,7 +56,6 @@ export async function upsertColumnist(id: string | null, formData: FormData) {
     org_chart_manager_id: String(formData.get("org_chart_manager_id") ?? "").trim() || null,
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const isNew = !id;
   let articleId = id;
@@ -94,7 +95,6 @@ export async function upsertColumnist(id: string | null, formData: FormData) {
 export async function deleteColumnist(id: string) {
   const supabase = await createClient();
   const actor = await getCurrentProfile();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const { data: columnist } = await client.from("columnists").select("name").eq("id", id).single();
   await client.from("columnists").delete().eq("id", id);
@@ -134,7 +134,6 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
   };
 
   const supabase = await createClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   // Only one project can be featured per columnist — unset any other one
   // first so checking this box always "moves" the featured slot instead of
@@ -155,7 +154,6 @@ export async function upsertColumnistProject(id: string | null, columnistId: str
 
 export async function deleteColumnistProject(id: string): Promise<void> {
   const supabase = await createClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (supabase as any).from("columnist_projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/[locale]/sobre/[slug]", "page");
@@ -164,7 +162,6 @@ export async function deleteColumnistProject(id: string): Promise<void> {
 
 export async function reorderColumnistProjects(columnistId: string, orderedIds: string[]): Promise<void> {
   const supabase = await createClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   await Promise.all(orderedIds.map((id, index) => client.from("columnist_projects").update({ order: index }).eq("id", id)));
   revalidatePath(`/admin/colunistas/${columnistId}`);

@@ -16,6 +16,8 @@ export async function upsertAcademyCourse(id: string | null, formData: FormData)
   const slugInput = String(formData.get("slug") ?? "").trim();
   const estimatedHoursRaw = String(formData.get("estimated_hours") ?? "").trim();
   const reviewedAtRaw = String(formData.get("reviewed_at") ?? "").trim();
+  const instructorColumnistIdRaw = String(formData.get("instructor_columnist_id") ?? "").trim();
+  const minQuizScoreRaw = String(formData.get("certificate_min_quiz_score") ?? "").trim();
 
   const payload: Omit<AcademyCourse, "id" | "created_at" | "updated_at"> = {
     slug: slugInput || slugify(title_pt, { lower: true, strict: true }),
@@ -40,9 +42,10 @@ export async function upsertAcademyCourse(id: string | null, formData: FormData)
     cover_image: String(formData.get("cover_image") ?? "") || null,
     status: (String(formData.get("status") ?? "draft")) as AcademyCourse["status"],
     order: Number(formData.get("order") ?? 0),
+    instructor_columnist_id: instructorColumnistIdRaw || null,
+    certificate_min_quiz_score: minQuizScoreRaw ? Number(minQuizScoreRaw) : 70,
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const isNew = !id;
   if (id) {
@@ -62,7 +65,6 @@ export async function upsertAcademyCourse(id: string | null, formData: FormData)
 export async function deleteAcademyCourse(id: string) {
   const supabase = await createClient();
   const actor = await getCurrentProfile();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const { data: course } = await client.from("academy_courses").select("title_pt").eq("id", id).single();
   await client.from("academy_courses").delete().eq("id", id);
