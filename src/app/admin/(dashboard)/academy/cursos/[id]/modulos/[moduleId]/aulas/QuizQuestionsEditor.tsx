@@ -60,12 +60,14 @@ function QuestionBlock({ data, onRemove }: { data: QuizBlockInitial; onRemove: (
       >
         <Trash2 size={16} />
       </button>
-      <Field label="Pergunta (PT)">
-        <Input name={`quiz_question_pt${suffix}`} defaultValue={data.question_pt} required />
-      </Field>
-      <Field label="Pergunta (EN)">
-        <Input name={`quiz_question_en${suffix}`} defaultValue={data.question_en} />
-      </Field>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+        <Field label="Pergunta (PT)">
+          <Input name={`quiz_question_pt${suffix}`} defaultValue={data.question_pt} required />
+        </Field>
+        <Field label="Pergunta (EN)">
+          <Input name={`quiz_question_en${suffix}`} defaultValue={data.question_en} />
+        </Field>
+      </div>
       {(["a", "b", "c", "d"] as const).map((letter) => (
         <div key={letter} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
           <Field label={`Alternativa ${letter.toUpperCase()} (PT)`}>
@@ -84,12 +86,14 @@ function QuestionBlock({ data, onRemove }: { data: QuizBlockInitial; onRemove: (
           <option value="d">Alternativa D</option>
         </Select>
       </Field>
-      <Field label="Explicação (PT)" hint="Mostrada ao aluno depois de responder">
-        <Textarea name={`quiz_explanation_pt${suffix}`} rows={2} defaultValue={data.explanation_pt} />
-      </Field>
-      <Field label="Explicação (EN)">
-        <Textarea name={`quiz_explanation_en${suffix}`} rows={2} defaultValue={data.explanation_en} />
-      </Field>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+        <Field label="Explicação (PT)" hint="Mostrada ao aluno depois de responder">
+          <Textarea name={`quiz_explanation_pt${suffix}`} rows={2} defaultValue={data.explanation_pt} />
+        </Field>
+        <Field label="Explicação (EN)">
+          <Textarea name={`quiz_explanation_en${suffix}`} rows={2} defaultValue={data.explanation_en} />
+        </Field>
+      </div>
     </div>
   );
 }

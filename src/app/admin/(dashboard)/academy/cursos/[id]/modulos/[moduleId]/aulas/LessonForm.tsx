@@ -1,6 +1,6 @@
 "use client";
 
-import { FormShell, Field, Input, Textarea, Select, SubmitButton, FormSection } from "@/components/admin/ui";
+import { FormShell, Field, Input, Textarea, Select, SubmitButton, FormSection, FieldGrid } from "@/components/admin/ui";
 import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
 import { FileText, Video, Globe, ListChecks, Settings, ClipboardList } from "lucide-react";
 import { upsertAcademyLesson } from "./actions";
@@ -23,7 +23,7 @@ export function LessonForm({
   const materialsText = (item?.materials ?? []).map((m) => [m.label_pt, m.label_en ?? "", m.url].filter(Boolean).join(" | ")).join("\n");
 
   return (
-    <FormShell title={item ? "Editar aula" : "Nova aula"} backHref={`/admin/academy/cursos/${courseId}/modulos/${moduleId}/aulas`}>
+    <FormShell title={item ? "Editar aula" : "Nova aula"} backHref={`/admin/academy/cursos/${courseId}/modulos/${moduleId}/aulas`} maxWidth="1100px">
       <form action={action}>
         <FormSection icon={<FileText size={16} />} title="Conteúdo (PT)">
           <Field label="Título (PT)">
@@ -50,18 +50,20 @@ export function LessonForm({
         </FormSection>
 
         <FormSection icon={<Video size={16} />} title="Vídeo" hint="Deixe em branco até o arquivo real estar pronto — a aula funciona só com o texto acima">
-          <Field label="URL do vídeo (MP4)">
-            <Input name="video_url" defaultValue={item?.video_url ?? ""} />
-          </Field>
-          <Field label="URL do poster (capa do player)">
-            <Input name="video_poster_url" defaultValue={item?.video_poster_url ?? ""} />
-          </Field>
-          <Field label="URL da legenda (.vtt)">
-            <Input name="video_vtt_url" defaultValue={item?.video_vtt_url ?? ""} />
-          </Field>
-          <Field label="Duração (segundos)">
-            <Input name="video_duration_seconds" type="number" defaultValue={item?.video_duration_seconds ?? ""} />
-          </Field>
+          <FieldGrid>
+            <Field label="URL do vídeo (MP4)">
+              <Input name="video_url" defaultValue={item?.video_url ?? ""} />
+            </Field>
+            <Field label="URL do poster (capa do player)">
+              <Input name="video_poster_url" defaultValue={item?.video_poster_url ?? ""} />
+            </Field>
+            <Field label="URL da legenda (.vtt)">
+              <Input name="video_vtt_url" defaultValue={item?.video_vtt_url ?? ""} />
+            </Field>
+            <Field label="Duração (segundos)">
+              <Input name="video_duration_seconds" type="number" defaultValue={item?.video_duration_seconds ?? ""} />
+            </Field>
+          </FieldGrid>
         </FormSection>
 
         <FormSection icon={<ListChecks size={16} />} title="Materiais para download">
@@ -81,18 +83,20 @@ export function LessonForm({
         </FormSection>
 
         <FormSection icon={<Settings size={16} />} title="Metadados" last>
-          <Field label="Slug" hint="Deixe em branco para gerar automaticamente">
-            <Input name="slug" defaultValue={item?.slug ?? ""} />
-          </Field>
-          <Field label="Ordem">
-            <Input name="order" type="number" defaultValue={item?.order ?? 0} />
-          </Field>
-          <Field label="Status">
-            <Select name="status" defaultValue={item?.status ?? "draft"}>
-              <option value="draft">Rascunho (só admin vê)</option>
-              <option value="published">Publicada (pública)</option>
-            </Select>
-          </Field>
+          <FieldGrid>
+            <Field label="Slug" hint="Deixe em branco para gerar automaticamente">
+              <Input name="slug" defaultValue={item?.slug ?? ""} />
+            </Field>
+            <Field label="Ordem">
+              <Input name="order" type="number" defaultValue={item?.order ?? 0} />
+            </Field>
+            <Field label="Status">
+              <Select name="status" defaultValue={item?.status ?? "draft"}>
+                <option value="draft">Rascunho (só admin vê)</option>
+                <option value="published">Publicada (pública)</option>
+              </Select>
+            </Field>
+          </FieldGrid>
         </FormSection>
 
         <SubmitButton>{item ? "Salvar alterações" : "Criar aula"}</SubmitButton>
