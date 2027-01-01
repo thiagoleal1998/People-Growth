@@ -1,10 +1,14 @@
-// Server Component puro (sem "use client") — nenhum vídeo real foi
-// fornecido ainda (ver plano da Festina Academy), então o caminho comum
-// nesta fase é o fallback de transcrição. O player em si é <video>
-// nativo (sem terceiros), pronto para quando os arquivos chegarem.
+// Server Component puro (sem "use client") — o player aceita tanto um
+// arquivo de vídeo direto (MP4/WebM, via <video> nativo) quanto um link
+// do YouTube (detectado e roteado pro mesmo <VideoFacade> lazy-load já
+// usado no site institucional), já que nem toda aula vai ter arquivo
+// próprio hospedado. Sem vídeo nenhum, cai no fallback de transcrição.
 // A transcrição usa <details>/<summary> nativo em vez de um toggle com
 // estado — evita precisar de "use client" só para isso (CLAUDE.md:
 // onClick em Server Component quebra a página).
+import { extractYouTubeId, toYouTubeEmbedUrl, getYouTubeThumbnail } from "@/lib/youtube";
+import { VideoFacade } from "@/components/VideoFacade";
+
 export function LessonVideoPlayer({
   videoUrl,
   posterUrl,
@@ -24,9 +28,15 @@ export function LessonVideoPlayer({
   transcriptLabel: string;
   noVideoLabel: string;
 }) {
+  const youtubeId = videoUrl ? extractYouTubeId(videoUrl) : null;
+
   return (
     <div>
-      {videoUrl ? (
+      {youtubeId ? (
+        <div style={{ position: "relative", paddingTop: "56.25%", borderRadius: "0.75rem", overflow: "hidden" }}>
+          <VideoFacade embedUrl={toYouTubeEmbedUrl(videoUrl as string)} thumbnailUrl={posterUrl ?? getYouTubeThumbnail(videoUrl as string)} title={title} />
+        </div>
+      ) : videoUrl ? (
         <video
           controls
           preload="none"
