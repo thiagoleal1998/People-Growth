@@ -10,6 +10,7 @@ import { isAcademyEnabled } from "@/lib/academy/config";
 import { getPublicLesson } from "@/lib/academy/queries";
 import { pickLocale } from "@/lib/locale-content";
 import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
+import { LessonContentSections } from "@/components/academy/LessonContentSections";
 import { LessonSidebarNav } from "@/components/academy/LessonSidebarNav";
 import { LessonTabs } from "@/components/academy/LessonTabs";
 import { QuizBlock } from "@/components/academy/QuizBlock";
@@ -101,10 +102,9 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
                 />
 
                 {content && (
-                  <div
-                    style={{ color: "var(--site-text)", fontSize: "1rem", lineHeight: 1.8, marginTop: "2rem" }}
-                    dangerouslySetInnerHTML={{ __html: renderMarkdownLite(content, { anchorHeadings: true }) }}
-                  />
+                  <div style={{ marginTop: "2rem" }}>
+                    <LessonContentSections html={renderMarkdownLite(content, { anchorHeadings: true })} />
+                  </div>
                 )}
 
                 {lesson.materials.length > 0 && (
