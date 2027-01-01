@@ -17,3 +17,10 @@ export type CertificateData = {
 };
 
 export type CertificateResult = { eligible: true; certificate: CertificateData } | { eligible: false; reason: "not_enrolled" | "lessons_incomplete" | "quiz_score_low" };
+
+// Usado tanto por certificate.ts (monta o certificado real, no servidor)
+// quanto pela pré-visualização no admin (client component, com dados
+// fictícios) — por isso fica num módulo puro, sem import server-only.
+export function interpolateCertificateTemplate(template: string, values: Record<string, string>): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => values[key] ?? "");
+}
