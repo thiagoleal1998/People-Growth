@@ -9,51 +9,59 @@ export function CourseForm({ item }: { item?: AcademyCourse }) {
   const action = upsertAcademyCourse.bind(null, item?.id ?? null);
 
   return (
-    <FormShell title={item ? "Editar curso" : "Novo curso"} backHref="/admin/academy/cursos">
+    <FormShell title={item ? "Editar curso" : "Novo curso"} backHref="/admin/academy/cursos" maxWidth="820px">
       <form action={action}>
         <FormSection icon={<BookOpen size={16} />} title="Conteúdo (PT)">
-          <Field label="Título (PT)">
-            <Input name="title_pt" defaultValue={item?.title_pt} required />
-          </Field>
-          <Field label="Subtítulo (PT)">
-            <Input name="subtitle_pt" defaultValue={item?.subtitle_pt ?? ""} />
-          </Field>
+          <FieldGrid>
+            <Field label="Título (PT)">
+              <Input name="title_pt" defaultValue={item?.title_pt} required />
+            </Field>
+            <Field label="Subtítulo (PT)">
+              <Input name="subtitle_pt" defaultValue={item?.subtitle_pt ?? ""} />
+            </Field>
+          </FieldGrid>
           <Field label="Descrição (PT)" full>
             <Textarea name="description_pt" rows={3} defaultValue={item?.description_pt ?? ""} />
           </Field>
           <Field label="O que você vai aprender (PT)" full>
             <Textarea name="objectives_pt" rows={3} defaultValue={item?.objectives_pt ?? ""} />
           </Field>
-          <Field label="Para quem é (PT)" full>
-            <Textarea name="audience_pt" rows={2} defaultValue={item?.audience_pt ?? ""} />
-          </Field>
-          <Field label="Pré-requisitos (PT)" full>
-            <Textarea name="prerequisites_pt" rows={2} defaultValue={item?.prerequisites_pt ?? ""} />
-          </Field>
+          <FieldGrid>
+            <Field label="Para quem é (PT)">
+              <Textarea name="audience_pt" rows={2} defaultValue={item?.audience_pt ?? ""} />
+            </Field>
+            <Field label="Pré-requisitos (PT)">
+              <Textarea name="prerequisites_pt" rows={2} defaultValue={item?.prerequisites_pt ?? ""} />
+            </Field>
+          </FieldGrid>
           <Field label="Autoria (PT)">
             <Input name="author_pt" defaultValue={item?.author_pt ?? ""} />
           </Field>
         </FormSection>
 
         <FormSection icon={<Globe size={16} />} title="Conteúdo (EN)" hint="Opcional — se vazio, o site mostra o texto em PT">
-          <Field label="Título (EN)">
-            <Input name="title_en" defaultValue={item?.title_en ?? ""} />
-          </Field>
-          <Field label="Subtítulo (EN)">
-            <Input name="subtitle_en" defaultValue={item?.subtitle_en ?? ""} />
-          </Field>
+          <FieldGrid>
+            <Field label="Título (EN)">
+              <Input name="title_en" defaultValue={item?.title_en ?? ""} />
+            </Field>
+            <Field label="Subtítulo (EN)">
+              <Input name="subtitle_en" defaultValue={item?.subtitle_en ?? ""} />
+            </Field>
+          </FieldGrid>
           <Field label="Descrição (EN)" full>
             <Textarea name="description_en" rows={3} defaultValue={item?.description_en ?? ""} />
           </Field>
           <Field label="O que você vai aprender (EN)" full>
             <Textarea name="objectives_en" rows={3} defaultValue={item?.objectives_en ?? ""} />
           </Field>
-          <Field label="Para quem é (EN)" full>
-            <Textarea name="audience_en" rows={2} defaultValue={item?.audience_en ?? ""} />
-          </Field>
-          <Field label="Pré-requisitos (EN)" full>
-            <Textarea name="prerequisites_en" rows={2} defaultValue={item?.prerequisites_en ?? ""} />
-          </Field>
+          <FieldGrid>
+            <Field label="Para quem é (EN)">
+              <Textarea name="audience_en" rows={2} defaultValue={item?.audience_en ?? ""} />
+            </Field>
+            <Field label="Pré-requisitos (EN)">
+              <Textarea name="prerequisites_en" rows={2} defaultValue={item?.prerequisites_en ?? ""} />
+            </Field>
+          </FieldGrid>
           <Field label="Autoria (EN)">
             <Input name="author_en" defaultValue={item?.author_en ?? ""} />
           </Field>
