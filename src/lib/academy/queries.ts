@@ -52,12 +52,18 @@ const PUBLIC_QUIZ_COLUMNS = "id, course_id, lesson_id, question_pt, question_en,
 
 export type PublicQuizQuestion = Pick<AcademyQuizQuestion, "id" | "course_id" | "lesson_id" | "question_pt" | "question_en" | "options" | "order">;
 
+export type LessonNavItem = { slug: string; title_pt: string; title_en: string | null };
+export type LessonModuleNav = { id: string; title_pt: string; title_en: string | null; lessons: LessonNavItem[] };
+
 export type LessonWithNav = {
   course: AcademyCourse;
   lesson: Omit<AcademyLesson, "production_notes">;
   quizQuestions: PublicQuizQuestion[];
-  prevLesson: { slug: string; title_pt: string; title_en: string | null } | null;
-  nextLesson: { slug: string; title_pt: string; title_en: string | null } | null;
+  prevLesson: LessonNavItem | null;
+  nextLesson: LessonNavItem | null;
+  // Currículo completo (só aulas publicadas) — usado pela barra lateral
+  // de navegação da página da aula (estilo "course player" Udemy/Hotmart).
+  courseModules: LessonModuleNav[];
 };
 
 export async function getPublicLesson(courseSlug: string, lessonSlug: string): Promise<LessonWithNav | null> {
@@ -68,8 +74,9 @@ export async function getPublicLesson(courseSlug: string, lessonSlug: string): P
   const { data: course } = await client.from("academy_courses").select("*").eq("slug", courseSlug).maybeSingle();
   if (!course) return null;
 
-  const { data: modules } = await client.from("academy_modules").select("id, order").eq("course_id", course.id).order("order");
-  const moduleIds = (modules ?? []).map((m: { id: string }) => m.id);
+  const { data: modules } = await client.from("academy_modules").select("id, title_pt, title_en, order").eq("course_id", course.id).order("order");
+  const moduleList = (modules ?? []) as { id: string; title_pt: string; title_en: string | null; order: number }[];
+  const moduleIds = moduleList.map((m) => m.id);
   if (moduleIds.length === 0) return null;
 
   const { data: allLessons } = await client
@@ -95,11 +102,21 @@ export async function getPublicLesson(courseSlug: string, lessonSlug: string): P
     .eq("lesson_id", lesson.id)
     .order("order");
 
+  const courseModules: LessonModuleNav[] = moduleList
+    .map((m) => ({
+      id: m.id,
+      title_pt: m.title_pt,
+      title_en: m.title_en,
+      lessons: flatLessons.filter((l) => l.module_id === m.id).map((l) => ({ slug: l.slug, title_pt: l.title_pt, title_en: l.title_en })),
+    }))
+    .filter((m) => m.lessons.length > 0);
+
   return {
     course: course as AcademyCourse,
     lesson,
     quizQuestions: (quizData ?? []) as PublicQuizQuestion[],
     prevLesson: idx > 0 ? flatLessons[idx - 1] : null,
     nextLesson: idx < flatLessons.length - 1 ? flatLessons[idx + 1] : null,
+    courseModules,
   };
 }

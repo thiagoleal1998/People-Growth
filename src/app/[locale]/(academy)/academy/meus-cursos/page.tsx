@@ -11,7 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("myCourses.title"), description: t("myCourses.subtitle"), alternates: hreflangAlternates("/academy/meus-cursos", locale === "en" ? "en" : "pt"), robots: { index: false, follow: true } };
 }
 
-export default async function AcademyMeusCursosPage() {
+export default async function AcademyMeusCursosPage({ params }: { params: Promise<{ locale: string }> }) {
   if (!(await isAcademyEnabled())) notFound();
-  return <MeusCursosClient />;
+  const { locale } = await params;
+  return <MeusCursosClient locale={locale === "en" ? "en" : "pt"} />;
 }

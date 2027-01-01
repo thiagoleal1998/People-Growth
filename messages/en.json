@@ -628,6 +628,16 @@
     "title": "Festina Academy",
     "subtitle": "Free, original courses to apply to your professional day-to-day — produced by Grupo Festina.",
     "slogan": "Knowledge that transforms.",
+    "headerNav": {
+      "catalog": "Catalog",
+      "myCourses": "My courses",
+      "business": "For business",
+      "backToSite": "grupofestina.com.br"
+    },
+    "footerTagline": "free education from Grupo Festina.",
+    "footerTerms": "Terms of use",
+    "footerPrivacy": "Privacy",
+    "footerBackToSite": "Back to main site",
     "exploreCta": "Explore free courses",
     "catalogTitle": "Free courses",
     "howItWorksTitle": "How it works",

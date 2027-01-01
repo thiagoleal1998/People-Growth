@@ -628,6 +628,16 @@
     "title": "Festina Academy",
     "subtitle": "Cursos gratuitos e originais para aplicar no seu dia a dia profissional — produzidos pelo Grupo Festina.",
     "slogan": "Conhecimento que transforma.",
+    "headerNav": {
+      "catalog": "Catálogo",
+      "myCourses": "Meus cursos",
+      "business": "Para empresas",
+      "backToSite": "grupofestina.com.br"
+    },
+    "footerTagline": "educação gratuita do Grupo Festina.",
+    "footerTerms": "Termos de uso",
+    "footerPrivacy": "Privacidade",
+    "footerBackToSite": "Voltar ao site principal",
     "exploreCta": "Explorar cursos gratuitos",
     "catalogTitle": "Cursos gratuitos",
     "howItWorksTitle": "Como funciona",
