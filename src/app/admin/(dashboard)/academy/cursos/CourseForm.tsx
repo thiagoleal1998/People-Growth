@@ -104,7 +104,9 @@ export function CourseForm({ item }: { item?: AcademyCourse }) {
           </FieldGrid>
         </FormSection>
 
-        <SubmitButton>{item ? "Salvar alterações" : "Criar curso"}</SubmitButton>
+        <div style={{ marginTop: "1.5rem" }}>
+          <SubmitButton>{item ? "Salvar alterações" : "Criar curso"}</SubmitButton>
+        </div>
       </form>
     </FormShell>
   );

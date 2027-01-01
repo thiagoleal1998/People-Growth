@@ -99,7 +99,9 @@ export function LessonForm({
           </FieldGrid>
         </FormSection>
 
-        <SubmitButton>{item ? "Salvar alterações" : "Criar aula"}</SubmitButton>
+        <div style={{ marginTop: "1.5rem" }}>
+          <SubmitButton>{item ? "Salvar alterações" : "Criar aula"}</SubmitButton>
+        </div>
       </form>
     </FormShell>
   );
