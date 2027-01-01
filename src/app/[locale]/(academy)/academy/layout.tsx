@@ -12,11 +12,15 @@ import { ogImageUrl } from "@/lib/og-image";
 // a logo do site inteiro em vez da logo da Academy. fit:"contain"+bg
 // branco, mesmo tratamento do fallback de favicon/logo em
 // [locale]/layout.tsx, já que a logo é um PNG com fundo transparente.
+// `twitter`/`openGraph` de um layout/página filho SUBSTITUEM (não fazem
+// merge com) o do pai — por isso repete "summary_large_image" aqui: sem
+// isso, o card cai pro formato de thumbnail pequeno, que corta a logo
+// (centraliza e recorta em quadrado uma imagem larga).
 export async function generateMetadata(): Promise<Metadata> {
   const ogImage = ogImageUrl(ACADEMY_LOGO_URL, { fit: "contain", bg: "ffffff" });
   return {
     openGraph: { images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined },
-    twitter: { images: ogImage ? [ogImage] : undefined },
+    twitter: { card: "summary_large_image", images: ogImage ? [ogImage] : undefined },
   };
 }
 
