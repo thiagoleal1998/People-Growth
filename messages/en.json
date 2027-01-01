@@ -722,6 +722,8 @@
       "prevLesson": "Previous lesson",
       "nextLesson": "Next lesson",
       "backToCourse": "Back to course",
+      "tabContent": "Content",
+      "tabQuiz": "Quiz",
       "noVideo": "The video for this lesson is still in production — for now, the content below covers everything you need.",
       "transcript": "View text transcript",
       "quizTitle": "Test what you learned",

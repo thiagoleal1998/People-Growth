@@ -11,6 +11,7 @@ import { getPublicLesson } from "@/lib/academy/queries";
 import { pickLocale } from "@/lib/locale-content";
 import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
 import { LessonSidebarNav } from "@/components/academy/LessonSidebarNav";
+import { LessonTabs } from "@/components/academy/LessonTabs";
 import { QuizBlock } from "@/components/academy/QuizBlock";
 import { LessonCompleteButton } from "@/components/academy/LessonCompleteButton";
 
@@ -65,62 +66,69 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
           <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>{courseTitle}</div>
           <h1 style={{ fontSize: "clamp(1.5rem, 3.5vw, 2.25rem)", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>{lessonTitle}</h1>
 
-          <LessonVideoPlayer
-            videoUrl={lesson.video_url}
-            posterUrl={lesson.video_poster_url}
-            vttUrl={lesson.video_vtt_url}
-            transcript={transcript}
-            title={lessonTitle}
-            locale={localeKey}
-            transcriptLabel={t("lesson.transcript")}
-            noVideoLabel={t("lesson.noVideo")}
+          <LessonTabs
+            contentLabel={t("lesson.tabContent")}
+            quizLabel={t("lesson.tabQuiz")}
+            contentSlot={
+              <>
+                <LessonVideoPlayer
+                  videoUrl={lesson.video_url}
+                  posterUrl={lesson.video_poster_url}
+                  vttUrl={lesson.video_vtt_url}
+                  transcript={transcript}
+                  title={lessonTitle}
+                  locale={localeKey}
+                  transcriptLabel={t("lesson.transcript")}
+                  noVideoLabel={t("lesson.noVideo")}
+                />
+
+                {content && (
+                  <div
+                    style={{ color: "var(--site-text)", fontSize: "1rem", lineHeight: 1.8, marginTop: "2rem" }}
+                    dangerouslySetInnerHTML={{ __html: renderMarkdownLite(content, { anchorHeadings: true }) }}
+                  />
+                )}
+
+                {lesson.materials.length > 0 && (
+                  <div style={{ marginTop: "2rem" }}>
+                    <h2 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--site-text)", marginBottom: "0.75rem" }}>{t("lesson.materialsTitle")}</h2>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      {lesson.materials.map((mat, i) => (
+                        <a
+                          key={i}
+                          href={mat.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#315E9C", textDecoration: "none", fontSize: "0.9375rem", fontWeight: 600 }}
+                        >
+                          <FileText size={16} /> {pickLocale(localeKey, mat.label_pt, mat.label_en) ?? mat.label_pt}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            }
+            quizSlot={
+              quizQuestions.length > 0 ? (
+                <QuizBlock
+                  lessonId={lesson.id}
+                  courseSlug={slug}
+                  lessonSlug={aula}
+                  locale={localeKey}
+                  questions={quizQuestions}
+                  labels={{
+                    title: t("lesson.quizTitle"),
+                    submit: t("lesson.quizSubmit"),
+                    sending: t("lesson.quizSending"),
+                    retry: t("lesson.quizRetry"),
+                    scorePrefix: t("lesson.quizScorePrefix"),
+                    selectAllWarning: t("lesson.quizSelectAllWarning"),
+                  }}
+                />
+              ) : null
+            }
           />
-
-          {content && (
-            <div
-              style={{ color: "var(--site-text)", fontSize: "1rem", lineHeight: 1.8, marginTop: "2rem" }}
-              dangerouslySetInnerHTML={{ __html: renderMarkdownLite(content, { anchorHeadings: true }) }}
-            />
-          )}
-
-          {lesson.materials.length > 0 && (
-            <div style={{ marginTop: "2rem" }}>
-              <h2 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--site-text)", marginBottom: "0.75rem" }}>{t("lesson.materialsTitle")}</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                {lesson.materials.map((mat, i) => (
-                  <a
-                    key={i}
-                    href={mat.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#315E9C", textDecoration: "none", fontSize: "0.9375rem", fontWeight: 600 }}
-                  >
-                    <FileText size={16} /> {pickLocale(localeKey, mat.label_pt, mat.label_en) ?? mat.label_pt}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {quizQuestions.length > 0 && (
-            <div style={{ marginTop: "2.5rem" }}>
-              <QuizBlock
-                lessonId={lesson.id}
-                courseSlug={slug}
-                lessonSlug={aula}
-                locale={localeKey}
-                questions={quizQuestions}
-                labels={{
-                  title: t("lesson.quizTitle"),
-                  submit: t("lesson.quizSubmit"),
-                  sending: t("lesson.quizSending"),
-                  retry: t("lesson.quizRetry"),
-                  scorePrefix: t("lesson.quizScorePrefix"),
-                  selectAllWarning: t("lesson.quizSelectAllWarning"),
-                }}
-              />
-            </div>
-          )}
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "2.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--site-border)", flexWrap: "wrap", gap: "1rem" }}>
             <LessonCompleteButton courseSlug={slug} lessonSlug={aula} locale={localeKey} label={t("lesson.markComplete")} completedLabel={t("lesson.completed")} />
