@@ -28,10 +28,14 @@ export function CertificateTemplateForm({
   template,
   kindLabel,
   action,
+  ccaoName,
+  ccaoSignatureUrl,
 }: {
   template: AcademyCertificateTemplate;
   kindLabel: string;
   action: (formData: FormData) => void;
+  ccaoName: string | null;
+  ccaoSignatureUrl: string | null;
 }) {
   const [titlePt, setTitlePt] = useState(template.title_pt);
   const [titleEn, setTitleEn] = useState(template.title_en ?? "");
@@ -54,7 +58,7 @@ export function CertificateTemplateForm({
     accentColor: accentColor || "#315E9C",
     signers: [
       { role: "instructor", name: "Nome do Instrutor", roleLabel: "Instrutor(a) do curso", signatureUrl: null },
-      { role: "ccao", name: "Nome do CCAO", roleLabel: ccaoLabelPt || "CCAO, Festina Academy", signatureUrl: null },
+      { role: "ccao", name: ccaoName ?? "Nome do CCAO", roleLabel: ccaoLabelPt || "CCAO, Festina Academy", signatureUrl: ccaoSignatureUrl },
       { role: "student", name: PREVIEW_VALUES.student_name, roleLabel: "Aluno(a)", signatureUrl: null },
     ],
   };
