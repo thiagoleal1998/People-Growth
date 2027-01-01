@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/admin/ui";
 import { CertificateTemplateForm } from "@/components/academy/certificate/CertificateTemplateForm";
+import { shortColumnistRole } from "@/lib/columnist-role";
 import { updateCertificateTemplate } from "./actions";
 import type { AcademyCertificateTemplate } from "@/types/database.types";
 
@@ -11,8 +12,15 @@ const KIND_LABEL: Record<AcademyCertificateTemplate["kind"], string> = {
 
 export default async function AcademyCertificateTemplatesPage() {
   const supabase = await createClient();
-  const { data } = await (supabase as any).from("academy_certificate_templates").select("*").order("kind");
+  const client = supabase as any;
+  const { data } = await client.from("academy_certificate_templates").select("*").order("kind");
   const templates = (data ?? []) as AcademyCertificateTemplate[];
+
+  // O CCAO assina todo certificado (ver src/lib/academy/certificate.ts) —
+  // mostra o nome/assinatura reais dele na pré-visualização em vez de um
+  // placeholder genérico, já que é sempre a mesma pessoa em qualquer curso.
+  const { data: activeColumnists } = await client.from("columnists").select("name, signature_url, role_pt, role_en, org_chart_role").eq("status", "active");
+  const ccao = (activeColumnists ?? []).find((c: { role_pt: string | null; role_en: string | null; org_chart_role: string | null }) => shortColumnistRole(c) === "CCAO") ?? null;
 
   return (
     <div>
@@ -22,7 +30,14 @@ export default async function AcademyCertificateTemplatesPage() {
       />
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {templates.map((t) => (
-          <CertificateTemplateForm key={t.id} template={t} kindLabel={KIND_LABEL[t.kind]} action={updateCertificateTemplate.bind(null, t.id)} />
+          <CertificateTemplateForm
+            key={t.id}
+            template={t}
+            kindLabel={KIND_LABEL[t.kind]}
+            action={updateCertificateTemplate.bind(null, t.id)}
+            ccaoName={ccao?.name ?? null}
+            ccaoSignatureUrl={ccao?.signature_url ?? null}
+          />
         ))}
       </div>
     </div>
