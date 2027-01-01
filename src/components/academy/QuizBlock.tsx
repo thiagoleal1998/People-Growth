@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { recordQuizScore } from "@/lib/academy/progress";
+import { syncProgressToServer } from "@/lib/academy/enroll-client";
 import { trackAcademyEvent } from "@/lib/academy/track";
 import type { QuizCheckResponse } from "@/lib/academy/quiz-types";
 import type { AcademyQuizQuestion } from "@/types/database.types";
@@ -14,6 +15,7 @@ type PublicQuizQuestion = Pick<AcademyQuizQuestion, "id" | "question_pt" | "ques
 
 export function QuizBlock({
   lessonId,
+  courseId,
   courseSlug,
   lessonSlug,
   locale,
@@ -21,6 +23,7 @@ export function QuizBlock({
   labels,
 }: {
   lessonId: string;
+  courseId: string;
   courseSlug: string;
   lessonSlug: string;
   locale: "pt" | "en";
@@ -52,6 +55,7 @@ export function QuizBlock({
       const data = (await res.json()) as QuizCheckResponse;
       setResult(data);
       recordQuizScore(courseSlug, lessonSlug, data.scorePct);
+      syncProgressToServer(courseId, lessonSlug, "quiz_score", data.scorePct);
       trackAcademyEvent(courseSlug, "quiz_complete", locale);
     } finally {
       setSending(false);

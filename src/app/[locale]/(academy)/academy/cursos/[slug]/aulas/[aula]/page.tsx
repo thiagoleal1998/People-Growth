@@ -14,6 +14,7 @@ import { LessonSidebarNav } from "@/components/academy/LessonSidebarNav";
 import { LessonTabs } from "@/components/academy/LessonTabs";
 import { QuizBlock } from "@/components/academy/QuizBlock";
 import { LessonCompleteButton } from "@/components/academy/LessonCompleteButton";
+import { EnrollGate } from "@/components/academy/EnrollGate";
 
 export const revalidate = 300;
 
@@ -61,6 +62,23 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
         </Link>
       </div>
 
+      <EnrollGate
+        courseId={course.id}
+        courseSlug={slug}
+        labels={{
+          title: t("lesson.enrollTitle"),
+          subtitle: t("lesson.enrollSubtitle"),
+          nameLabel: t("lesson.enrollNameLabel"),
+          namePlaceholder: t("lesson.enrollNamePlaceholder"),
+          emailLabel: t("lesson.enrollEmailLabel"),
+          emailPlaceholder: t("lesson.enrollEmailPlaceholder"),
+          submit: t("lesson.enrollSubmit"),
+          sending: t("lesson.enrollSending"),
+          error: t("lesson.enrollError"),
+          privacyNote: t("lesson.enrollPrivacyNote"),
+          loading: t("lesson.enrollLoading"),
+        }}
+        contentSlot={
       <div className="container-xl academy-lesson-layout" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "2rem", paddingBottom: "4rem" }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>{courseTitle}</div>
@@ -113,6 +131,7 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
               quizQuestions.length > 0 ? (
                 <QuizBlock
                   lessonId={lesson.id}
+                  courseId={course.id}
                   courseSlug={slug}
                   lessonSlug={aula}
                   locale={localeKey}
@@ -131,7 +150,7 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
           />
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "2.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--site-border)", flexWrap: "wrap", gap: "1rem" }}>
-            <LessonCompleteButton courseSlug={slug} lessonSlug={aula} locale={localeKey} label={t("lesson.markComplete")} completedLabel={t("lesson.completed")} />
+            <LessonCompleteButton courseId={course.id} courseSlug={slug} lessonSlug={aula} locale={localeKey} label={t("lesson.markComplete")} completedLabel={t("lesson.completed")} />
             <div style={{ display: "flex", gap: "1rem" }}>
               {prevLesson && (
                 <Link href={{ pathname: "/academy/cursos/[slug]/aulas/[aula]", params: { slug, aula: prevLesson.slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-text)", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 }}>
@@ -151,6 +170,8 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
           <LessonSidebarNav courseSlug={slug} currentLessonSlug={aula} modules={courseModules} locale={localeKey} title={courseTitle} />
         </div>
       </div>
+        }
+      />
 
       <style>{`
         @media (min-width: 960px) {

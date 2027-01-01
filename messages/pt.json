@@ -731,7 +731,18 @@
       "quizSending": "Corrigindo...",
       "quizRetry": "Tentar novamente",
       "quizScorePrefix": "Seu resultado:",
-      "quizSelectAllWarning": "Responda todas as perguntas antes de enviar."
+      "quizSelectAllWarning": "Responda todas as perguntas antes de enviar.",
+      "enrollTitle": "Antes de continuar",
+      "enrollSubtitle": "Informe seu nome e e-mail pra liberar o conteúdo e guardar seu progresso — da próxima vez, é só usar o mesmo e-mail pra continuar de onde parou.",
+      "enrollNameLabel": "Nome completo",
+      "enrollNamePlaceholder": "Seu nome",
+      "enrollEmailLabel": "E-mail",
+      "enrollEmailPlaceholder": "seu@email.com",
+      "enrollSubmit": "Começar curso",
+      "enrollSending": "Entrando...",
+      "enrollError": "Algo deu errado. Tente novamente.",
+      "enrollPrivacyNote": "Usamos seus dados só para controlar seu progresso neste curso e enviar novidades da Festina Academy. Sem spam.",
+      "enrollLoading": "Carregando seu progresso..."
     },
     "myCourses": {
       "title": "Meus cursos",
