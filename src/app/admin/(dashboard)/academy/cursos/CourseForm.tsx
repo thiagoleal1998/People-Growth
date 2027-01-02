@@ -119,7 +119,7 @@ export function CourseForm({ item, columnists }: { item?: AcademyCourse; columni
                   Declaração que aparecerá no curso
                 </div>
                 <div style={{ fontSize: "0.875rem", fontStyle: "italic", color: "var(--admin-text-secondary)", lineHeight: 1.6 }}>
-                  {aiDisclosureText(aiUsage, "pt") ?? "Escolha pelo menos uma forma de uso."}
+                  {aiDisclosureText(aiUsage, "pt", "course") ?? "Escolha pelo menos uma forma de uso."}
                 </div>
               </div>
             </div>

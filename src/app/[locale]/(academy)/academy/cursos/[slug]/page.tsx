@@ -40,7 +40,7 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
   const audience = pickLocale(localeKey, course.audience_pt, course.audience_en);
   const prerequisites = pickLocale(localeKey, course.prerequisites_pt, course.prerequisites_en);
   const author = pickLocale(localeKey, course.author_pt, course.author_en);
-  const aiText = aiDisclosureText(course.ai_usage, localeKey);
+  const aiText = aiDisclosureText(course.ai_usage, localeKey, "course");
   const aiDisclosure = aiText
     ? { title: locale === "en" ? "Declaration on the use of artificial intelligence" : "Declaração sobre o uso de inteligência artificial", text: aiText }
     : null;
