@@ -33,18 +33,25 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
 
   const data = await getPublicLesson(slug, aula);
   if (!data) {
-    // Slug de aula inexistente/despublicada mas o curso existe (link
-    // antigo, aula despublicada depois de compartilhada) — manda pra
-    // visão geral do curso em vez de um 404 seco, que é um beco sem
-    // saída pra quem chegou por um link já salvo/compartilhado.
+    // Aula inexistente/despublicada, ou o curso inteiro ainda não está
+    // publicamente visível (draft/RLS) — nunca deixa cair num 404 seco,
+    // que é beco sem saída pra quem chegou por um link salvo/
+    // compartilhado: manda pra visão geral do curso quando ele existe e
+    // está público, senão pro catálogo.
     const course = await getPublicCourseDetail(slug);
-    if (course) redirect({ href: { pathname: "/academy/cursos/[slug]", params: { slug } }, locale: locale === "en" ? "en" : "pt" });
-    notFound();
+    const localeKeyForRedirect = locale === "en" ? "en" : "pt";
+    if (course) redirect({ href: { pathname: "/academy/cursos/[slug]", params: { slug } }, locale: localeKeyForRedirect });
+    redirect({ href: { pathname: "/academy/cursos" }, locale: localeKeyForRedirect });
   }
 
   const t = await getTranslations("academy");
   const localeKey = locale === "en" ? "en" : "pt";
-  const { course, lesson, quizQuestions, prevLesson, nextLesson, courseModules } = data;
+  // next-intl's `redirect()` is typed to return `never`, but TypeScript's
+  // unreachable-code narrowing doesn't follow it through the generic/
+  // conditional call signature above the way it does for next/navigation's
+  // own `notFound()` — the asserted `!` below is safe: both branches in
+  // the block above always redirect.
+  const { course, lesson, quizQuestions, prevLesson, nextLesson, courseModules } = data!;
   const courseTitle = pickLocale(localeKey, course.title_pt, course.title_en) ?? course.title_pt;
   const lessonTitle = pickLocale(localeKey, lesson.title_pt, lesson.title_en) ?? lesson.title_pt;
   const content = pickLocale(localeKey, lesson.content_pt, lesson.content_en);
