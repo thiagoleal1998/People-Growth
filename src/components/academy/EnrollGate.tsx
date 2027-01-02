@@ -56,7 +56,14 @@ export function EnrollGate({
       setStatus("locked");
       return;
     }
-    enroll(courseId, identity.name, identity.email).then((result) => {
+    // enroll() já engole erro de rede e devolve null (ver enroll-client.ts),
+    // mas não tem timeout próprio — uma requisição que trava (sem resposta
+    // de erro nem sucesso) deixava o aluno preso no "Carregando seu
+    // progresso..." pra sempre, sem conseguir nem ver o conteúdo nem tentar
+    // de novo. A corrida com o timeout garante que o conteúdo sempre libera,
+    // na pior das hipóteses sem o progresso sincronizado desta vez.
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000));
+    Promise.race([enroll(courseId, identity.name, identity.email), timeout]).then((result) => {
       if (cancelled) return;
       if (result) {
         setCourseProgress(courseSlug, { completedLessons: result.completedLessons, quizScores: result.quizScores });
