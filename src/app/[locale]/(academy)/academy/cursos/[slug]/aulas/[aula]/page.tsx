@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import { jsonLdString } from "@/lib/json-ld";
 import { renderMarkdownLite } from "@/lib/markdown-lite";
 import { isAcademyEnabled } from "@/lib/academy/config";
-import { getPublicLesson } from "@/lib/academy/queries";
+import { getPublicLesson, getPublicCourseDetail } from "@/lib/academy/queries";
 import { pickLocale } from "@/lib/locale-content";
 import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
 import { LessonContentSections } from "@/components/academy/LessonContentSections";
@@ -32,7 +32,15 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
   if (!(await isAcademyEnabled())) notFound();
 
   const data = await getPublicLesson(slug, aula);
-  if (!data) notFound();
+  if (!data) {
+    // Slug de aula inexistente/despublicada mas o curso existe (link
+    // antigo, aula despublicada depois de compartilhada) — manda pra
+    // visão geral do curso em vez de um 404 seco, que é um beco sem
+    // saída pra quem chegou por um link já salvo/compartilhado.
+    const course = await getPublicCourseDetail(slug);
+    if (course) redirect({ href: { pathname: "/academy/cursos/[slug]", params: { slug } }, locale: locale === "en" ? "en" : "pt" });
+    notFound();
+  }
 
   const t = await getTranslations("academy");
   const localeKey = locale === "en" ? "en" : "pt";

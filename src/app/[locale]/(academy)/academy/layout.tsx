@@ -32,12 +32,16 @@ export async function generateMetadata(): Promise<Metadata> {
 // checado por página (isAcademyEnabled()), não aqui.
 export default function AcademyShellLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
       <SkipToContentLink />
       <AcademyHeader />
-      <main id="main-content">{children}</main>
+      {/* flex:1 empurra o rodapé pro fim do viewport em páginas com pouco
+          conteúdo (ex: aula ainda "Carregando seu progresso...") — sem
+          isso o rodapé aparecia logo abaixo do conteúdo curto, sobrando
+          um vão em branco embaixo dele. */}
+      <main id="main-content" style={{ flex: 1 }}>{children}</main>
       <AcademyFooter />
       <CookieBanner />
-    </>
+    </div>
   );
 }
