@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
-import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { ChevronLeft, FileText } from "lucide-react";
 import { hreflangAlternates, localizedUrl } from "@/lib/seo-url";
 import { jsonLdString } from "@/lib/json-ld";
 import { renderMarkdownLite } from "@/lib/markdown-lite";
@@ -12,9 +12,7 @@ import { pickLocale } from "@/lib/locale-content";
 import { LessonVideoPlayer } from "@/components/academy/LessonVideoPlayer";
 import { LessonContentSections } from "@/components/academy/LessonContentSections";
 import { LessonSidebarNav } from "@/components/academy/LessonSidebarNav";
-import { LessonTabs } from "@/components/academy/LessonTabs";
-import { QuizBlock } from "@/components/academy/QuizBlock";
-import { LessonCompleteButton } from "@/components/academy/LessonCompleteButton";
+import { LessonInteractionPanel } from "@/components/academy/LessonInteractionPanel";
 import { EnrollGate } from "@/components/academy/EnrollGate";
 
 export const revalidate = 300;
@@ -100,9 +98,34 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
           <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#315E9C", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.5rem" }}>{courseTitle}</div>
           <h1 style={{ fontSize: "clamp(1.5rem, 3.5vw, 2.25rem)", fontWeight: 800, color: "var(--site-text)", marginBottom: "1.5rem" }}>{lessonTitle}</h1>
 
-          <LessonTabs
-            contentLabel={t("lesson.tabContent")}
-            quizLabel={t("lesson.tabQuiz")}
+          <LessonInteractionPanel
+            lessonId={lesson.id}
+            courseId={course.id}
+            courseSlug={slug}
+            lessonSlug={aula}
+            locale={localeKey}
+            questions={quizQuestions}
+            minScorePct={course.certificate_min_quiz_score ?? 70}
+            prevLesson={prevLesson}
+            nextLesson={nextLesson}
+            labels={{
+              tabContent: t("lesson.tabContent"),
+              tabQuiz: t("lesson.tabQuiz"),
+              markComplete: t("lesson.markComplete"),
+              completed: t("lesson.completed"),
+              prevLesson: t("lesson.prevLesson"),
+              nextLesson: t("lesson.nextLesson"),
+              quizGateHint: t("lesson.quizGateHint", { minScore: course.certificate_min_quiz_score ?? 70 }),
+              quizTitle: t("lesson.quizTitle"),
+              quizSubmit: t("lesson.quizSubmit"),
+              quizSending: t("lesson.quizSending"),
+              quizRetry: t("lesson.quizRetry"),
+              quizScorePrefix: t("lesson.quizScorePrefix"),
+              quizSelectAllWarning: t("lesson.quizSelectAllWarning"),
+              quizQuestionOf: t("lesson.quizQuestionOf"),
+              quizNextQuestion: t("lesson.quizNextQuestion"),
+              quizBackQuestion: t("lesson.quizBackQuestion"),
+            }}
             contentSlot={
               <>
                 <LessonVideoPlayer
@@ -142,47 +165,18 @@ export default async function AcademyLessonPage({ params }: { params: Promise<{ 
                 )}
               </>
             }
-            quizSlot={
-              quizQuestions.length > 0 ? (
-                <QuizBlock
-                  lessonId={lesson.id}
-                  courseId={course.id}
-                  courseSlug={slug}
-                  lessonSlug={aula}
-                  locale={localeKey}
-                  questions={quizQuestions}
-                  labels={{
-                    title: t("lesson.quizTitle"),
-                    submit: t("lesson.quizSubmit"),
-                    sending: t("lesson.quizSending"),
-                    retry: t("lesson.quizRetry"),
-                    scorePrefix: t("lesson.quizScorePrefix"),
-                    selectAllWarning: t("lesson.quizSelectAllWarning"),
-                  }}
-                />
-              ) : null
-            }
           />
-
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "2.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--site-border)", flexWrap: "wrap", gap: "1rem" }}>
-            <LessonCompleteButton courseId={course.id} courseSlug={slug} lessonSlug={aula} locale={localeKey} label={t("lesson.markComplete")} completedLabel={t("lesson.completed")} />
-            <div style={{ display: "flex", gap: "1rem" }}>
-              {prevLesson && (
-                <Link href={{ pathname: "/academy/cursos/[slug]/aulas/[aula]", params: { slug, aula: prevLesson.slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-text)", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 }}>
-                  <ChevronLeft size={16} /> {t("lesson.prevLesson")}
-                </Link>
-              )}
-              {nextLesson && (
-                <Link href={{ pathname: "/academy/cursos/[slug]/aulas/[aula]", params: { slug, aula: nextLesson.slug } }} style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", color: "var(--site-text)", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 }}>
-                  {t("lesson.nextLesson")} <ChevronRight size={16} />
-                </Link>
-              )}
-            </div>
-          </div>
         </div>
 
         <div className="academy-lesson-sidebar" style={{ minWidth: 0 }}>
-          <LessonSidebarNav courseSlug={slug} currentLessonSlug={aula} modules={courseModules} locale={localeKey} title={courseTitle} />
+          <LessonSidebarNav
+            courseSlug={slug}
+            currentLessonSlug={aula}
+            modules={courseModules}
+            locale={localeKey}
+            title={courseTitle}
+            studentGreetingTemplate={t("lesson.studentGreeting")}
+          />
         </div>
       </div>
         }

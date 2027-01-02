@@ -713,7 +713,8 @@
       "continueCourse": "Continue course",
       "backToCatalog": "Back to catalog",
       "comingSoonNotice": "This course is in production and will launch soon.",
-      "lessonsCountLabel": "{n} lessons"
+      "lessonsCountLabel": "{n} lessons",
+      "progressLabel": "{pct}% complete"
     },
     "lesson": {
       "materialsTitle": "Downloadable materials",
@@ -732,6 +733,11 @@
       "quizRetry": "Try again",
       "quizScorePrefix": "Your score:",
       "quizSelectAllWarning": "Answer every question before submitting.",
+      "quizQuestionOf": "Question {current} of {total}",
+      "quizNextQuestion": "Next question",
+      "quizBackQuestion": "Back",
+      "quizGateHint": "To continue, answer the quiz and score at least {minScore}%.",
+      "studentGreeting": "Hi, {name}",
       "enrollTitle": "Before you continue",
       "enrollSubtitle": "Enter your name and email to unlock the content and save your progress — next time, just use the same email to pick up where you left off.",
       "enrollNameLabel": "Full name",

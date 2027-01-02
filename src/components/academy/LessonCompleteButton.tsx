@@ -13,6 +13,8 @@ export function LessonCompleteButton({
   locale,
   label,
   completedLabel,
+  locked = false,
+  onLockedClick,
 }: {
   courseId: string;
   courseSlug: string;
@@ -20,6 +22,10 @@ export function LessonCompleteButton({
   locale: "pt" | "en";
   label: string;
   completedLabel: string;
+  // Quando true (quiz da aula ainda não aprovado), o clique não marca a
+  // aula como concluída — só aciona onLockedClick (ver LessonInteractionPanel.tsx).
+  locked?: boolean;
+  onLockedClick?: () => void;
 }) {
   const [completed, setCompleted] = useState(false);
 
@@ -29,6 +35,10 @@ export function LessonCompleteButton({
   }, [courseSlug, lessonSlug]);
 
   function handleClick() {
+    if (locked) {
+      onLockedClick?.();
+      return;
+    }
     markLessonComplete(courseSlug, lessonSlug);
     syncProgressToServer(courseId, lessonSlug, "lesson_complete");
     trackAcademyEvent(courseSlug, "lesson_complete", locale);
@@ -51,6 +61,7 @@ export function LessonCompleteButton({
         borderRadius: "0.625rem",
         fontWeight: 700,
         cursor: completed ? "default" : "pointer",
+        opacity: locked && !completed ? 0.7 : 1,
       }}
     >
       <CheckCircle2 size={18} />
