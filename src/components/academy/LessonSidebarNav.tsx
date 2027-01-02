@@ -36,7 +36,9 @@ export function LessonSidebarNav({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura de localStorage, só existe no cliente
     setCompleted(loadCourseProgress(courseSlug).completedLessons);
-    setStudentName(loadIdentity()?.name ?? null);
+    // Só o primeiro nome na saudação — o nome completo cadastrado no
+    // EnrollGate fica longo demais pra essa linha pequena da lateral.
+    setStudentName(loadIdentity()?.name.trim().split(/\s+/)[0] ?? null);
   }, [courseSlug]);
 
   function toggleModule(moduleId: string) {
