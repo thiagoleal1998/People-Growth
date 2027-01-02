@@ -8,7 +8,9 @@ import { jsonLdString } from "@/lib/json-ld";
 import { isAcademyEnabled } from "@/lib/academy/config";
 import { getPublicCourseDetail } from "@/lib/academy/queries";
 import { pickLocale } from "@/lib/locale-content";
+import { aiDisclosureText } from "@/lib/ai-disclosure";
 import { StartOrContinueCourseButton } from "@/components/academy/StartOrContinueCourseButton";
+import { CourseProgressBar } from "@/components/academy/CourseProgressBar";
 import { CertificateDownloadButton } from "@/components/academy/certificate/CertificateDownloadButton";
 import { TrackCourseView } from "@/components/academy/TrackCourseView";
 
@@ -38,6 +40,10 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
   const audience = pickLocale(localeKey, course.audience_pt, course.audience_en);
   const prerequisites = pickLocale(localeKey, course.prerequisites_pt, course.prerequisites_en);
   const author = pickLocale(localeKey, course.author_pt, course.author_en);
+  const aiText = aiDisclosureText(course.ai_usage, localeKey);
+  const aiDisclosure = aiText
+    ? { title: locale === "en" ? "Declaration on the use of artificial intelligence" : "Declaração sobre o uso de inteligência artificial", text: aiText }
+    : null;
 
   const publishedLessons = course.modules.flatMap((m) => m.lessons.filter((l) => l.status === "published"));
   const allLessonSlugs = publishedLessons.map((l) => l.slug);
@@ -116,7 +122,13 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
                       const modLessons = mod.lessons.filter((l) => l.status === "published");
                       if (modLessons.length === 0) return null;
                       return (
-                        <details key={mod.id} open={mi === 0} style={{ backgroundColor: "var(--site-card)", borderRadius: "0.875rem", border: "1px solid var(--site-border)", overflow: "hidden" }}>
+                        <details
+                          key={mod.id}
+                          name="academy-curriculum"
+                          open={mi === 0}
+                          className="academy-curriculum-item"
+                          style={{ backgroundColor: "var(--site-card)", borderRadius: "0.875rem", border: "1px solid var(--site-border)", overflow: "hidden" }}
+                        >
                           <summary
                             style={{
                               cursor: "pointer",
@@ -176,6 +188,7 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
                     continueLabel={t("course.continueCourse")}
                     fullWidth
                   />
+                  <CourseProgressBar courseSlug={slug} allLessonSlugs={allLessonSlugs} label={t("course.progressLabel")} />
                   <CertificateDownloadButton
                     courseId={course.id}
                     courseSlug={slug}
@@ -209,6 +222,12 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
                       <strong style={{ color: "var(--site-text)" }}>{t("course.authorLabel")}:</strong> {author}
                     </div>
                   )}
+                  {aiDisclosure && (
+                    <div style={{ borderTop: "1px solid var(--site-border)", paddingTop: "1.25rem", fontSize: "0.75rem", color: "var(--site-faint)", lineHeight: 1.6 }}>
+                      <div style={{ fontWeight: 700, color: "var(--site-muted)", marginBottom: "0.25rem" }}>{aiDisclosure.title}</div>
+                      <p style={{ margin: 0, fontStyle: "italic" }}>{aiDisclosure.text}</p>
+                    </div>
+                  )}
                 </div>
               </aside>
             </div>
@@ -220,6 +239,19 @@ export default async function AcademyCoursePage({ params }: { params: Promise<{ 
         @media (min-width: 960px) {
           .academy-course-layout { grid-template-columns: 1fr 300px !important; }
           .academy-course-sidebar { order: 2; }
+        }
+        .academy-curriculum-item {
+          interpolate-size: allow-keywords;
+        }
+        .academy-curriculum-item::details-content {
+          overflow-y: clip;
+          opacity: 0;
+          block-size: 0;
+          transition: content-visibility 0.25s allow-discrete, opacity 0.25s ease, block-size 0.25s ease;
+        }
+        .academy-curriculum-item[open]::details-content {
+          opacity: 1;
+          block-size: auto;
         }
       `}</style>
     </>

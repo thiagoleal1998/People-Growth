@@ -713,7 +713,8 @@
       "continueCourse": "Continuar curso",
       "backToCatalog": "Voltar ao catálogo",
       "comingSoonNotice": "Este curso está em produção e será lançado em breve.",
-      "lessonsCountLabel": "{n} aulas"
+      "lessonsCountLabel": "{n} aulas",
+      "progressLabel": "{pct}% concluído"
     },
     "lesson": {
       "materialsTitle": "Materiais para download",
@@ -732,6 +733,11 @@
       "quizRetry": "Tentar novamente",
       "quizScorePrefix": "Seu resultado:",
       "quizSelectAllWarning": "Responda todas as perguntas antes de enviar.",
+      "quizQuestionOf": "Pergunta {current} de {total}",
+      "quizNextQuestion": "Próxima pergunta",
+      "quizBackQuestion": "Voltar",
+      "quizGateHint": "Para continuar, responda o questionário e acerte pelo menos {minScore}%.",
+      "studentGreeting": "Olá, {name}",
       "enrollTitle": "Antes de continuar",
       "enrollSubtitle": "Informe seu nome e e-mail pra liberar o conteúdo e guardar seu progresso — da próxima vez, é só usar o mesmo e-mail pra continuar de onde parou.",
       "enrollNameLabel": "Nome completo",

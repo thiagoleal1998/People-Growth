@@ -264,6 +264,7 @@ type AcademyCourseRow = {
   order: number;
   instructor_columnist_id: string | null;
   certificate_min_quiz_score: number;
+  ai_usage: string[] | null;
   created_at: string;
   updated_at: string;
 };

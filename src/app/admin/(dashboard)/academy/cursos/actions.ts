@@ -44,6 +44,7 @@ export async function upsertAcademyCourse(id: string | null, formData: FormData)
     order: Number(formData.get("order") ?? 0),
     instructor_columnist_id: instructorColumnistIdRaw || null,
     certificate_min_quiz_score: minQuizScoreRaw ? Number(minQuizScoreRaw) : 70,
+    ai_usage: formData.get("ai_used") === "yes" ? formData.getAll("ai_usage").map((value) => String(value)) : [],
   };
 
   const client = supabase as any;

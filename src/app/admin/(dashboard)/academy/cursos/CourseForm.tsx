@@ -1,12 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { FormShell, Field, Input, Textarea, Select, SubmitButton, FieldGrid, FormSection } from "@/components/admin/ui";
-import { BookOpen, Globe, Settings, Award } from "lucide-react";
+import { BookOpen, Globe, Settings, Award, Sparkles } from "lucide-react";
+import { AI_USAGE_OPTIONS, aiDisclosureText } from "@/lib/ai-disclosure";
 import { upsertAcademyCourse } from "./actions";
 import type { AcademyCourse, Columnist } from "@/types/database.types";
 
 export function CourseForm({ item, columnists }: { item?: AcademyCourse; columnists: Pick<Columnist, "id" | "name">[] }) {
   const action = upsertAcademyCourse.bind(null, item?.id ?? null);
+  const [aiUsed, setAiUsed] = useState((item?.ai_usage ?? []).length > 0);
+  const [aiUsage, setAiUsage] = useState<string[]>(item?.ai_usage ?? []);
+  function toggleAiUsage(value: string) {
+    setAiUsage((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+  }
 
   return (
     <FormShell title={item ? "Editar curso" : "Novo curso"} backHref="/admin/academy/cursos" maxWidth="820px">
@@ -81,6 +88,42 @@ export function CourseForm({ item, columnists }: { item?: AcademyCourse; columni
               <Input name="certificate_min_quiz_score" type="number" min={0} max={100} defaultValue={item?.certificate_min_quiz_score ?? 70} />
             </Field>
           </FieldGrid>
+        </FormSection>
+
+        <FormSection icon={<Sparkles size={16} />} title="Uso de inteligência artificial" hint="Mesma declaração exibida nos artigos — aparece de forma discreta na página pública do curso.">
+          <div style={{ display: "flex", gap: "1.25rem", marginBottom: "1rem", fontSize: "0.875rem", color: "var(--admin-text-secondary)" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "0.375rem", cursor: "pointer" }}>
+              <input type="radio" name="ai_used" value="no" checked={!aiUsed} onChange={() => setAiUsed(false)} />
+              Não
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "0.375rem", cursor: "pointer" }}>
+              <input type="radio" name="ai_used" value="yes" checked={aiUsed} onChange={() => setAiUsed(true)} />
+              Sim
+            </label>
+          </div>
+          {aiUsed && (
+            <div>
+              <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--admin-text-secondary)", marginBottom: "0.5rem" }}>
+                Como a inteligência artificial foi utilizada na produção do curso?
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: "0.5rem 1rem", marginBottom: "1rem" }}>
+                {AI_USAGE_OPTIONS.map((option) => (
+                  <label key={option.value} style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "var(--admin-text-secondary)", cursor: "pointer" }}>
+                    <input type="checkbox" name="ai_usage" value={option.value} checked={aiUsage.includes(option.value)} onChange={() => toggleAiUsage(option.value)} />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+              <div style={{ padding: "0.875rem 1rem", borderRadius: "0.625rem", backgroundColor: "rgba(49, 94, 156,0.05)", border: "1px solid rgba(49, 94, 156,0.15)" }}>
+                <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--admin-faint)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.375rem" }}>
+                  Declaração que aparecerá no curso
+                </div>
+                <div style={{ fontSize: "0.875rem", fontStyle: "italic", color: "var(--admin-text-secondary)", lineHeight: 1.6 }}>
+                  {aiDisclosureText(aiUsage, "pt") ?? "Escolha pelo menos uma forma de uso."}
+                </div>
+              </div>
+            </div>
+          )}
         </FormSection>
 
         <FormSection icon={<Settings size={16} />} title="Metadados" last>
