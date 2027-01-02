@@ -11,7 +11,6 @@ export default async function AcademyModulesPage({ params, searchParams }: { par
   const { id: courseId } = await params;
   const { saved } = await searchParams;
   const supabase = await createClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
 
   const { data: course } = await client.from("academy_courses").select("*").eq("id", courseId).maybeSingle();
@@ -22,6 +21,11 @@ export default async function AcademyModulesPage({ params, searchParams }: { par
   return (
     <div>
       <SavedToast show={saved === "1"} />
+      <div style={{ marginBottom: "1.5rem" }}>
+        <Link href="/admin/academy/cursos" style={{ color: "var(--admin-muted)", fontSize: "0.875rem", textDecoration: "none" }}>
+          &larr; Voltar
+        </Link>
+      </div>
       <PageHeader
         title={`Módulos — ${(course as AcademyCourse).title_pt}`}
         subtitle={`${modules.length} módulo${modules.length === 1 ? "" : "s"}`}
